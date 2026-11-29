@@ -3835,17 +3835,20 @@ function aiRunMode(pure){   // pure=true: MURNI (hanya data arsip/result) · pur
   }
   if(cur.n>N)H.push(`<div style="color:#ffc72c;margin:6px 0">↔ Pencarian rantai diperluas dari Top ${N} ke ${cur.n} kandidat per posisi agar sambungan ditemukan.</div>`);
   if(!o4.length&&!o3.length)H.push('<div style="color:#ff8a80;margin:6px 0">Belum ada pasangan yang tersambung. Coba tambah jumlah Top atau periksa data result.</div>');
+  const FI=H.length;
   {const c=pure?'#7ee787':'#ffc72c',ls=(x)=>x.map(r=>r.n).join(' * ')||'-',pc=(n,sp)=>(n/sp*100).toFixed(n/sp*100<1?2:0).replace('.',',')+'%',
-   row=(t,x,sp)=>'<div style="margin-top:5px"><span style="color:'+c+'">'+t+'</span> <span style="font-weight:500;font-size:11px;opacity:.75">('+x.length+' angka · peluang ≈ '+pc(x.length,sp)+')</span><br><span style="font-family:ui-monospace,monospace;word-break:break-word">'+ls(x)+'</span></div>';
+   row=(t,x,sp)=>'<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><span style="color:'+c+'">'+t+'</span> <span style="font-weight:500;font-size:11px;opacity:.75">('+x.length+' angka · peluang ≈ '+pc(x.length,sp)+')</span></span><button type="button" data-cp="'+x.map(r=>r.n).join('*')+'" style="padding:4px 12px;border-radius:8px;border:1px solid '+c+';background:rgba(255,255,255,.06);color:'+c+';font-weight:700;cursor:pointer;white-space:nowrap">Salin '+x.length+'</button></div><span style="font-family:ui-monospace,monospace;word-break:break-word">'+ls(x)+'</span></div>';
    H.push('<div style="margin:8px 0;padding:8px 10px;border-radius:10px;border:1px solid '+c+';font-weight:800">⭐ ANGKA FINAL '+(pure?'MURNI':'SKOR')+row('2D Depan',L.Depan,100)+row('2D Tengah',L.Tengah,100)+row('2D Belakang',L.Belakang,100)+row('3D',o3,1000)+row('4D',o4,10000)+'<div style="font-weight:500;font-size:11px;opacity:.7;margin-top:6px">Peluang = kalau result acak. Skor belum terbukti mengalahkan acak (lihat Uji mundur / Uji jujur).</div></div>');}
   {const all=[mk].concat(R4P.map(k=>'2D '+k+': '+L[k].map(r=>r.n).join('*')).concat(['4D: '+o4.map(r=>r.n).join('*'),'3D: '+o3.map(r=>r.n).join('*')])).join('\n');
    H.push('<button type="button" data-cp="'+all.replace(/\n/g,'&#10;')+'" style="width:100%;margin:10px 0 0;padding:10px;border-radius:10px;border:1px solid var(--ac);background:var(--ac);color:#111;font-weight:800;cursor:pointer">📋 Salin semua (2D Depan · Tengah · Belakang · 4D · 3D)</button>');}
   if(pure)H.push('<button type="button" data-jjlog="1" style="width:100%;margin:6px 0 0;padding:10px;border-radius:10px;border:1px solid var(--bd);background:transparent;color:inherit;font-weight:700;cursor:pointer">💾 Catat prediksi MURNI + SKOR untuk Uji jujur (dicek otomatis saat result berikutnya keluar)</button>');
+  const FE=H.length;   // FI..FE = kotak final + tombol salin/catat (tampil); sisanya dilipat jadi Detail
   R4P.forEach(k=>H.push(aiChips(L[k],'2D '+k,TR[k]?'':'(tanpa trek, hanya data result)')));
   H.push(aiChips(o4,'4D','AB depan → BC tengah → CD belakang (rantai sambung)'));
   H.push(aiChips(o3,'3D','BC tengah → CD belakang (rantai sambung)'));
   if(pure)try{H.push(aiAckPanel(ch));}catch(_){}
-  return {html:H.join(''),last:{R:L,N,s4:o4,s3:o3}};
+  const html=H.slice(FI,FE).join('')+'<details style="margin:8px 0;border:1px solid var(--bd);border-radius:10px;padding:6px 10px"><summary style="cursor:pointer;font-weight:700;opacity:.8">🔎 Detail: data, bobot &amp; skor per angka (ketuk untuk buka)</summary>'+H.slice(0,FI).concat(H.slice(FE)).join('')+'</details>';
+  return {html,last:{R:L,N,s4:o4,s3:o3}};
 }
 function aiRun(){   // tampilkan DUA versi: Angka hasil SKOR dan Angka hasil MURNI
   if(window.__aiOff)return;
