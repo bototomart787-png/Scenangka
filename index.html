@@ -1058,10 +1058,12 @@ const WB_G0 = 'SEMUA FITUR';
 const WB_G1 = 'PENCARIAN TREK';
 const WB_G2 = 'BANK';
 const WB_G3 = 'REKAP';
+const WB_G4 = 'PREDIKSI AI';
 const WB_GRP_NOTE = {};
 WB_GRP_NOTE[WB_G0] = '🔒 Satu tombol: seluruh halaman Rumus disembunyikan dari member';
 WB_GRP_NOTE[WB_G1] = '🔍 Semua cara mencari trek (Rumus Harian, Scan Otomatis, Uji trek)';
 WB_GRP_NOTE[WB_G2] = '📅 Satu Bank per member: isi manual + hasil Scan Otomatis (isinya bisa dilihat admin)';
+WB_GRP_NOTE[WB_G4] = '🧠 Angka final MURNI/SKOR, Uji mundur, Uji jujur, dan Jurnal uji maju';
 WB_GRP_NOTE[WB_G3] = '🎯 Rekap final, rekap 4D·3D, rekap angka 2D, dan catatan';
 const WB_FEATURES = [
   { grp:WB_G0, key:'rh_all',    label:'KUNCI SEMUA FITUR (seluruh halaman)', selectors:[] },
@@ -1070,9 +1072,12 @@ const WB_FEATURES = [
   { grp:WB_G1, key:'rh_uji',    label:'Uji kekuatan trek lanjut',    selectors:['#utCard'] },
   { grp:WB_G2, key:'rh_bank',   label:'Bank (Bank Harian + hasil Scan Otomatis jadi satu)', selectors:['#shBank'] },
   { grp:WB_G3, key:'rh_final',  label:'① Rekap final otomatis & ② Kelompok rumus', selectors:['#admCard','#sumCard'] },
-  { grp:WB_G3, key:'rh_4d3d',   label:'Rekap 4D · 3D otomatis (Depan·Tengah·Belakang, AI/CT/CB, Rengking)', selectors:['#r4Card'] },
+  { grp:WB_G3, key:'rh_4d3d',   label:'Rekap 4D · 3D otomatis (Depan·Tengah·Belakang, AI/CT/CB, Rengking)', selectors:['#r4Card','#bkFinal'] },
   { grp:WB_G3, key:'rh_rekap',  label:'Rekap angka 2D: Isi data · Filter · LN TOP · LN dasar', selectors:['#fltCard','#topCard','#gridCard','#isiCard','#hdnRekap','#hdnTop'] },
   { grp:WB_G3, key:'rh_catatan',label:'Catatan label rekap',         selectors:['#catCard'] },
+  { grp:WB_G4, key:'rh_ai',     label:'Analisa AI: Angka final MURNI/SKOR, Uji mundur, Analisa trek rawan patah', selectors:['#aiBox'] },
+  { grp:WB_G4, key:'rh_jujur',  label:'Uji jujur ke depan (catat otomatis, kena/peluang)', selectors:['#jjOut'] },
+  { grp:WB_G4, key:'rh_jurnal', label:'Jurnal uji maju',             selectors:['#jrCard'] },
 ];
 
 // Kelompokkan fitur (urutan sesuai WB_FEATURES) → [{name, items:[indeks]}]
@@ -4349,7 +4354,7 @@ function bkCore(x,grp,mode){x=bkDigX(x,grp);
 /* ===== Tampilkan ANGKA JADI langsung di bawah tulisan status "Rekap final ..." (bisa disalin) ===== */
 function bkShowFinal(label,sel){
   let b=document.getElementById('bkFinal');
-  if(!b){b=document.createElement('div');b.id='bkFinal';const m=document.getElementById('msg');if(!m)return;m.insertAdjacentElement('afterend',b);}
+  if(!b){b=document.createElement('div');b.id='bkFinal';const m=document.getElementById('msg');if(!m)return;m.insertAdjacentElement('afterend',b);try{wbApplyLocks();}catch(_){}}
   const txt=sel.join('*'),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   b.style.cssText='margin:8px 0;padding:8px 10px;border-radius:10px;border:1px solid #ffc72c';
   b.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="color:#ffc72c">⭐ Angka jadi ${esc(label)} <span style="font-weight:500;font-size:12px;opacity:.75">(${sel.length} angka)</span></b>${sel.length?`<button type="button" id="bkFinalCp" style="padding:5px 12px;border-radius:8px;border:1px solid #ffc72c;background:rgba(255,255,255,.06);color:#ffc72c;font-weight:700;cursor:pointer;white-space:nowrap">Salin ${sel.length}</button>`:''}</div><div style="font-family:ui-monospace,monospace;word-break:break-word;margin-top:6px;font-weight:700">${sel.length?esc(sel.join(' * ')):'Belum ada angka jadi.'}</div>`;
@@ -4985,6 +4990,7 @@ var card=document.createElement('div');card.className='card k6';card.id='jrCard'
 card.innerHTML='<details open id="jrWrap"><summary style="cursor:pointer;font-weight:800;font-size:15px;color:#fff;margin-bottom:6px">📓 Jurnal uji maju <span style="font-weight:400;font-size:12px;color:var(--mut)">— ketuk untuk buka / tutup</span></summary><div class="hint">Catat LN hasil rekap (2D Depan · Tengah · Belakang, 3D, 4D) sebelum result keluar. Begitu result berikutnya masuk, catatan dinilai otomatis dan dibandingkan dengan peluang acak. Ini satu-satunya uji yang jujur: result yang dipakai menilai belum ada saat dicatat, jadi tidak bisa dicurangi oleh Bank yang hanya berisi trek selamat. Satu catatan per pasaran per periode.</div><div class="rkrow"><button class="pri" id="jrRec">📝 Catat prediksi sekarang</button><button class="red" id="jrDel">Hapus jurnal</button></div><div id="jrMsg" class="hint"></div><div id="jrOut"></div></details>';
 var ut=$('utCard');
 if(ut&&ut.parentNode)ut.parentNode.insertBefore(card,ut);else($('rkRoot')||document.body).appendChild(card);
+try{if(window.wbApplyLocks)wbApplyLocks();}catch(_){}
 $('jrOut').addEventListener('toggle',function(ev){var t=ev.target;if(t&&t.dataset&&t.dataset.jid)OPEN[t.dataset.jid]=t.open;},true);
 $('jrRec').onclick=function(){try{rec();}catch(e){msg('Gagal: '+e.message,1);}};
 var dt=0;$('jrDel').onclick=function(){var b=$('jrDel');
