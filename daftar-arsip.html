@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar Arsip Pasaran</title>
+<style>
+:root{--bg:#10151c;--card:#18202b;--line:#263140;--tx:#e8edf3;--mut:#8a98a9;--acc:#f2b84b}
+@media (prefers-color-scheme: light){:root{--bg:#f4f6f9;--card:#fff;--line:#d9e0e8;--tx:#16202c;--mut:#5d6b7b;--acc:#b8780a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:0 0 40px}
+header{position:sticky;top:0;background:var(--bg);padding:12px 14px 10px;border-bottom:1px solid var(--line);z-index:5}
+h1{font-size:17px;margin:0 0 8px}
+#q{width:100%;padding:11px 12px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx)}
+#q:focus{outline:2px solid var(--acc);outline-offset:1px}
+#info{color:var(--mut);font-size:13px;margin-top:6px}
+ul{list-style:none;margin:0;padding:8px 14px}
+li{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:0 0 8px}
+.row{text-decoration:none;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;width:100%;background:none;border:0;color:inherit;text-align:left;font:inherit}
+.row:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:8px}
+.kode{font-weight:700;color:var(--acc);min-width:58px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.nama{flex:1}
+.jml{color:var(--mut);font-size:12px}
+.det{display:none;padding:0 12px 12px;border-top:1px solid var(--line)}
+li.open .det{display:block}
+.meta{color:var(--mut);font-size:13px;margin:8px 0}
+.res{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.res span:nth-child(odd){color:var(--mut)}
+.act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.act a,.act button{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--tx);text-decoration:none;font:inherit;font-size:13px;cursor:pointer}
+.err{color:#e5645a;font-size:13px;padding-top:8px}
+.back{display:inline-block;padding:12px 14px;color:var(--acc);text-decoration:none}
+#view h2{font-size:17px;margin:0 14px 4px}
+#view .meta,#view .err{margin:4px 14px 8px}
+#view #f{display:block;width:calc(100% - 28px);margin:0 14px 10px;padding:11px 12px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx)}
+#view .res{margin:0 14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="home">
+<header>
+<h1>Daftar Arsip Pasaran</h1>
+<input id="q" type="search" placeholder="Cari kode atau nama (hk, sgp, georgia)" autocomplete="off">
+<div id="info"></div>
+</header>
+<ul id="list"></ul>
+</div>
+<div id="view" hidden></div>
+<script>
+const P=[
+["hk","Hongkong Pools"],["hkl","Hongkong Lotto"],["sgp","Singapore"],["sdy","Sydney Pools"],["sdl","Sydney Lotto"],
+["kam","Kamboja"],["bull","Bullseye NZ"],["chn","China Pools"],["jpn","Japan"],["twn","Taiwan"],["pcso","PCSO"],
+["mac1","Toto Macau 13"],["mac2","Toto Macau 16"],["mac3","Toto Macau 19"],["mac4","Toto Macau 22"],["mac5","Toto Macau 00"],["mac6","Toto Macau 23"],
+["mrq3","Morocco 03:00"],["mrq18","Morocco 18:00"],["mrq21","Morocco 21:00"],["mrq23","Morocco 23:59"],["ger","Germany Plus5"],
+["or4","Oregon 04:00"],["or7","Oregon 07:00"],["or10","Oregon 10:00"],["or13","Oregon 13:00"],
+["ncd","NC Day"],["nce","NC Evening"],["geom","Georgia Midday"],["geoe","Georgia Evening"],["geon","Georgia Night"],
+["txd","Texas Day"],["txmr","Texas Morning"],["txe","Texas Evening"],["txn","Texas Night"],
+["nyd","New York Midday"],["nye","New York Evening"],["njm","NJ Midday"],["nje","NJ Evening"],
+["flm","Florida Midday"],["fle","Florida Evening"],["ilm","Illinois Midday"],["ile","Illinois Evening"],
+["indm","Indiana Midday"],["inde","Indiana Evening"],["kym","Kentucky Midday"],["kye","Kentucky Evening"],
+["mdm","Maryland Midday"],["mde","Maryland Evening"],["mim","Michigan Midday"],["mie","Michigan Evening"],
+["mom","Missouri Midday"],["moe","Missouri Evening"],["wdm","WDC Midday"],["wde","WDC Evening"],
+["ctd","Connecticut Day"],["ctn","Connecticut Night"],["vad","Virginia Day"],["van","Virginia Night"],
+["tnm","Tennessee Midday"],["tne","Tennessee Evening"],["tnmr","Tennessee Morning"],["cal","California"],["wie","Wisconsin Evening"]
+];
+const SRC='https://bototomart787-png.github.io/Scenangka/arsip.json';
+const $list=document.getElementById('list'),$q=document.getElementById('q'),$info=document.getElementById('info'),
+$v=document.getElementById('view'),$home=document.getElementById('home');
+let ALL=null;
+function render(f){
+  f=(f||'').trim().toLowerCase();
+  const rows=P.filter(([k,n])=>!f||k.includes(f)||n.toLowerCase().includes(f));
+  $info.textContent=rows.length+' dari '+P.length+' pasaran. Ketuk untuk buka arsipnya.';
+  $list.innerHTML='';
+  rows.forEach(([k,n])=>{
+    const li=document.createElement('li');
+    const a=document.createElement('a');
+    a.className='row';a.href='#'+k;
+    a.innerHTML='<span class="kode"></span><span class="nama"></span>';
+    a.querySelector('.kode').textContent=k;
+    a.querySelector('.nama').textContent=n;
+    li.appendChild(a);$list.appendChild(li);
+  });
+}
+async function show(kode){
+  const p=P.find(x=>x[0]===kode);
+  $home.hidden=true;$v.hidden=false;
+  $v.innerHTML='<a class="back" href="#">&larr; Daftar pasaran</a><h2></h2><div class="meta">Memuat...</div>';
+  $v.querySelector('h2').textContent=(p?p[1]:kode)+' ('+kode+')';
+  scrollTo(0,0);
+  try{
+    if(!ALL){const r=await fetch(SRC,{cache:'no-cache'});if(!r.ok)throw new Error('arsip.json tidak bisa dimuat ('+r.status+')');ALL=await r.json();}
+    const a=ALL[kode];if(!a)throw new Error('Kode '+kode+' tidak ada di arsip');
+    const d=a.data||{},ks=Object.keys(d).sort().reverse();
+    $v.innerHTML='<a class="back" href="#">&larr; Daftar pasaran</a><h2></h2>'
+      +'<div class="meta">'+ks.length+' result, '+ks[ks.length-1]+' sampai '+ks[0]+'</div>'
+      +'<input id="f" type="search" placeholder="Cari tanggal atau angka (2026-11 / 5008)">'
+      +'<div class="res" id="res"></div>';
+    $v.querySelector('h2').textContent=(p?p[1]:kode)+' ('+kode+')';
+    const $r=document.getElementById('res'),$f=document.getElementById('f');
+    const draw=()=>{const s=$f.value.trim();const m=ks.filter(t=>!s||t.includes(s)||d[t].includes(s));
+      $r.innerHTML=m.map(t=>'<span>'+t+'</span><span>'+d[t]+'</span>').join('')||'<span>Tidak ada yang cocok</span>';};
+    $f.addEventListener('input',draw);draw();
+  }catch(e){$v.querySelector('.meta').outerHTML='<div class="err">'+e.message+'</div>';}
+}
+function route(){const k=decodeURIComponent(location.hash.slice(1));
+  if(k){show(k)}else{$v.hidden=true;$home.hidden=false;}}
+$q.addEventListener('input',()=>render($q.value));
+addEventListener('hashchange',route);
+render('');route();
+</script>
+</body>
+</html>
