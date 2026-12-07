@@ -155,10 +155,10 @@ def is_year(result):
     except Exception:
         return False
 
-def is_fake(result):
+def is_fake(result, check_year=True):
     if not result or not re.match(r'^\d{4}$', result):
         return True
-    if is_year(result):
+    if check_year and is_year(result):
         return True
     return any(re.match(p, result) for p in FAKE_PATTERNS)
 
@@ -303,7 +303,7 @@ def extract_all_rows(html, anchor_date=None, active_weekdays=None, libur_days=No
                 d = parse_date(t)
                 if d:
                     date_found = d
-            if result_found is None and re.match(r'^\d{4}$', t) and not is_fake(t):
+            if result_found is None and re.match(r'^\d{4}$', t) and not is_fake(t, False):
                 result_found = t
             if date_found and result_found:
                 break
@@ -356,7 +356,7 @@ def extract_all_rows(html, anchor_date=None, active_weekdays=None, libur_days=No
             t = c.get_text(strip=True)
             if date_found is None:
                 date_found = parse_date(t)
-            if result_found is None and re.match(r'^\d{4}$', t) and not is_fake(t):
+            if result_found is None and re.match(r'^\d{4}$', t) and not is_fake(t, False):
                 result_found = t
         if date_found and result_found and is_recent(date_found):
             ds = f"{date_found[0]:04d}-{date_found[1]:02d}-{date_found[2]:02d}"
@@ -395,7 +395,7 @@ def extract_all_rows(html, anchor_date=None, active_weekdays=None, libur_days=No
             result_found = None
             for item in line.find_all(class_='paito-row-item'):
                 t = item.get_text(strip=True)
-                if re.match(r'^\d{4}$', t) and not is_fake(t):
+                if re.match(r'^\d{4}$', t) and not is_fake(t, False):
                     result_found = t
                     break
             if not result_found:
@@ -439,7 +439,7 @@ def extract_all_rows(html, anchor_date=None, active_weekdays=None, libur_days=No
                 candidate = ''.join(digits)
             else:
                 candidate = item.get_text(strip=True)
-            if re.match(r'^\d{4}$', candidate) and not is_fake(candidate):
+            if re.match(r'^\d{4}$', candidate) and not is_fake(candidate, False):
                 items_in_line.append(candidate)
         if items_in_line:
             all_lines.append(items_in_line)
@@ -542,7 +542,7 @@ def extract_result(html):
             t = el.get_text(strip=True)
             if date_found is None:
                 date_found = parse_dt(t)
-            if result_found is None and re.match(r'^\d{4}$', t) and not is_fake(t):
+            if result_found is None and re.match(r'^\d{4}$', t) and not is_fake(t, False):
                 result_found = t
             if date_found and result_found:
                 break
@@ -1026,7 +1026,7 @@ def main():
                            )}
 
     for key, (path, name) in PASARAN.items():
-        if key in harian and re.match(r'^\d{4}$', harian[key]) and not is_fake(harian[key]):
+        if key not in PASARAN_MINGGUAN and key in harian and re.match(r'^\d{4}$', harian[key]) and not is_fake(harian[key]):
             # Ambil tanggal akurat dari harian_hist jika ada
             # harian_hist[key] = list of {date, result} urut desc
             h_rows = harian_hist.get(key, []) if harian_hist else []
@@ -1062,7 +1062,7 @@ def main():
                 new_fd_t = tuple(new_fd)
                 if old_fd is not None:
                     # Tolak hanya jika data baru LEBIH LAMA dari data tersimpan
-                    if new_fd_t < tuple(old_fd):
+                    if new_fd_t < tuple(old_fd) and key not in PASARAN_MINGGUAN:
                         should_overwrite = False
                 # Jika tidak ada old_fd: selalu overwrite (data baru selalu lebih baik dari kosong)
                 # TIDAK cek new_fd_t < today_t karena banyak pasaran result-nya kemarin tapi valid
@@ -1086,6 +1086,9 @@ def main():
                 # update_history: tambahkan result dengan entry_date (tanggal akurat dari HTML)
                 # TIDAK duplikasi ke TODAY_STR — entry_date sudah akurat dari HTML
                 base_history = update_history(old, entry['result'], entry_date)
+                if key in PASARAN_MINGGUAN:
+                    # buang entry 'masa depan' hasil salah tempel sebelumnya
+                    base_history = [h for h in base_history if h.get('date', '') <= entry_date]
                 # Buang entry >= entry_date (sudah dihandle update_history)
                 extra = [e for e in extra if e.get('date','') < entry_date]
                 # Merge extra_history dari halaman (backfill otomatis)
