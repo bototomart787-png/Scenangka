@@ -36,3 +36,12 @@ for kode, m in src.items():
 with open(DST, "w", encoding="utf-8") as f:
     json.dump(arsip, f, ensure_ascii=False, separators=(",", ":"))
 print(f"arsip: {sum(len(v['data']) for v in arsip.values())} result, {baru} baru")
+
+# Pecah per pasaran -> arsip/<kode>.json (link langsung per pasaran)
+os.makedirs("arsip", exist_ok=True)
+for kode, a in arsip.items():
+    if kode.startswith("_"):
+        continue
+    with open(os.path.join("arsip", f"{kode}.json"), "w", encoding="utf-8") as f:
+        json.dump(a, f, ensure_ascii=False, separators=(",", ":"))
+print(f"arsip/: {sum(1 for k in arsip if not k.startswith('_'))} file per pasaran")
