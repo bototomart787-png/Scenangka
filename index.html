@@ -4472,7 +4472,7 @@ try{const q=JSON.parse(localStorage.getItem(R4EXK)||'{}');Object.keys(R4EX).forE
 const R4AUTO={r4ai:new Set(),r4ai3:new Set()};   // baris yang diisi otomatis dari Bank (tanpa tanda #cb/#ai); baris ketikan manual tidak disentuh
 function r4exSave(){try{const o={};Object.keys(R4EX).forEach(k=>o[k]=[...R4EX[k]]);localStorage.setItem(R4EXK,JSON.stringify(o));}catch(_){}}
 const r4tk=(vk,i)=>vk+'|'+i.c+'|'+[...(i.s||[])].map(String).sort().join('');
-const R4AIVK=new Set(['ai2dd','ai2dt','ai2db','ai3d']),R4TKOPEN=new Set();let R4X=null;   // item Bank pasaran terakhir yang diproses (untuk menggambar ulang panel trek CB / AI 3D)   // hanya trek AI / CT / CB yang ditampilkan di tab posisi
+const R4AIVK=new Set(['ai2dd','ai2dt','ai2db','ai3d','as','cop','kep','eko']),R4TKOPEN=new Set();let R4X=null;   // item Bank pasaran terakhir yang diproses (untuk menggambar ulang panel trek CB / AI 3D)   // hanya trek AI / CT / CB yang ditampilkan di tab posisi
 function r4trkList(x,g){
   const k=R4G[g],ix={Depan:[0,1],Tengah:[1,2],Belakang:[2,3]}[k]||[2,3],el=$('r4d'+k),t=el?el.value.trim():'',DG=t?r4parse(t):null,list=[];
   Object.keys(R4_SLOT).filter(vk=>R4AIVK.has(vk)).forEach(vk=>{
@@ -5317,6 +5317,7 @@ function bkCore(x,grp,mode){x=bkDigX(x,grp);
     sh:{n:[2,3],f:(d,S)=>S.has(shi(sv(d,2,3)))},sht:{n:[1,2],f:(d,S)=>S.has(shi(sv(d,1,2)))},shd:{n:[0,1],f:(d,S)=>S.has(shi(sv(d,0,1)))},
     jl:{n:[2,3],f:(d,S)=>S.has(jal(sv(d,2,3)))},jlt:{n:[1,2],f:(d,S)=>S.has(jal(sv(d,1,2)))},jld:{n:[0,1],f:(d,S)=>S.has(jal(sv(d,0,1)))},
     bk2dd:{n:[0,1],f:(d,S)=>S.has(d[0]>=5?2:1)||S.has(d[1]>=5?2:1)},bk2dt:{n:[1,2],f:(d,S)=>S.has(d[1]>=5?2:1)||S.has(d[2]>=5?2:1)},bk2db:{n:[2,3],f:(d,S)=>S.has(d[2]>=5?2:1)||S.has(d[3]>=5?2:1)},
+    as:{n:[0],f:(d,S)=>S.has(d[0])},cop:{n:[1],f:(d,S)=>S.has(d[1])},kep:{n:[2],f:(d,S)=>S.has(d[2])},eko:{n:[3],f:(d,S)=>S.has(d[3])},
     gj2dd:{n:[0,1],f:(d,S)=>S.has(d[0]%2?2:1)||S.has(d[1]%2?2:1)},gj2dt:{n:[1,2],f:(d,S)=>S.has(d[1]%2?2:1)||S.has(d[2]%2?2:1)},gj2db:{n:[2,3],f:(d,S)=>S.has(d[2]%2?2:1)||S.has(d[3]%2?2:1)}};
   const O={as:{n:[0],f:(d,S)=>S.has(d[0])},cop:{n:[1],f:(d,S)=>S.has(d[1])},kep:{n:[2],f:(d,S)=>S.has(d[2])},eko:{n:[3],f:(d,S)=>S.has(d[3])},
     j2d:{n:[2,3],f:(d,S)=>S.has(dr([d[2],d[3]]))},jt:{n:[1,2],f:(d,S)=>S.has(dr([d[1],d[2]]))},jd:{n:[0,1],f:(d,S)=>S.has(dr([d[0],d[1]]))},j3d:{n:[1,2,3],f:(d,S)=>S.has(dr([d[1],d[2],d[3]]))},j4d:{n:[0,1,2,3],f:(d,S)=>S.has(dr([d[0],d[1],d[2],d[3]]))},
