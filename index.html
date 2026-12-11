@@ -4685,7 +4685,7 @@ function r4fill0(pos){
   const bC=arr.length;arr=r4ctf(pos,arr);if(arr.length!==bC)topTxt+=' · CT '+r4ct(pos).join('&')+': '+bC+' → '+arr.length+' LN';
   $('r4'+pos).value=arr.join('*');
   const ur=use.length?(use.length===1?'Patah '+use[0]:'Patah '+use[0]+'–'+use[use.length-1]+' ('+use.length+' tingkat)'):'tidak ada Patah yang cocok';
-  const mg=R4META[{Depan:'AC',Tengah:'CK',Belakang:'KE'}[pos]],mt=mg?((mg.on+mg.pen)?` · dasar rekap: ${mg.on} trek ON + ${mg.pen} penahan (off/JL)`:' · ⚠ belum ada trek yang ikut rekap posisi ini, jadi LN tidak terpangkas (cek 🔎 Cek semua trek Bank)'):'';
+  const mg=R4META[{Depan:'AC',Tengah:'CK',Belakang:'KE'}[pos]],mt=mg?((mg.on+mg.pen)?` · dasar rekap: ${mg.on} trek ON + ${mg.pen} penahan (off/JL)`:' · ⚠ belum ada trek yang memangkas LN di posisi ini (tidak ada yang dicentang/cocok, atau trek Pos/Off yang dicentang belum membuang digit apa pun) — cek 🔎 Cek semua trek Bank'):'';
   box.textContent=`Dari rekap ${d.lab}: ${txt?ur:'Angka Jadi · '+ur} → ${arr.length} LN · tersedia Patah ${keys.length?keys[0]+'–'+keys[keys.length-1]:'-'}${topTxt}${mt}`;
 }
 function r4aiPool(rows,kId,mId,infoId,on){   // digit manual (opsional) = angka hanya boleh memakai digit itu; tampilkan suara digit
@@ -5230,10 +5230,10 @@ const sumIdx=()=>bkIdx($('bkGrp').value||'KE')||[2,3];
 const sumRel=vk=>{const p=VKPOS[vk];return !!p&&p.every(i=>sumIdx().includes(i));};
 const sumAuto=()=>new Set(Object.keys(VKPOS).filter(vk=>VARS[vk]&&sumRel(vk)));
 let sumSeen=new Set();
-function sumGet(){
-  const k=N+':'+($('bkGrp').value||'KE');
-  if(!sumSel||sumMode!==k){sumSel=sumAuto();sumMode=k;sumSeen=new Set(sumSel);}
-  else sumAuto().forEach(vk=>{if(!sumSeen.has(vk)){sumSeen.add(vk);sumSel.add(vk);}});   // jenis trek yang baru masuk Scan otomatis ikut rekap (yang sudah kamu cabut centangnya tetap dicabut)
+const sumAll=()=>new Set(Object.keys(VKPOS).filter(vk=>VARS[vk]));
+function sumGet(){   // SATU centang untuk semua rekap (2D depan/tengah/belakang, 3D, 4D): tidak di-reset saat ganti tab / kelompok
+  if(!sumSel){sumSel=sumAll();sumSeen=new Set(sumSel);}
+  else sumAll().forEach(vk=>{if(!sumSeen.has(vk)){sumSeen.add(vk);sumSel.add(vk);}});   // jenis trek yang baru masuk Scan otomatis ikut rekap (yang sudah kamu cabut centangnya tetap dicabut)
   return sumSel;
 }   // ganti tab / kelompok -> centang otomatis ulang sesuai kebutuhan
 const DIG_EXEMPT=vk=>/^off/.test(vk)||['jlke','jlck','jlac','jl','jlt','jld','sh','sht','shd'].includes(vk);   // off, jarak lemah, jalur, shio: tidak ikut disaring Digit (inti pangkas LN)
@@ -5302,9 +5302,9 @@ function bkAuditHtml(x0,grp){   // audit: semua trek di Bank -> masuk rekap atau
     +`<div class="hint">ON = trek pilih angka · OFF = trek buang angka. "Tidak masuk" karena tidak cocok mode ${lab} atau belum dicentang; centang di atas lalu Rekap final.</div></details>`;
 }
 $('bkSum').addEventListener('toggle',e=>{const t=e.target;if(!t)return;if(t.id==='bkAudit')bkAuditOpen=t.open;else if(t.dataset&&t.dataset.vk){if(t.open)bkAuditRows.add(t.dataset.vk);else bkAuditRows.delete(t.dataset.vk);}},true);
-$('bkSum').addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('input[data-sv]');if(!c)return;const S=sumGet();c.checked?S.add(c.dataset.sv):S.delete(c.dataset.sv);bkSumRefresh();});
+$('bkSum').addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('input[data-sv]');if(!c)return;const S=sumGet();c.checked?S.add(c.dataset.sv):S.delete(c.dataset.sv);bkSumRefresh();try{if(r4cur)r4kickLater(150);}catch(_){}});
 $('bkSum').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sumact]');if(!b)return;const a=b.dataset.sumact;sumGet();
-  sumSel=a==='none'?new Set():sumAuto();sumSeen=sumAuto();bkSumRefresh();});
+  sumSel=a==='none'?new Set():sumAll();sumSeen=sumAll();bkSumRefresh();try{if(r4cur)r4kickLater(150);}catch(_){}});
 function jlVis(){const IDX=sumIdx();[['jlKeBox',[2,3]],['jlCkBox',[1,2]],['jlAcBox',[0,1]]].forEach(([id,pp])=>{const b=$(id);if(!b)return;const show=pp.every(i=>IDX.includes(i));b.style.display=show?'':'none';const nx=b.nextElementSibling;if(nx&&nx.querySelector&&nx.querySelector('[data-jladd]'))nx.style.display=show?'':'none';});}   // tempat JL hanya muncul untuk mode yang butuh
 function bkSumRefresh(){try{jlVis();bkFill();const x=bkRead().find(y=>y.v===$('bkSrc').value);if(!$('bkSum'))return;if(!x){$('bkSum').innerHTML='<div class="hint">Bank Harian masih kosong — simpan rumus lewat 💾 Simpan.</div>';return;}bkSumRender(x,$('bkGrp').value||'KE');}catch(e){}}
 const NDONLY=new Set(['ai3d','cb','off3d','off4d','j3d','j4d','offj3d','offj4d','jbk3d','jbk4d']),PAIRLAB={KE:'2D belakang',CK:'2D tengah',AC:'2D depan'};
