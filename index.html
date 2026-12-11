@@ -3279,22 +3279,21 @@ const R4AUTO={r4ai:new Set(),r4ai3:new Set()};   // baris yang diisi otomatis da
 function r4exSave(){try{const o={};Object.keys(R4EX).forEach(k=>o[k]=[...R4EX[k]]);localStorage.setItem(R4EXK,JSON.stringify(o));}catch(_){}}
 const r4tk=(vk,i)=>vk+'|'+i.c+'|'+[...(i.s||[])].map(String).sort().join('');
 const R4AIVK=new Set(['ai2dd','ai2dt','ai2db','ai3d']),R4TKOPEN=new Set(),R4OWN={Depan:'ai2dd',Tengah:'ai2dt',Belakang:'ai2db'};let R4X=null;   // item Bank pasaran terakhir yang diproses (untuk menggambar ulang panel trek CB / AI 3D)   // hanya trek AI / CT / CB yang ditampilkan di tab posisi
-function r4trkList(x,g){
-  const k=R4G[g],ix={Depan:[0,1],Tengah:[1,2],Belakang:[2,3]}[k]||[2,3],el=$('r4d'+k),t=el?el.value.trim():'',DG=t?r4parse(t):null,list=[];
-  Object.keys(R4_SLOT).filter(vk=>R4AIVK.has(vk)||PV4.includes(vk)).forEach(vk=>{
-    const sl=R4_SLOT[vk];if(!(sl.includes(ix[0])||sl.includes(ix[1])))return;
-    if(R4AIVK.has(vk)&&vk!==R4OWN[k])return;   // hanya trek posisi itu sendiri (Depan=ai 2d depan, dst), sama dengan jumlah di Bank
+function r4trkList(x,g){   // semua trek Bank yang dicentang di Kelompok rumus dan cocok dengan posisi ini (bukan cuma AI / Pos)
+  const SG=sumGet(),k=R4G[g],ix={Depan:[0,1],Tengah:[1,2],Belakang:[2,3]}[k]||[2,3],el=$('r4d'+k),t=el?el.value.trim():'',DG=t?r4parse(t):null,list=[];
+  Object.keys(VKPOS).filter(vk=>SG.has(vk)&&VKPOS[vk].every(q=>ix.includes(q))).forEach(vk=>{
     const P=x.M.pos[vk];((P&&P.items)||[]).forEach(i=>{
       if(!(i.s&&(i.s.size||i.s.length)))return;const key=r4tk(vk,i);
-      list.push({vk,key,d:i.d,c:i.c,s:[...i.s].map(Number).sort((a,b)=>a-b),ex:R4EX[k].has(key),dg:!!(DG&&DG.size&&!DIG_EXEMPT(vk)&&i.d!==undefined&&!DG.has(i.d))});});});
+      list.push({vk,key,dt:R4AIVK.has(vk)||PV4.includes(vk),d:i.d,c:i.c,s:[...i.s].map(Number).sort((a,b)=>a-b),ex:R4EX[k].has(key),dg:!!(DG&&DG.size&&!DIG_EXEMPT(vk)&&i.d!==undefined&&!DG.has(i.d))});});});
   return list;
 }
+const r4keyCmp=(a,b)=>{const na=typeof a==='number',nb=typeof b==='number';if(na&&nb)return b-a;if(na!==nb)return na?-1:1;if((a==='?')!==(b==='?'))return a==='?'?1:-1;return String(a)<String(b)?-1:1;};
 const escT=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const R4CAP={};   // batas chip yang digambar per panel (ribuan chip membuat layar HP macet) — tombol "Tampilkan lebih banyak" menambah
 function r4rowsCap(k,keys,byD,chipFn){let bud=R4CAP[k]||150,hid=0;
   const html=keys.map(z=>{const arr=byD.get(z),show=arr.slice(0,Math.max(0,bud));bud-=show.length;hid+=arr.length-show.length;
     if(!show.length)return '';
-    return `<div style="margin:6px 0 2px;font-weight:700;font-size:12.5px">${z==='?'?'digit ?':z+' digit'} <span style="font-weight:400;color:var(--mut)">· ${arr.length} trek</span></div>`+show.map(chipFn).join('');}).join('');
+    return `<div style="margin:6px 0 2px;font-weight:700;font-size:12.5px">${typeof z==='number'?z+' digit':(z==='?'?'digit ?':z)} <span style="font-weight:400;color:var(--mut)">· ${arr.length} trek</span></div>`+show.map(chipFn).join('');}).join('');
   return html+(hid?`<div style="margin:8px 0"><button data-r4more="${k}" style="padding:6px 12px;border-radius:8px;border:1px solid var(--bd);background:transparent;color:inherit;font-size:13px">⬇ Tampilkan lebih banyak (${hid} trek tersembunyi)</button></div>`:'');}
 const r4srt=(a,b)=>b.length-a.length||(a<b?-1:a>b?1:0);   // digit terbanyak di atas, paling sedikit di bawah; sama panjang urut angka
 function r4cbPanel(vk,label,hostId,x){
@@ -3308,7 +3307,7 @@ function r4cbPanel(vk,label,hostId,x){
   const bs='padding:2px 10px;border-radius:8px;border:1px solid var(--bd);background:transparent;color:inherit;font-size:12.5px';
   const chip=(r,act)=>`<span title="${escT(r.c||'')}" style="display:inline-flex;align-items:center;margin:2px 6px 2px 0;padding:2px 6px 2px 8px;border-radius:8px;border:1px solid var(--bd);font-size:12.5px;letter-spacing:1px;${act==='inc'?'opacity:.6;text-decoration:line-through':''}">${r.s.join('')}<button data-r4tkx="CB" data-key="${encodeURIComponent(r.key)}" data-act="${act}" style="margin-left:6px;padding:0 6px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:inherit;text-decoration:none;font-weight:800">${act==='inc'?'↺':'✕'}</button></span>`;
   const byD=new Map();on.forEach(r=>{const z=r.d===undefined?'?':r.d;if(!byD.has(z))byD.set(z,[]);byD.get(z).push(r);});
-  const keys=[...byD.keys()].sort((a,b)=>((a==='?')-(b==='?'))||(b-a));
+  const keys=[...byD.keys()].sort(r4keyCmp);
   const rows=r4rowsCap(vk,keys,byD,r=>chip(r,'ex'));
   host.innerHTML=`<details data-r4tkd="${vk}" ${R4TKOPEN.has(vk)?'open':''} style="margin:4px 0 8px"><summary style="cursor:pointer;color:var(--ac);font-weight:700">🔎 Trek ${label} yang ikut rekap (${on.length}) <span style="font-weight:400;font-size:12px;color:var(--mut)">— ketuk untuk buka / tutup</span></summary>`
     +(on.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button data-r4cp="rank" data-pos="${vk}" style="${bs}">📋 Salin peringkat</button><button data-r4cp="trk" data-pos="${vk}" style="${bs}">📋 Salin semua trek</button></div><div style="font-weight:700;margin:4px 0">Peringkat digit <span style="font-weight:400;font-size:12px;color:var(--mut)">(terbanyak di atas, jumlah trek yang memuat digit itu)</span></div>
@@ -3327,17 +3326,17 @@ function r4trkRender(k){
   const el=$('r4tk'+k);if(!el)return;const g=Object.keys(R4G).find(z=>R4G[z]===k),list=R4TRK[g];
   if(!list){el.innerHTML='';return;}
   const on=list.filter(r=>!r.ex&&!r.dg).sort((p,q)=>r4srt(p.s.join(''),q.s.join(''))),ex=list.filter(r=>r.ex),dg=list.filter(r=>!r.ex&&r.dg);
-  const cnt={};on.forEach(r=>r.s.forEach(d=>{cnt[d]=(cnt[d]||0)+1;}));
+  const cnt={},onD=on.filter(r=>r.dt);onD.forEach(r=>r.s.forEach(d=>{cnt[d]=(cnt[d]||0)+1;}));
   const rank=Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a]||a-b),mx=rank.length?cnt[rank[0]]:1;
-  const rankTxt=rank.map(d=>d+': '+cnt[d]).join('\n'),trkTxt=on.map(r=>r.s.join('')).join('\n');
+  const rankTxt=rank.map(d=>d+': '+cnt[d]).join('\n'),trkTxt=onD.map(r=>r.s.join('')).join('\n');
   const bs='padding:2px 10px;border-radius:8px;border:1px solid var(--bd);background:transparent;color:inherit;font-size:12.5px';
-  const byD=new Map();on.forEach(r=>{const z=r.d===undefined?'?':r.d;if(!byD.has(z))byD.set(z,[]);byD.get(z).push(r);});
-  const keys=[...byD.keys()].sort((a,b)=>((a==='?')-(b==='?'))||(b-a));
+  const byD=new Map();on.forEach(r=>{const z=r.dt?(r.d===undefined?'?':r.d):(SH_NAME[r.vk]||r.vk);if(!byD.has(z))byD.set(z,[]);byD.get(z).push(r);});
+  const keys=[...byD.keys()].sort(r4keyCmp);
   const chipX=r=>`<span title="${escT(r.c||'')}" style="display:inline-flex;align-items:center;margin:2px 6px 2px 0;padding:2px 6px 2px 8px;border-radius:8px;border:1px solid var(--bd);font-size:12.5px;letter-spacing:1px">${r.s.join('')}<button data-r4tkx="${k}" data-key="${encodeURIComponent(r.key)}" data-act="ex" style="margin-left:6px;padding:0 6px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:inherit;font-weight:800">✕</button></span>`;
   const rows=r4rowsCap(k,keys,byD,chipX);
   const exH=ex.length?`<div style="margin-top:8px;font-size:12px;color:var(--mut)">Dikeluarkan (${ex.length}) <button data-r4tkall="${k}" style="${bs};margin-left:6px">↺ kembalikan semua</button></div>`
     +ex.slice(0,200).map(r=>`<span title="${escT(r.c||'')}" style="display:inline-flex;align-items:center;margin:2px 6px 2px 0;padding:2px 6px 2px 8px;border-radius:8px;border:1px solid var(--bd);font-size:12.5px;opacity:.6;text-decoration:line-through">${r.s.join('')}<button data-r4tkx="${k}" data-key="${encodeURIComponent(r.key)}" data-act="inc" style="margin-left:6px;padding:0 6px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:inherit;text-decoration:none">↺</button></span>`).join(''):'';
-  el.innerHTML=`<details data-r4tkd="${k}" ${R4TKOPEN.has(k)?'open':''} style="margin:4px 0 8px"><summary style="cursor:pointer;color:var(--ac);font-weight:700">🔎 Trek AI / CT yang ikut rekap ${k} (${on.length}) <span style="font-weight:400;font-size:12px;color:var(--mut)">— ketuk untuk buka / tutup</span></summary>`
+  el.innerHTML=`<details data-r4tkd="${k}" ${R4TKOPEN.has(k)?'open':''} style="margin:4px 0 8px"><summary style="cursor:pointer;color:var(--ac);font-weight:700">🔎 Trek yang ikut rekap ${k} (${on.length}) <span style="font-weight:400;font-size:12px;color:var(--mut)">— ketuk untuk buka / tutup</span></summary>`
     +(on.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button data-r4cp="rank" data-pos="${k}" style="${bs}">📋 Salin peringkat</button><button data-r4cp="trk" data-pos="${k}" style="${bs}">📋 Salin semua trek</button></div><div style="font-weight:700;margin:4px 0">Peringkat digit <span style="font-weight:400;font-size:12px;color:var(--mut)">(terbanyak di atas, jumlah trek yang memuat digit itu)</span></div>
       ${rank.map(d=>`<div style="display:flex;align-items:center;gap:8px;margin:2px 0;font-size:13px"><b style="width:16px;text-align:right">${d}</b><span style="display:inline-block;height:10px;border-radius:5px;background:#3fd08a;width:${Math.max(4,Math.round(cnt[d]/mx*55))}%"></span><span style="color:var(--mut)">${cnt[d]} trek</span></div>`).join('')}
       <textarea readonly rows="1" data-r4cpbox="rank" style="position:absolute;left:-9999px;top:0">${escT(rankTxt)}</textarea><textarea readonly rows="1" data-r4cpbox="trk" style="position:absolute;left:-9999px;top:0">${escT(trkTxt)}</textarea><div style="font-weight:700;margin:10px 0 2px">Semua trek <span style="font-weight:400;font-size:12px;color:var(--mut)">(✕ = keluarkan dari rekap ${k}, Bank tidak terhapus)</span></div><div style="max-height:320px;overflow:auto">${rows}</div>`:`<div class="hint" style="padding:6px 0">Belum ada trek AI / CT / CB untuk posisi ${k} di Bank.</div>`)
@@ -4205,11 +4204,11 @@ const sumIdx=()=>bkIdx($('bkGrp').value||'KE')||[2,3];
 const sumRel=vk=>{const p=VKPOS[vk];return !!p&&p.every(i=>sumIdx().includes(i));};
 const sumAuto=()=>new Set(Object.keys(VKPOS).filter(vk=>VARS[vk]&&sumRel(vk)));
 let sumSeen=new Set();
-function sumGet(){
-  const k=N+':'+($('bkGrp').value||'KE');
-  if(!sumSel||sumMode!==k){sumSel=sumAuto();sumMode=k;sumSeen=new Set(sumSel);}
-  else sumAuto().forEach(vk=>{if(!sumSeen.has(vk)){sumSeen.add(vk);sumSel.add(vk);}});   // jenis trek yang baru masuk Scan otomatis ikut rekap (yang sudah kamu cabut centangnya tetap dicabut)
-  return sumSel;
+const SUMOFFK='wb_sum_off_v1',sumOff=new Set();
+try{JSON.parse(localStorage.getItem(SUMOFFK)||'[]').forEach(v=>sumOff.add(v));}catch(_){}
+const sumOffSave=()=>{try{localStorage.setItem(SUMOFFK,JSON.stringify([...sumOff]));}catch(_){}};
+function sumGet(){   // centang = semua trek yang cocok mode, kecuali yang kamu cabut centangnya; berlaku sama untuk rekap Depan, Tengah, Belakang, 3D, 4D
+  return new Set([...sumAuto()].filter(vk=>!sumOff.has(vk)));
 }   // ganti tab / kelompok -> centang otomatis ulang sesuai kebutuhan
 const DIG_EXEMPT=vk=>/^off/.test(vk)||['jlke','jlck','jlac','jl','jlt','jld','sh','sht','shd'].includes(vk);   // off, jarak lemah, jalur, shio: tidak ikut disaring Digit (inti pangkas LN)
 function bkDigX(x,g){   // Digit per kelompok + trek yang dikeluarkan manual: hanya trek tersisa yang ikut rekap kelompok itu
@@ -4229,7 +4228,7 @@ function bkSumRender(x,grp){
   box.innerHTML=`<div style="font-size:13px;margin-bottom:6px"><b>${shEsc(x.M.name)}</b> · mode <b>${shEsc(lab)}</b>: <b>${used}</b> rumus ikut rekap dari ${tot} yang cocok mode ini${other?` · ${other} rumus mode lain disembunyikan (tetap di Bank)`:''}</div>`
     +`<div class="row" style="gap:6px;flex-wrap:wrap;margin:4px 0"><button data-sumact="all">✅ Semua</button><button data-sumact="none">⬜ Kosongkan</button></div>`
     +SUMCATS.map(([h,l])=>{const c=l.map(([vk,t])=>chip(vk,t)).join('');return c?`<div style="font-weight:700;margin:8px 0 2px;color:${/^Off/.test(h)?'#ff7b6b':'var(--acc,#ffc72c)'}">${h}</div><div>${c}</div>`:'';}).join('')
-    +`<div class="hint">Hanya trek yang cocok dengan mode (2D belakang / tengah / depan, 3D, 4D) yang ditampilkan dan tercentang otomatis sesuai fungsinya. Ubah manual bila perlu — kembali otomatis saat tab atau Kelompok diganti. Setelah mengubah centang, tekan Rekap final. Trek yang sudah patah tidak ikut, sama seperti di Bank Harian.</div>`;
+    +`<div class="hint">Hanya trek yang cocok dengan mode (2D belakang / tengah / depan, 3D, 4D) yang ditampilkan dan tercentang otomatis sesuai fungsinya. Centang berlaku untuk semua rekap (2D Depan · Tengah · Belakang, 3D, 4D) dan rekap dihitung ulang otomatis. Tidak ada yang dicentang = tidak ada trek yang memangkas, LN tetap penuh. Trek yang sudah patah tidak ikut, sama seperti di Bank Harian.</div>`;
   try{box.insertAdjacentHTML('beforeend',bkAuditHtml(x,grp));}catch(e){}
 }
 let bkAuditOpen=false;
@@ -4277,9 +4276,8 @@ function bkAuditHtml(x0,grp){   // audit: semua trek di Bank -> masuk rekap atau
     +`<div class="hint">ON = trek pilih angka · OFF = trek buang angka. "Tidak masuk" karena tidak cocok mode ${lab} atau belum dicentang; centang di atas lalu Rekap final.</div></details>`;
 }
 $('bkSum').addEventListener('toggle',e=>{const t=e.target;if(!t)return;if(t.id==='bkAudit')bkAuditOpen=t.open;else if(t.dataset&&t.dataset.vk){if(t.open)bkAuditRows.add(t.dataset.vk);else bkAuditRows.delete(t.dataset.vk);}},true);
-$('bkSum').addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('input[data-sv]');if(!c)return;const S=sumGet();c.checked?S.add(c.dataset.sv):S.delete(c.dataset.sv);bkSumRefresh();});
-$('bkSum').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sumact]');if(!b)return;const a=b.dataset.sumact;sumGet();
-  sumSel=a==='none'?new Set():sumAuto();sumSeen=sumAuto();bkSumRefresh();});
+$('bkSum').addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('input[data-sv]');if(!c)return;c.checked?sumOff.delete(c.dataset.sv):sumOff.add(c.dataset.sv);sumOffSave();bkSumRefresh();try{r4kickLater(400);}catch(_){}});
+$('bkSum').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sumact]');if(!b)return;const a=b.dataset.sumact;[...sumAuto()].forEach(vk=>{a==='none'?sumOff.add(vk):sumOff.delete(vk);});sumOffSave();bkSumRefresh();try{r4kickLater(400);}catch(_){}});
 function jlVis(){const IDX=sumIdx();[['jlKeBox',[2,3]],['jlCkBox',[1,2]],['jlAcBox',[0,1]]].forEach(([id,pp])=>{const b=$(id);if(!b)return;const show=pp.every(i=>IDX.includes(i));b.style.display=show?'':'none';const nx=b.nextElementSibling;if(nx&&nx.querySelector&&nx.querySelector('[data-jladd]'))nx.style.display=show?'':'none';});}   // tempat JL hanya muncul untuk mode yang butuh
 function bkSumRefresh(){try{jlVis();bkFill();const x=bkRead().find(y=>y.v===$('bkSrc').value);if(!$('bkSum'))return;if(!x){$('bkSum').innerHTML='<div class="hint">Bank Harian masih kosong — simpan rumus lewat 💾 Simpan.</div>';return;}bkSumRender(x,$('bkGrp').value||'KE');}catch(e){}}
 const NDONLY=new Set(['ai3d','cb','off3d','off4d','j3d','j4d','offj3d','offj4d','jbk3d','jbk4d']),PAIRLAB={KE:'2D belakang',CK:'2D tengah',AC:'2D depan'};
