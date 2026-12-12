@@ -903,12 +903,11 @@ body.wb-alllk #wb-lockmsg{display:block}
   <div class="rkr"><b style="flex:0 0 auto">Rekap 2D masuk ke</b><select id="r4Tgt"><option value="">ikut Kelompok (AC/CK/KE)</option><option value="Depan">Depan</option><option value="Tengah">Tengah</option><option value="Belakang">Belakang</option></select></div>
   <div id="r4St" class="hint" style="margin:4px 0"></div>
   <div id="r4Pos"></div>
-  <div class="r4box" id="kalAiBox"><div class="ph"><span>📅 AI Kalender Togel · sesuai tanggal</span></div>
-  <div class="hint" style="padding-top:6px">Angka ikut (AI) dari Kalender Togel menurut <b>hari + pasaran</b> pada tanggal yang dipilih (bawaan: hari ini, berganti sendiri tiap hari). Centang untuk memasukkannya sebagai satu baris ke kotak AI / CT / CB di bawah.</div>
+  <div class="r4box" id="kalAiBox"><div class="ph"><span>📅 AI Kalender Togel · khusus 2D Belakang</span></div>
+  <div class="hint" style="padding-top:6px">Angka ikut (AI) dari Kalender Togel menurut <b>hari + pasaran</b> pada tanggal yang dipilih (bawaan: hari ini, berganti sendiri tiap hari). Centang untuk memasukkannya ke kolom <b>CT 2D Belakang</b> (salah satu digit). Tidak masuk ke 4D / 3D / 2D Depan / 2D Tengah.</div>
   <div class="r4row"><b>Tanggal</b><input type="date" id="kalAiDt"></div>
   <div id="kalAiInfo" class="hint" style="padding:4px 0;font-weight:700"></div>
-  <label style="display:flex;align-items:center;gap:8px;margin:4px 0;font-weight:700"><input type="checkbox" id="kalAi4" style="width:22px;height:22px;flex:0 0 auto"> Masukkan ke AI / CT / CB 4D</label>
-  <label style="display:flex;align-items:center;gap:8px;margin:4px 0;font-weight:700"><input type="checkbox" id="kalAi3" style="width:22px;height:22px;flex:0 0 auto"> Masukkan ke AI / CT / CB 3D</label>
+  <label style="display:flex;align-items:center;gap:8px;margin:4px 0;font-weight:700"><input type="checkbox" id="kalAi2" style="width:22px;height:22px;flex:0 0 auto"> Masukkan ke CT 2D Belakang</label>
 </div>
 <div class="r4box"><div class="ph"><span>AI / CT / CB 4D · <span id="r4nAI">0</span> baris</span></div><div class="hint" style="padding-top:6px">Satu baris = satu kumpulan digit (mis. 1235). Angka 4D hanya lolos jika memuat salah satu digit di tiap baris. AI, CT, dan CB diperlakukan sama. <b>Rengking</b> kosong = semua baris wajib kena. Isi Rengking (mis. 3) = angka diurutkan menurut jumlah baris yang kena: 1 = paling banyak kena, 3 = tiga tingkat teratas — jadi trek yang patah tidak mengosongkan hasil.</div><label style="display:flex;align-items:center;gap:8px;margin:4px 0;font-weight:700"><input type="checkbox" id="r4onAI" data-r4x="1" checked style="width:22px;height:22px;flex:0 0 auto"> Aktif (ON = ikut menyaring · OFF = diabaikan, isi tetap tersimpan)</label><div class="r4row"><b>Rengking</b><input id="r4kAI" data-r4x="1" list="r4kl" inputmode="text" autocomplete="off" placeholder="off · 5 / 3-10" style="flex:0 0 104px"><input id="r4kmAI" data-r4x="1" inputmode="numeric" placeholder="manual, mis. 816934"></div><div class="hint" id="r4kiAI" style="padding-top:4px"></div><textarea id="r4ai" rows="5" style="min-height:120px" data-r4x="1" placeholder="AI/CT/CB 4D — satu baris satu kumpulan digit"></textarea></div>
 <div id="r4tkcb" style="padding:2px 0 8px"></div>
@@ -1012,7 +1011,7 @@ body.wb-alllk #wb-lockmsg{display:block}
 <script>
 (function(){
   var root=document.getElementById('kalRoot'); if(!root) return;
-  var CT=[["02589", "03789", "25678", "12347", "23678"], ["35789", "34789", "01579", "34890+", "01259"], ["01259", "23489", "23458", "34789", "13567"], ["24678", "01278", "67890", "02479", "01689"], ["01259", "01378", "05489", "04589", "01278"], ["14567", "01259", "25678", "01269", "04589"], ["34589", "23489", "24678", "34569", "12379"]];   // angka ikut [hari 0=Minggu..6=Sabtu][pasaran 0=Legi,1=Pahing,2=Pon,3=Wage,4=Kliwon]
+  var SQ=["23489", "67890", "04589", "04589", "34589", "03789", "01579", "34789", "01689", "01259", "01259", "24678", "12347", "01259", "01259", "01278", "05489", "01269", "12379", "02589", "34789", "23458", "02479", "01278", "14567", "23489", "25678", "34890+", "13567", "24678", "01378", "25678", "34569", "35789", "02348", "23678", "35789"];   // angka ikut: siklus 37 hari berurutan (sama dengan angkanet39.com), indeks 0 = 1 Des 2026 (Selasa Wage)
   var PS=['LEGI','PAHING','PON','WAGE','KLIWON'], LB=['24 LEGI 44','80 PAHING 00','46 PON 66','16 WAGE 36','64 KLIWON 84'], PL=['L','P','P','W','K'];
   var HR=['MINGGU','SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'];
   var HE=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
@@ -1021,6 +1020,7 @@ body.wb-alllk #wb-lockmsg{display:block}
   var Y0=2016,Y1=2036, REF=Date.UTC(2026,11,11)/864e5;   // 11 Des 2026 = Pahing
   function cap(s){return s.charAt(0)+s.slice(1).toLowerCase();}
   function pas(y,m,d){var dn=Math.round(Date.UTC(y,m,d)/864e5);return (((dn-REF+1)%5)+5)%5;}
+  function aiOf(y,m,d){var dn=Math.round(Date.UTC(y,m,d)/864e5);return SQ[(((dn-(REF-10))%37)+37)%37];}
   function clampY(y){return Math.max(Y0,Math.min(Y1,y));}
   var now=new Date(), TY=now.getFullYear(), TM=now.getMonth(), TD=now.getDate();
   var st={y:clampY(TY),m:TM};
@@ -1038,7 +1038,7 @@ body.wb-alllk #wb-lockmsg{display:block}
       for(var c=0;c<wk;c++){
         var dt=new Date(y,m,1-off+c*7+wd), Y=dt.getFullYear(), M=dt.getMonth(), D=dt.getDate(), p=pas(Y,M,D), cur=(M===m);
         var isToday=(Y===TY&&M===TM&&D===TD);
-        h+='<td class="'+(cur?'current':'non-current')+(isToday?' today':'')+'" data-y="'+Y+'" data-m="'+M+'" data-d="'+D+'"><div class="cell-jadul"><div class="top-left-angka">'+PL[p]+'</div><div class="center-angka '+(!cur?'tgl-abu':(wd===0?'tgl-merah':'tgl-biru'))+'">'+D+'</div><div class="bottom-teks"><span class="kal-bt-top">'+LB[p]+'</span><span class="kal-bt-ctai">'+CT[wd][p]+'</span></div></div></td>';
+        h+='<td class="'+(cur?'current':'non-current')+(isToday?' today':'')+'" data-y="'+Y+'" data-m="'+M+'" data-d="'+D+'"><div class="cell-jadul"><div class="top-left-angka">'+PL[p]+'</div><div class="center-angka '+(!cur?'tgl-abu':(wd===0?'tgl-merah':'tgl-biru'))+'">'+D+'</div><div class="bottom-teks"><span class="kal-bt-top">'+LB[p]+'</span><span class="kal-bt-ctai">'+aiOf(Y,M,D)+'</span></div></div></td>';
       }
       h+='</tr>';
     }
@@ -1048,7 +1048,7 @@ body.wb-alllk #wb-lockmsg{display:block}
   function popup(Y,M,D){
     var dt=new Date(Y,M,D), wd=dt.getDay(), p=pas(Y,M,D);
     var o=document.createElement('div'); o.className='kal-popup-overlay';
-    o.innerHTML='<div class="kal-popup-content"><button type="button" class="close-btn">×</button><h2>'+D+' '+BL[M]+' '+Y+'</h2><div class="popup-info-grid"><div class="popup-info-item"><span class="popup-info-label">Hari</span><span class="popup-info-val">'+cap(HR[wd])+'</span></div><div class="popup-info-item"><span class="popup-info-label">Pasaran</span><span class="popup-info-val">'+cap(PS[p])+'</span></div><div class="popup-info-item"><span class="popup-info-label">Weton</span><span class="popup-info-val">'+cap(HR[wd])+' '+cap(PS[p])+'</span></div><div class="popup-info-item"><span class="popup-info-label">Kode 2D</span><span class="popup-info-val">'+LB[p]+'</span></div></div><div class="popup-prediksi-title">Angka Ikut (AI)</div><div class="popup-prediksi-box">'+CT[wd][p]+'</div><button type="button" class="close-button">Tutup</button></div>';
+    o.innerHTML='<div class="kal-popup-content"><button type="button" class="close-btn">×</button><h2>'+D+' '+BL[M]+' '+Y+'</h2><div class="popup-info-grid"><div class="popup-info-item"><span class="popup-info-label">Hari</span><span class="popup-info-val">'+cap(HR[wd])+'</span></div><div class="popup-info-item"><span class="popup-info-label">Pasaran</span><span class="popup-info-val">'+cap(PS[p])+'</span></div><div class="popup-info-item"><span class="popup-info-label">Weton</span><span class="popup-info-val">'+cap(HR[wd])+' '+cap(PS[p])+'</span></div><div class="popup-info-item"><span class="popup-info-label">Kode 2D</span><span class="popup-info-val">'+LB[p]+'</span></div></div><div class="popup-prediksi-title">Angka Ikut (AI)</div><div class="popup-prediksi-box">'+aiOf(Y,M,D)+'</div><button type="button" class="close-button">Tutup</button></div>';
     o.addEventListener('click',function(e){var t=e.target; if(t===o||(t.closest&&t.closest('.close-btn,.close-button'))) o.remove();});
     document.getElementById('kalCard').appendChild(o);
   }
@@ -1068,43 +1068,43 @@ body.wb-alllk #wb-lockmsg{display:block}
     }
     var td=t.closest('td[data-d]'); if(td) popup(+td.dataset.y,+td.dataset.m,+td.dataset.d);
   });
-  window.WB_KAL_AI=function(y,m,d){var wd=new Date(y,m,d).getDay(),p=pas(y,m,d);return {ai:CT[wd][p],hari:cap(HR[wd]),pasaran:cap(PS[p]),kode:LB[p]};};
+  window.WB_KAL_AI=function(y,m,d){var wd=new Date(y,m,d).getDay(),p=pas(y,m,d);return {ai:aiOf(y,m,d),hari:cap(HR[wd]),pasaran:cap(PS[p]),kode:LB[p]};};
   render();
 })();
 </script>
 
 <script>
 (function(){
-  var KEY='wb_kalai_v1',dt=document.getElementById('kalAiDt'),c4=document.getElementById('kalAi4'),c3=document.getElementById('kalAi3'),info=document.getElementById('kalAiInfo');
-  if(!dt||!c4||!c3||!window.WB_KAL_AI)return;
-  var st={on4:false,on3:false,l4:'',l3:''};
-  try{var q=JSON.parse(localStorage.getItem(KEY)||'{}');['on4','on3','l4','l3'].forEach(function(k){if(q[k]!==undefined)st[k]=q[k];});}catch(e){}
+  var KEY='wb_kalai_v2',OLD='wb_kalai_v1',dt=document.getElementById('kalAiDt'),c2=document.getElementById('kalAi2'),info=document.getElementById('kalAiInfo');
+  if(!dt||!c2||!window.WB_KAL_AI)return;
+  var st={on:false,mine:''};
+  try{var q=JSON.parse(localStorage.getItem(KEY)||'{}');if(q.on!==undefined)st.on=!!q.on;if(q.mine)st.mine=q.mine;}catch(e){}
   function pad(n){return (n<10?'0':'')+n;}
   function today(){var n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
   function cur(){var p=(dt.value||today()).split('-'),r=window.WB_KAL_AI(+p[0],+p[1]-1,+p[2]);r.digits=String(r.ai).replace(/\D/g,'');return r;}
-  function setLine(id,key,on,digits){
-    var ta=document.getElementById(id);if(!ta)return;
-    var lines=ta.value.split('\n'),old=st[key];
-    if(old){var i=lines.findIndex(function(l){return l.trim()===old;});if(i>=0)lines.splice(i,1);}
-    lines=lines.filter(function(l){return l.trim()!=='';});
-    if(on&&digits){if(lines.indexOf(digits)<0)lines.push(digits);st[key]=digits;}else st[key]='';
-    ta.value=lines.join('\n');
-    ta.dispatchEvent(new Event('input',{bubbles:true}));
+  function fire(el,t){if(el)el.dispatchEvent(new Event(t,{bubbles:true}));}
+  function cleanOld(){   // versi lama memasukkan AI kalender ke AI/CT/CB 4D & 3D: bersihkan barisnya sekali
+    try{var o=JSON.parse(localStorage.getItem(OLD)||'null');if(!o)return;
+      [['r4ai',o.l4],['r4ai3',o.l3]].forEach(function(x){var ta=document.getElementById(x[0]);if(!ta||!x[1])return;
+        var ls=ta.value.split('\n'),k=ls.findIndex(function(l){return l.trim()===x[1];});if(k>=0){ls.splice(k,1);ta.value=ls.join('\n');fire(ta,'input');}});
+      localStorage.removeItem(OLD);}catch(e){}
   }
   function apply(){
-    var r=cur();
+    var r=cur(),ct=document.getElementById('r4cBelakang'),cm=document.getElementById('r4cmBelakang');
     info.textContent=r.hari+' '+r.pasaran+' · '+r.kode+' · AI = '+r.ai;
-    setLine('r4ai','l4',st.on4,r.digits);
-    setLine('r4ai3','l3',st.on3,r.digits);
+    if(!ct)return;
+    if(ct.disabled){st.mine='';save();return;}   // kolom CT 2D Belakang sedang 'tidak dipakai'
+    if(st.on&&r.digits){if(ct.value!==r.digits){ct.value=r.digits;fire(ct,'input');}if(cm&&cm.value!=='any'){cm.value='any';fire(cm,'change');}st.mine=r.digits;}
+    else{if(st.mine&&ct.value.trim()===st.mine){ct.value='';fire(ct,'input');}st.mine='';}
     save();
   }
-  dt.value=today();c4.checked=!!st.on4;c3.checked=!!st.on3;
+  dt.value=today();c2.checked=!!st.on;
+  document.addEventListener('wbr4use',function(){if(st.on)apply();});
   dt.addEventListener('change',function(){if(!dt.value)dt.value=today();apply();});
-  c4.addEventListener('change',function(){st.on4=c4.checked;apply();});
-  c3.addEventListener('change',function(){st.on3=c3.checked;apply();});
+  c2.addEventListener('change',function(){st.on=c2.checked;apply();});
   var r0=cur();info.textContent=r0.hari+' '+r0.pasaran+' · '+r0.kode+' · AI = '+r0.ai;
-  window.addEventListener('load',function(){setTimeout(function(){if(st.on4||st.on3)apply();},900);setTimeout(function(){if(st.on4||st.on3)apply();},3500);});
+  window.addEventListener('load',function(){setTimeout(function(){cleanOld();if(st.on)apply();},900);setTimeout(function(){cleanOld();if(st.on)apply();},3500);});
 })();
 </script>
 
@@ -4472,7 +4472,7 @@ try{const q=JSON.parse(localStorage.getItem(R4EXK)||'{}');Object.keys(R4EX).forE
 const R4AUTO={r4ai:new Set(),r4ai3:new Set()};   // baris yang diisi otomatis dari Bank (tanpa tanda #cb/#ai); baris ketikan manual tidak disentuh
 function r4exSave(){try{const o={};Object.keys(R4EX).forEach(k=>o[k]=[...R4EX[k]]);localStorage.setItem(R4EXK,JSON.stringify(o));}catch(_){}}
 const r4tk=(vk,i)=>vk+'|'+i.c+'|'+[...(i.s||[])].map(String).sort().join('');
-const R4AIVK=new Set(['ai2dd','ai2dt','ai2db','ai3d','as','cop','kep','eko']),R4TKOPEN=new Set();let R4X=null;   // item Bank pasaran terakhir yang diproses (untuk menggambar ulang panel trek CB / AI 3D)   // hanya trek AI / CT / CB yang ditampilkan di tab posisi
+const R4AIVK=new Set(['ai2dd','ai2dt','ai2db','ai3d']),R4TKOPEN=new Set();let R4X=null;   // item Bank pasaran terakhir yang diproses (untuk menggambar ulang panel trek CB / AI 3D)   // hanya trek AI / CT / CB yang ditampilkan di tab posisi
 function r4trkList(x,g){
   const k=R4G[g],ix={Depan:[0,1],Tengah:[1,2],Belakang:[2,3]}[k]||[2,3],el=$('r4d'+k),t=el?el.value.trim():'',DG=t?r4parse(t):null,list=[];
   Object.keys(R4_SLOT).filter(vk=>R4AIVK.has(vk)).forEach(vk=>{
@@ -4685,7 +4685,7 @@ function r4fill0(pos){
   const bC=arr.length;arr=r4ctf(pos,arr);if(arr.length!==bC)topTxt+=' · CT '+r4ct(pos).join('&')+': '+bC+' → '+arr.length+' LN';
   $('r4'+pos).value=arr.join('*');
   const ur=use.length?(use.length===1?'Patah '+use[0]:'Patah '+use[0]+'–'+use[use.length-1]+' ('+use.length+' tingkat)'):'tidak ada Patah yang cocok';
-  const mg=R4META[{Depan:'AC',Tengah:'CK',Belakang:'KE'}[pos]],mt=mg?((mg.on+mg.pen)?` · dasar rekap: ${mg.on} trek ON + ${mg.pen} penahan (off/JL)`:' · ⚠ belum ada trek yang memangkas LN di posisi ini (tidak ada yang dicentang/cocok, atau trek Pos/Off yang dicentang belum membuang digit apa pun) — cek 🔎 Cek semua trek Bank'):'';
+  const mg=R4META[{Depan:'AC',Tengah:'CK',Belakang:'KE'}[pos]],mt=mg?((mg.on+mg.pen)?` · dasar rekap: ${mg.on} trek ON + ${mg.pen} penahan (off/JL)`:' · ⚠ belum ada trek yang ikut rekap posisi ini, jadi LN tidak terpangkas (cek 🔎 Cek semua trek Bank)'):'';
   box.textContent=`Dari rekap ${d.lab}: ${txt?ur:'Angka Jadi · '+ur} → ${arr.length} LN · tersedia Patah ${keys.length?keys[0]+'–'+keys[keys.length-1]:'-'}${topTxt}${mt}`;
 }
 function r4aiPool(rows,kId,mId,infoId,on){   // digit manual (opsional) = angka hanya boleh memakai digit itu; tampilkan suara digit
@@ -4808,11 +4808,13 @@ function r4auto0(v){
   st.textContent='Memproses '+x.M.name+'…';
   try{
     bkFill();$('bkSrc').value=v;wbSrcLbl();userPicked=true;$('r4Tgt').value='';R2={};
+    try{R4KEEP={sel:new Set(sumGet()),rel:sumAuto()};}catch(_){R4KEEP=null;}
     ['AC','CK','KE'].forEach(g=>{
       try{$('bkGrp').value=g;$('bkGrp').onchange();$('bkGrp').value=g;bkGo(true);try{R4TRK[g]=r4trkList(x,g);}catch(_){}}
       catch(e){errs.push(g+': '+e.message);}
     });
   }finally{
+    R4KEEP=null;
     sumSel=svS[0];sumMode=svS[1];sumSeen=svS[2];   // centang manual kelompok yang sedang tampil dikembalikan
     $('r4Tgt').value=tgt0;
     try{$('bkGrp').value=grp0;$('bkGrp').onchange();$('bkGrp').value=grp0;bkGo(true);}catch(_){}
@@ -5035,6 +5037,52 @@ try{
   if(o.rk){$('r4kAI').value=o.rk.a[0]||'';$('r4kmAI').value=o.rk.a[1]||'';$('r4kAI3').value=o.rk.b[0]||'';$('r4kmAI3').value=o.rk.b[1]||'';}
 }catch(_){}
 try{const q=JSON.parse(localStorage.getItem(R4RK)||'{}');R4P.forEach(k=>{if(q[k]){$('r4k'+k).value=q[k].n||'';$('r4km'+k).value=q[k].m||'';$('r4c'+k).value=q[k].c||'';$('r4cm'+k).value=q[k].cm||'any';}});}catch(_){}
+
+/* Tombol pakai/tidak per kolom Rekap 2D (Patah, Top, Rengking, CT, Digit): centang = dipakai; kosongkan centang = kolom diabaikan,
+   isinya disimpan dan kembali saat dicentang lagi. */
+(function(){
+  const KEY='wb_r4use_v1',GS=[{n:'Patah',ids:['r4p'],ev:'input'},{n:'Top',ids:['r4t'],ev:'input'},{n:'Rengking',ids:['r4k','r4km'],ev:'input'},{n:'CT',ids:['r4c','r4cm'],ev:'input'},{n:'Digit',ids:['r4d'],ev:'change'}];
+  let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(_){S={};}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(_){}};
+  function rowOf(k,g){const e=$(g.ids[0]+k);return e?e.closest('.r4row'):null;}
+  function setOff(k,g,off,ev){
+    const els=g.ids.map(x=>$(x+k)).filter(Boolean);if(!els.length)return;
+    const cb=rowOf(k,g)&&rowOf(k,g).querySelector('input[data-r4use]');
+    if(off){
+      const v={};els.forEach(e=>{if(e.tagName!=='SELECT'){v[e.id]=e.value;e.value='';}});
+      (S[k]=S[k]||{})[g.n]={v};
+    }else{
+      const o=(S[k]||{})[g.n];
+      els.forEach(e=>{if(e.tagName!=='SELECT'&&o&&o.v&&o.v[e.id]!==undefined)e.value=o.v[e.id];});
+      if(S[k])delete S[k][g.n];
+    }
+    if(ev){const first=els.find(e=>e.tagName!=='SELECT')||els[0];first.dispatchEvent(new Event(g.ev,{bubbles:true}));}
+    els.forEach(e=>{e.disabled=off;});
+    if(cb)cb.checked=!off;
+    const r=rowOf(k,g);if(r)r.style.opacity=off?'.45':'';
+    save();
+    if(!off)try{document.dispatchEvent(new Event('wbr4use'));}catch(_){}
+  }
+  R4P.forEach(k=>GS.forEach(g=>{
+    const r=rowOf(k,g);if(!r||r.querySelector('input[data-r4use]'))return;
+    const lb=document.createElement('label');lb.title='Centang = dipakai · kosongkan centang = tidak dipakai (isi tetap tersimpan)';
+    lb.style.cssText='display:inline-flex;align-items:center;flex:0 0 auto;margin:0 4px';
+    lb.innerHTML='<input type="checkbox" data-r4use="1" checked style="width:22px;height:22px;flex:0 0 auto;margin:0">';
+    const b=r.querySelector('b');if(b&&b.nextSibling)r.insertBefore(lb,b.nextSibling);else r.appendChild(lb);
+    lb.querySelector('input').addEventListener('change',e=>setOff(k,g,!e.target.checked,true));
+  }));
+  // pulihkan status tidak-dipakai dari sesi sebelumnya
+  let any=false;
+  R4P.forEach(k=>GS.forEach(g=>{const o=(S[k]||{})[g.n];if(!o)return;
+    const els=g.ids.map(x=>$(x+k)).filter(Boolean);
+    els.forEach(e=>{if(e.tagName!=='SELECT'){if(o.v&&o.v[e.id]===undefined)o.v[e.id]=e.value;e.value='';}e.disabled=true;});
+    const cb=rowOf(k,g)&&rowOf(k,g).querySelector('input[data-r4use]');if(cb)cb.checked=false;
+    const r=rowOf(k,g);if(r)r.style.opacity='.45';any=true;}));
+  if(any)setTimeout(()=>{R4P.forEach(k=>{try{r4fill(k);}catch(_){}});},300);
+  // Reset: nyalakan semua dulu supaya isi lama kembali lalu ikut dibersihkan reset
+  document.addEventListener('click',e=>{const t=e.target;if(!t||t.id!=='r4Reset')return;
+    R4P.forEach(k=>GS.forEach(g=>{if((S[k]||{})[g.n])setOff(k,g,false,false);}));},true);
+})();
 r4render();
 ['r4ai','r4ai3','r4off','r4oDepan','r4oTengah','r4oBelakang'].forEach(i=>{const t=$(i);if(t){if(t.rows<4)t.rows=4;t.style.minHeight='96px';addGrip(t);}});   // kotak isi CT/AI/OFF: lebih tinggi + bisa ditarik
 build();
@@ -5226,14 +5274,16 @@ const SUMCATS=[['AI',[['ai2db','AI KE'],['ai2dt','AI CK'],['ai2dd','AI AC'],['ai
  ['Shio',[['sh','Shio KE'],['sht','Shio CK'],['shd','Shio AC'],['offsh','Off Shio KE'],['offsht','Off Shio CK'],['offshd','Off Shio AC']]],
  ['Jarak Lemah',[['jlke','JL KE'],['jlck','JL CK'],['jlac','JL AC']]]];
 let sumSel=null,sumMode='';
+let R4KEEP=null;   // selama Rekap 2D (Depan/Tengah/Belakang) jalan: pakai centang manual Kelompok rumus, bukan hitung centang otomatis ulang per kelompok
 const sumIdx=()=>bkIdx($('bkGrp').value||'KE')||[2,3];
 const sumRel=vk=>{const p=VKPOS[vk];return !!p&&p.every(i=>sumIdx().includes(i));};
 const sumAuto=()=>new Set(Object.keys(VKPOS).filter(vk=>VARS[vk]&&sumRel(vk)));
 let sumSeen=new Set();
-const sumAll=()=>new Set(Object.keys(VKPOS).filter(vk=>VARS[vk]));
-function sumGet(){   // SATU centang untuk semua rekap (2D depan/tengah/belakang, 3D, 4D): tidak di-reset saat ganti tab / kelompok
-  if(!sumSel){sumSel=sumAll();sumSeen=new Set(sumSel);}
-  else sumAll().forEach(vk=>{if(!sumSeen.has(vk)){sumSeen.add(vk);sumSel.add(vk);}});   // jenis trek yang baru masuk Scan otomatis ikut rekap (yang sudah kamu cabut centangnya tetap dicabut)
+function sumGet(){
+  if(R4KEEP){const S=new Set(R4KEEP.sel);sumAuto().forEach(vk=>{if(!R4KEEP.rel.has(vk))S.add(vk);});return S;}   // centang manual dihormati; hanya jenis trek yang tadinya tidak relevan (mode lain) ikut otomatis
+  const k=N+':'+($('bkGrp').value||'KE');
+  if(!sumSel||sumMode!==k){sumSel=sumAuto();sumMode=k;sumSeen=new Set(sumSel);}
+  else sumAuto().forEach(vk=>{if(!sumSeen.has(vk)){sumSeen.add(vk);sumSel.add(vk);}});   // jenis trek yang baru masuk Scan otomatis ikut rekap (yang sudah kamu cabut centangnya tetap dicabut)
   return sumSel;
 }   // ganti tab / kelompok -> centang otomatis ulang sesuai kebutuhan
 const DIG_EXEMPT=vk=>/^off/.test(vk)||['jlke','jlck','jlac','jl','jlt','jld','sh','sht','shd'].includes(vk);   // off, jarak lemah, jalur, shio: tidak ikut disaring Digit (inti pangkas LN)
@@ -5302,9 +5352,9 @@ function bkAuditHtml(x0,grp){   // audit: semua trek di Bank -> masuk rekap atau
     +`<div class="hint">ON = trek pilih angka · OFF = trek buang angka. "Tidak masuk" karena tidak cocok mode ${lab} atau belum dicentang; centang di atas lalu Rekap final.</div></details>`;
 }
 $('bkSum').addEventListener('toggle',e=>{const t=e.target;if(!t)return;if(t.id==='bkAudit')bkAuditOpen=t.open;else if(t.dataset&&t.dataset.vk){if(t.open)bkAuditRows.add(t.dataset.vk);else bkAuditRows.delete(t.dataset.vk);}},true);
-$('bkSum').addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('input[data-sv]');if(!c)return;const S=sumGet();c.checked?S.add(c.dataset.sv):S.delete(c.dataset.sv);bkSumRefresh();try{if(r4cur)r4kickLater(150);}catch(_){}});
+$('bkSum').addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('input[data-sv]');if(!c)return;const S=sumGet();c.checked?S.add(c.dataset.sv):S.delete(c.dataset.sv);bkSumRefresh();});
 $('bkSum').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sumact]');if(!b)return;const a=b.dataset.sumact;sumGet();
-  sumSel=a==='none'?new Set():sumAll();sumSeen=sumAll();bkSumRefresh();try{if(r4cur)r4kickLater(150);}catch(_){}});
+  sumSel=a==='none'?new Set():sumAuto();sumSeen=sumAuto();bkSumRefresh();});
 function jlVis(){const IDX=sumIdx();[['jlKeBox',[2,3]],['jlCkBox',[1,2]],['jlAcBox',[0,1]]].forEach(([id,pp])=>{const b=$(id);if(!b)return;const show=pp.every(i=>IDX.includes(i));b.style.display=show?'':'none';const nx=b.nextElementSibling;if(nx&&nx.querySelector&&nx.querySelector('[data-jladd]'))nx.style.display=show?'':'none';});}   // tempat JL hanya muncul untuk mode yang butuh
 function bkSumRefresh(){try{jlVis();bkFill();const x=bkRead().find(y=>y.v===$('bkSrc').value);if(!$('bkSum'))return;if(!x){$('bkSum').innerHTML='<div class="hint">Bank Harian masih kosong — simpan rumus lewat 💾 Simpan.</div>';return;}bkSumRender(x,$('bkGrp').value||'KE');}catch(e){}}
 const NDONLY=new Set(['ai3d','cb','off3d','off4d','j3d','j4d','offj3d','offj4d','jbk3d','jbk4d']),PAIRLAB={KE:'2D belakang',CK:'2D tengah',AC:'2D depan'};
@@ -5317,7 +5367,6 @@ function bkCore(x,grp,mode){x=bkDigX(x,grp);
     sh:{n:[2,3],f:(d,S)=>S.has(shi(sv(d,2,3)))},sht:{n:[1,2],f:(d,S)=>S.has(shi(sv(d,1,2)))},shd:{n:[0,1],f:(d,S)=>S.has(shi(sv(d,0,1)))},
     jl:{n:[2,3],f:(d,S)=>S.has(jal(sv(d,2,3)))},jlt:{n:[1,2],f:(d,S)=>S.has(jal(sv(d,1,2)))},jld:{n:[0,1],f:(d,S)=>S.has(jal(sv(d,0,1)))},
     bk2dd:{n:[0,1],f:(d,S)=>S.has(d[0]>=5?2:1)||S.has(d[1]>=5?2:1)},bk2dt:{n:[1,2],f:(d,S)=>S.has(d[1]>=5?2:1)||S.has(d[2]>=5?2:1)},bk2db:{n:[2,3],f:(d,S)=>S.has(d[2]>=5?2:1)||S.has(d[3]>=5?2:1)},
-    as:{n:[0],f:(d,S)=>S.has(d[0])},cop:{n:[1],f:(d,S)=>S.has(d[1])},kep:{n:[2],f:(d,S)=>S.has(d[2])},eko:{n:[3],f:(d,S)=>S.has(d[3])},
     gj2dd:{n:[0,1],f:(d,S)=>S.has(d[0]%2?2:1)||S.has(d[1]%2?2:1)},gj2dt:{n:[1,2],f:(d,S)=>S.has(d[1]%2?2:1)||S.has(d[2]%2?2:1)},gj2db:{n:[2,3],f:(d,S)=>S.has(d[2]%2?2:1)||S.has(d[3]%2?2:1)}};
   const O={as:{n:[0],f:(d,S)=>S.has(d[0])},cop:{n:[1],f:(d,S)=>S.has(d[1])},kep:{n:[2],f:(d,S)=>S.has(d[2])},eko:{n:[3],f:(d,S)=>S.has(d[3])},
     j2d:{n:[2,3],f:(d,S)=>S.has(dr([d[2],d[3]]))},jt:{n:[1,2],f:(d,S)=>S.has(dr([d[1],d[2]]))},jd:{n:[0,1],f:(d,S)=>S.has(dr([d[0],d[1]]))},j3d:{n:[1,2,3],f:(d,S)=>S.has(dr([d[1],d[2],d[3]]))},j4d:{n:[0,1,2,3],f:(d,S)=>S.has(dr([d[0],d[1],d[2],d[3]]))},
@@ -5330,6 +5379,7 @@ function bkCore(x,grp,mode){x=bkDigX(x,grp);
     if(P[vk]){if(!ok(P[vk])){skip+=it.length;return;}
       it.forEach(i=>{pred.push({f:P[vk].f,S:new Set(i.s)});if(/^ai|^cb$/.test(vk))i.s.forEach(v=>{if(v>=0&&v<=9)av[v]=(av[v]||0)+1;});});}
     else if(O[vk]){if(!ok(O[vk])){skip+=it.length;return;}
+      if(mode==='p'&&(vk==='as'||vk==='cop'||vk==='kep'||vk==='eko'))it.forEach(i=>{pred.push({f:O[vk].f,S:new Set(i.s)});});   // Pos A/C/K/E yang dicentang ikut menyuara rekap (angka di posisi itu harus ada di digit trek), bukan cuma jadi 'digit mati'
       const vt={};it.forEach(i=>i.s.forEach(v=>vt[v]=(vt[v]||0)+1));
       const need=1,set=new Set();
       for(let v=0;v<10;v++)if((vt[v]||0)<need)set.add(v);          // off = digit yang tidak dipilih trek mana pun (ada yang memilih = bentrok = tidak off)
