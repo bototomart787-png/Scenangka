@@ -238,7 +238,10 @@ function grid(ch,mis){
 }
 function genCands(G,P,K,m,mis,jv){
   const J=jv==='auto'?Array.from({length:15},(_,i)=>i+1):[+jv], cands=[];
-  for(const j of J){
+  // +MISTIK: selain pola polos (digit sama), target boleh = hasil pemetaan Tabel Mod (ix, ty, ml, mb, m0..m19) dari digit sumber
+  const TBS=[{n:'',t:null}];
+  if(mis&&typeof MOD!=='undefined') Object.keys(MOD).forEach(n=>TBS.push({n,t:MOD[n]}));
+  for(const j of J) for(const tb of TBS){
     const per=P.map(b=>{
       const Cb=G.Cb(b), out=[];
       for(let dr=1; G.R-K*j-dr-Math.abs(m)*0>=G.W0; dr++){
@@ -248,7 +251,7 @@ function genCands(G,P,K,m,mis,jv){
           for(let k=1;k<=K;k++){
             const tv=G.val(G.R-k*j,Cb), c2=cs+k*m;
             const sv=G.val(G.R-k*j-dr,c2);
-            if(tv===undefined||sv===undefined||tv!==sv){ok=false;break;}
+            if(tv===undefined||sv===undefined||tv!==(tb.t?tb.t[sv]:sv)){ok=false;break;}
           }
           if(ok) out.push({dr,cs,pv,dc:cs-Cb});
         }
@@ -259,7 +262,7 @@ function genCands(G,P,K,m,mis,jv){
     const nmin=Math.min(...per.map(x=>x.length));
     for(let i=0;i<nmin;i++){
       const geo=per.map(x=>x[i]);
-      cands.push({j,geo,digits:geo.map(x=>x.pv),score:1/(1+geo.reduce((q,x)=>q+x.dr,0))});
+      cands.push({j,geo,digits:geo.map(x=>tb.t?tb.t[x.pv]:x.pv),score:(tb.t?0.999:1)/(1+geo.reduce((q,x)=>q+x.dr,0)),mt:tb.n});
     }
   }
   return cands;
@@ -270,7 +273,7 @@ function genAll(G,P,kv,mv,mis,jv){
   if(Ks.length===1&&Ms.length===1){ const r=genCands(G,P,Ks[0],Ms[0],mis,jv); r.forEach(c=>{c.K=Ks[0];c.m=Ms[0];}); return r; }
   const out=[], seen=new Set();
   Ms.forEach(m=>Ks.forEach(K=>{ genCands(G,P,K,m,mis,jv).forEach(c=>{
-    const sig=c.j+'|'+m+'|'+c.geo.map(g=>g.dr+','+g.cs).join(';');
+    const sig=c.j+'|'+m+'|'+(c.mt||'')+'|'+c.geo.map(g=>g.dr+','+g.cs).join(';');
     if(seen.has(sig)) return; seen.add(sig); c.K=K; c.m=m; out.push(c); }); }));
   out.sort((a,b)=>b.score-a.score);
   return out;
@@ -288,10 +291,10 @@ function analyse(){
   const cands=genAll(G,P,kv,mv,mis,jv);
   const anyAuto=(jv==='auto'||mv==='auto'||kv==='auto');
   PATS=anyAuto?cands.slice(0,5000):cands.slice(0,60);   // AUTO (jarak 1-15): semua pola dipakai, tanpa dipotong 60
-  CUR={mk,mode,P,AI,ch,X,n,K,G,m,anyAuto};
+  CUR={mk,mode,P,AI,ch,X,n,K,G,m,anyAuto,kAuto:kv==='auto',mAuto:mv==='auto'};
   Q('#spInfo').innerHTML=PATS.length?'<span>✦ Ditemukan <strong>'+PATS.length+' Pola</strong> untuk <span>'+mk+'</span></span>':'<span>✦ Tidak ada pola untuk <strong>'+mk+'</strong>, coba turunkan <strong>KEY</strong> atau ubah JARAK/MIRING</span>';
   const L=Q('#spList'); L.style.display='';
-  L.innerHTML=PATS.map((p,i)=>'<div class="wlabot-pat-row" data-i="'+i+'"><div class="wla-pu-25"><span class="wla-pu-23">#'+(i+1)+'</span><div>'+p.digits.map(d=>'<span class="wlabot-digit-box">'+d+'</span>').join('')+'</div><span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(29,78,216,.12);color:rgb(29,78,216)">Jarak '+p.j+(CUR.anyAuto?' · K'+p.K+' · M'+(p.m>0?'+':'')+p.m:'')+'</span></div><button type="button" class="wlabot-tarikan-btn" data-i="'+i+'">▶ TARIKAN</button></div>').join('');
+  L.innerHTML=PATS.map((p,i)=>'<div class="wlabot-pat-row" data-i="'+i+'"><div class="wla-pu-25"><span class="wla-pu-23">#'+(i+1)+'</span><div>'+p.digits.map(d=>'<span class="wlabot-digit-box">'+d+'</span>').join('')+'</div><span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(29,78,216,.12);color:rgb(29,78,216)">Jarak '+p.j+(p.mt?' · Mistik '+p.mt:'')+(CUR.kAuto?' · Key '+p.K:'')+(CUR.mAuto?' · Miring '+(p.m>0?'+':'')+p.m:'')+'</span></div><button type="button" class="wlabot-tarikan-btn" data-i="'+i+'">▶ TARIKAN</button></div>').join('');
   renderRekap();
   if(PATS.length) show(0); else Q('#spMat').style.display='none';
   if(anyAuto){ try{ r3Run('both'); }catch(e){ Q('#spR3Body').innerHTML='Rekap gabungan gagal: '+e.message; } }   // mode AUTO: langsung keluarkan semua angka 2D depan·tengah·belakang, 3D, 4D
@@ -358,7 +361,7 @@ function show(i){
   h+='</tbody></table>';
   const inner=Q('#spInner'); inner.innerHTML=h; Q('#spMat').style.display='';
   inner._lines=lines;
-  Q('#spNavMid').innerHTML='<span>Pola #'+(IDX+1)+' / '+PATS.length+'</span>'+p.digits.map((d,si)=>'<span style="padding:2px 8px;border-radius:6px;background:'+PAL[si%PAL.length]+'22;color:'+PAL[si%PAL.length]+';font-family:ui-monospace,monospace;font-weight:800;letter-spacing:1px">'+d+'</span>').join('')+'<span style="font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(29,78,216,.12);color:rgb(29,78,216)">Jarak '+p.j+' · K'+p.K+' · M'+(p.m>0?'+':'')+p.m+'</span>';
+  Q('#spNavMid').innerHTML='<span>Pola #'+(IDX+1)+' / '+PATS.length+'</span>'+p.digits.map((d,si)=>'<span style="padding:2px 8px;border-radius:6px;background:'+PAL[si%PAL.length]+'22;color:'+PAL[si%PAL.length]+';font-family:ui-monospace,monospace;font-weight:800;letter-spacing:1px">'+d+'</span>').join('')+'<span style="font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(29,78,216,.12);color:rgb(29,78,216)">Jarak '+p.j+(p.mt?' · Mistik '+p.mt:'')+(C.kAuto?' · Key '+p.K:'')+(C.mAuto?' · Miring '+(p.m>0?'+':'')+p.m:'')+'</span>';
   drawLines();
 }
 function drawLines(){
