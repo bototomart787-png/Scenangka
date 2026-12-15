@@ -142,7 +142,7 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 <select class="wlabot-select wla-pu-88" id="spMk"></select>
 <select class="wlabot-select" id="spMode"><option value="2d">2D</option><option value="ai2d">AI 2D</option><option value="3d">3D</option><option value="4d">4D</option><option value="as">AS (A)</option><option value="cop">COP (C)</option><option value="kep">KEP (K)</option><option value="ekor">EKOR (E)</option></select>
 <div class="wlabot-input-wrap"><label class="wlabot-input-label">JARAK</label><select class="wlabot-input-plain" id="spJarak"><option value="auto">AUTO</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select></div>
-<div class="wlabot-input-wrap"><label class="wlabot-input-label">MIRING</label><select class="wlabot-input-plain" id="spMiring"><option value="0">0</option><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option><option value="-1">-1</option><option value="-2">-2</option><option value="-3">-3</option></select></div>
+<div class="wlabot-input-wrap"><label class="wlabot-input-label">MIRING</label><select class="wlabot-input-plain" id="spMiring"><option value="0">0</option><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option><option value="4">+4</option><option value="5">+5</option><option value="6">+6</option><option value="7">+7</option><option value="8">+8</option><option value="9">+9</option><option value="10">+10</option><option value="-1">-1</option><option value="-2">-2</option><option value="-3">-3</option><option value="-4">-4</option><option value="-5">-5</option><option value="-6">-6</option><option value="-7">-7</option><option value="-8">-8</option><option value="-9">-9</option><option value="-10">-10</option></select></div>
 <div class="wlabot-input-wrap"><label class="wlabot-input-label">TIPE</label><select class="wlabot-input-plain" id="spTipe"><option value="polos">POLOS</option><option value="mistik">+MISTIK</option></select></div>
 <div class="wlabot-input-wrap"><label class="wlabot-input-label">KEY</label><select class="wlabot-input-plain" id="spKey"><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <button type="button" class="wlabot-apply-btn" id="spRun">▶ ANALISA</button>
@@ -150,6 +150,15 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 <div class="wlabot-info-box" id="spInfo"><span>✦ Pilih pasaran lalu tekan <strong>ANALISA</strong></span></div>
 <div class="wlabot-shimmer-bot"></div></div>
 <div class="wlabot-list-card" id="spList" style="display:none"></div>
+<div class="wlabot-list-card" id="spRek" style="display:none;padding:12px;margin-top:12px">
+<div style="font-weight:900;font-size:13px;color:var(--text-title-fallback,#1e3a8a);margin-bottom:8px">📊 Rekap Angka (Rengking)</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+<div class="wlabot-input-wrap" style="flex:1 1 120px"><label class="wlabot-input-label">RENGKING</label><select class="wlabot-input-plain" id="spRk"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="10">10</option><option value="all">SEMUA</option></select></div>
+<div class="wlabot-input-wrap" style="flex:1 1 120px"><label class="wlabot-input-label">PEMISAH</label><select class="wlabot-input-plain" id="spSep"><option>*</option><option>#</option><option>,</option><option>.</option></select></div></div>
+<div id="spRekBody" style="font-size:12.5px;line-height:1.9;color:var(--text-main,#0f172a)"></div>
+<textarea id="spRekOut" readonly rows="3" style="width:100%;margin-top:8px;font-family:monospace;font-size:13px;border:1px solid var(--sk-border,#b8cbe0);border-radius:3px;padding:6px;background:#fff;color:#0f172a"></textarea>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="wlabot-download-btn" id="spCopyA" style="flex:1 1 140px;justify-content:center">📋 SALIN ANGKA</button><button type="button" class="wlabot-download-btn" id="spCopyP" style="flex:1 1 140px;justify-content:center">📋 SALIN PER POSISI</button></div>
+</div>
 <div id="spMat" style="display:none">
 <div class="wla-pu-59"><div class="wlabotai-table-scroll"><div class="wlabotai-matrix-inner" id="spInner"></div></div></div>
 <div id="spNav" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;margin-bottom:4px;padding:8px 12px;border-radius:10px;background:var(--bg-card,#fff);border:1px solid var(--border-card,#e2e8f0)">
@@ -198,22 +207,31 @@ function analyse(){
   const ch=chain(mk), X=ch.map(c=>c.s), n=X.length, P=MODE[mode], AI=mode==='ai2d';
   if(n<30){ Q('#spInfo').innerHTML='<span>Data <strong>'+mk+'</strong> terlalu sedikit (butuh ≥30 hasil)</span>'; Q('#spList').style.display='none'; Q('#spMat').style.display='none'; return; }
   const J=jv==='auto'?Array.from({length:13},(_,i)=>i+1):[+jv], cands=[];
+  // sumber: miring = geser m digit sepanjang aliran digit (4 digit/draw), boleh lintas draw
+  const locV=(t,j,v)=>[t-j+Math.floor(v/4),((v%4)+4)%4];
+  const srcList=(t,j,o,i)=>{
+    if(AI) return [locV(t,j,2+o+m),locV(t,j,3+o+m)];
+    if(o===4) return [[t-j+Math.floor(m/4),4]];
+    return [locV(t,j,P[i]+o+m)];
+  };
   for(const j of J) for(let o=0;o<(mis?5:4);o++){
-    const A=P.map(b=>o===4?4:(((b+o+m)%4)+4)%4);
-    const pair=AI?[((2+o+m)%4+4)%4,((3+o+m)%4+4)%4]:null;
-    let tr=0,hit=0; const hs=P.map(()=>[]), srcPos=P.map(()=>[]);
-    for(let t=n-1;t>=Math.max(j,n-WIN);t--){
+    let tr=0,hit=0; const hs=P.map(()=>[]), hsrc=P.map(()=>[]);
+    for(let t=n-1;t>=Math.max(1,n-WIN);t--){
       tr++;
       P.forEach((b,i)=>{
-        const tv=+X[t][b], S=X[t-j]; let ok=false,a=A[i];
-        if(AI){ for(const q of pair){ if(dg(S,q)===tv){ok=true;a=q;break;} } } else ok=dg(S,a)===tv;
-        if(ok){hit++; if(hs[i].length<K){hs[i].push(t);srcPos[i].push(a);}}
+        const tv=+X[t][b];
+        for(const [sd,a] of srcList(t,j,o,i)){
+          if(sd<0||sd>=t) continue;
+          if(dg(X[sd],a)===tv){hit++; if(hs[i].length<K){hs[i].push(t);hsrc[i].push([sd,a]);} break;}
+        }
       });
     }
-    if(n-j<0||!tr) continue;
-    const S=X[n-j];
-    const digits=AI?pair.map(q=>dg(S,q)):A.map(a=>dg(S,a));
-    cands.push({j,o,A,pair,digits,score:hit/(tr*P.length),hs,srcPos});
+    // prediksi draw berikutnya (indeks n)
+    const pr=[]; let okp=true;
+    if(AI){ for(const [sd,a] of srcList(n,j,o,0)){ if(sd<0||sd>=n){okp=false;break;} pr.push([sd,a]); } }
+    else P.forEach((b,i)=>{ const [sd,a]=srcList(n,j,o,i)[0]; if(sd<0||sd>=n) okp=false; pr.push([sd,a]); });
+    if(!okp||!tr) continue;
+    cands.push({j,o,predSrc:pr,digits:pr.map(([sd,a])=>dg(X[sd],a)),score:hit/(tr*P.length),hs,hsrc});
   }
   cands.sort((a,b)=>b.score-a.score);
   PATS=cands.slice(0,60).sort((a,b)=>a.j-b.j||b.score-a.score);
@@ -221,26 +239,70 @@ function analyse(){
   Q('#spInfo').innerHTML='<span>✦ Ditemukan <strong>'+PATS.length+' Pola</strong> untuk <span>'+mk+'</span></span>';
   const L=Q('#spList'); L.style.display='';
   L.innerHTML=PATS.map((p,i)=>'<div class="wlabot-pat-row" data-i="'+i+'"><div class="wla-pu-25"><span class="wla-pu-23">#'+(i+1)+'</span><div>'+p.digits.map(d=>'<span class="wlabot-digit-box">'+d+'</span>').join('')+'</div><span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(29,78,216,.12);color:rgb(29,78,216)">Jarak '+p.j+'</span></div><button type="button" class="wlabot-tarikan-btn" data-i="'+i+'">▶ TARIKAN</button></div>').join('');
+  renderRekap();
   if(PATS.length) show(0); else Q('#spMat').style.display='none';
+}
+
+const POSN={0:'AS',1:'COP',2:'KEP',3:'EKOR'};
+function tiers(map,K){
+  const arr=[...map.entries()].map(([k,v])=>({k,c:v.c,sc:v.sc})).sort((a,b)=>b.c-a.c||b.sc-a.sc||(a.k<b.k?-1:1));
+  const ts=[...new Set(arr.map(x=>x.c))], keep=K==='all'?ts:ts.slice(0,+K);
+  return {arr:arr.filter(x=>keep.includes(x.c)),ts};
+}
+function bump(map,k,sc){const v=map.get(k)||{c:0,sc:0};v.c++;v.sc+=sc;map.set(k,v);}
+function copyTxt(t,btn){
+  const done=()=>{const o=btn.textContent;btn.textContent='✔ TERSALIN';setTimeout(()=>btn.textContent=o,1200);};
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,()=>fb()); else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();done();}
+}
+let REK_A='',REK_P='';
+function renderRekap(){
+  const box=Q('#spRek'); if(!CUR||!PATS.length){box.style.display='none';return;}
+  box.style.display='';
+  const K=Q('#spRk').value, sep=Q('#spSep').value, P=CUR.P, AI=CUR.AI;
+  const num=new Map(), dig=P.map(()=>new Map()), any=new Map();
+  PATS.forEach(p=>{
+    if(AI){ [...new Set(p.digits)].forEach(d=>bump(any,String(d),p.score)); }
+    else { bump(num,p.digits.join(''),p.score); p.digits.forEach((d,i)=>bump(dig[i],String(d),p.score)); }
+  });
+  const chips=(t)=>{const rk=d=>t.ts.indexOf(d)+1; let h='',last=0;
+    t.arr.forEach(x=>{ if(x.c!==last){ if(last) h+='</div>'; h+='<div><b style="color:#1e3a8a">Rank '+rk(x.c)+'</b> <span style="color:#64748b">(×'+x.c+')</span>: '; last=x.c; }
+      h+='<span style="display:inline-block;padding:0 7px;margin:0 3px 2px 0;border:1px solid #b8cbe0;border-radius:4px;background:#fff;font-weight:800;font-family:ui-monospace,monospace">'+x.k+'</span>'; });
+    return h+(last?'</div>':'');};
+  let html='';
+  if(AI){ const t=tiers(any,K); html+='<div style="font-weight:800;margin:2px 0">Angka ikut (AI)</div>'+chips(t); REK_A=t.arr.map(x=>x.k).join(sep); REK_P=REK_A; }
+  else {
+    const t=tiers(num,K); html+='<div style="font-weight:800;margin:2px 0">Angka jadi ('+Q('#spMode').selectedOptions[0].text+')</div>'+chips(t); REK_A=t.arr.map(x=>x.k).join(sep);
+    if(P.length>1){ const lines=[]; P.forEach((b,i)=>{ const ti=tiers(dig[i],K); html+='<div style="font-weight:800;margin:8px 0 2px">Posisi '+POSN[b]+'</div>'+chips(ti); lines.push(POSN[b]+': '+ti.arr.map(x=>x.k).join('')); }); REK_P=lines.join('\n'); }
+    else { REK_P=REK_A; }
+  }
+  Q('#spRekBody').innerHTML=html; Q('#spRekOut').value=REK_A;
+  Q('#spCopyP').style.display=(P.length>1||AI)?'':'none';
 }
 function show(i){
   IDX=Math.max(0,Math.min(PATS.length-1,i)); const p=PATS[IDX], C=CUR;
   root.querySelectorAll('.wlabot-pat-row').forEach((r,k)=>r.classList.toggle('sp-act',k===IDX));
   const wk=dn=>Math.floor((dn+3)/7), wd=dn=>(dn+3)%7;
-  const lastDn=C.ch[C.n-1].dn, nextDn=lastDn+1, lastW=wk(nextDn), firstW=lastW-WEEKS+1;
+  // hari aktif (pasaran libur di hari tertentu -> kolom hari itu dibuang)
+  const cnt=[0,0,0,0,0,0,0]; C.ch.slice(-120).forEach(c=>cnt[wd(c.dn)]++);
+  const mx=Math.max(...cnt), act=[]; cnt.forEach((v,d)=>{ if(v>=Math.max(2,mx*0.2)) act.push(d); });
+  const lastDn=C.ch[C.n-1].dn; let nextDn=lastDn+1; while(!act.includes(wd(nextDn))) nextDn++;
+  const lastW=wk(nextDn), firstW=lastW-WEEKS+1;
   const byDn=new Map(C.ch.map(c=>[c.dn,c.s]));
   const col=new Map(), lines=[];
   p.hs.forEach((arr,si)=>arr.forEach((t,k)=>{
-    const tgt=C.ch[t].dn+':'+C.P[si], src=C.ch[t-p.j].dn+':'+p.srcPos[si][k];
+    const [sd,a]=p.hsrc[si][k];
+    const tgt=C.ch[t].dn+':'+C.P[si], src=C.ch[sd].dn+':'+a;
     col.set(tgt,si); col.set(src,si); lines.push({s:src,t:tgt,c:si});
   }));
-  const pred=new Map(); // next draw
-  C.P.forEach((b,si)=>{ const a=C.AI?p.pair[si]:p.A[si]; const sd=C.ch[C.n-p.j]; if(!sd) return;
-    const tgt=nextDn+':'+b, src=sd.dn+':'+a; pred.set(tgt,p.digits[si]); col.set(tgt,si); col.set(src,si); lines.push({s:src,t:tgt,c:si}); });
-  let h='<svg class="wlabotai-svg-canvas" id="spSvg"></svg><table class="wlabotai-tbl"><thead><tr>'+HARI.map(d=>'<th colspan="5" class="wla-pu-82">'+d+'</th>').join('')+'</tr></thead><tbody>';
+  const pred=new Map();
+  p.digits.forEach((d,si)=>{ const [sd,a]=p.predSrc[si];
+    const tgt=nextDn+':'+C.P[si], src=C.ch[sd].dn+':'+a;
+    pred.set(tgt,d); col.set(tgt,si); col.set(src,si); lines.push({s:src,t:tgt,c:si}); });
+  let h='<svg class="wlabotai-svg-canvas" id="spSvg"></svg><table class="wlabotai-tbl"><thead><tr>'+act.map(d=>'<th colspan="5" class="wla-pu-82">'+HARI[d]+'</th>').join('')+'</tr></thead><tbody>';
   for(let w=firstW;w<=lastW;w++){
     h+='<tr class="'+(w===lastW?'wlabotai-target':'')+'">';
-    for(let d=0;d<7;d++){ const dn=w*7+d-3, s=byDn.get(dn);
+    for(const d of act){ const dn=w*7+d-3, s=byDn.get(dn);
       for(let q=0;q<5;q++){
         const k=dn+':'+q; let v='', st='', cls='wlabotai-pos-'+q+(q===4?' wlabotai-day-sep':'');
         if(dn===nextDn) v=pred.has(k)?pred.get(k):'?';
@@ -284,6 +346,8 @@ Q('#spRun').onclick=analyse;
 Q('#spList').addEventListener('click',e=>{const b=e.target.closest('.wlabot-tarikan-btn'); if(b) show(+b.dataset.i);});
 Q('#spPrev').onclick=()=>show(IDX-1); Q('#spNext').onclick=()=>show(IDX+1);
 Q('#spDl').onclick=download;
+Q('#spRk').onchange=renderRekap; Q('#spSep').onchange=renderRekap;
+Q('#spCopyA').onclick=e=>copyTxt(REK_A,e.currentTarget); Q('#spCopyP').onclick=e=>copyTxt(REK_P,e.currentTarget);
 root.querySelectorAll('input[name=spLine]').forEach(r=>r.onchange=drawLines);
 root.querySelectorAll('.wlabot-theme-btn').forEach(b=>b.onclick=()=>{
   root.querySelectorAll('.wlabot-theme-btn').forEach(x=>x.classList.toggle('active',x===b));
@@ -1525,7 +1589,7 @@ const WB_G3 = 'REKAP';
 const WB_G4 = 'PREDIKSI AI';
 const WB_GRP_NOTE = {};
 WB_GRP_NOTE[WB_G0] = '🔒 Satu tombol: seluruh halaman Rumus disembunyikan dari member';
-WB_GRP_NOTE[WB_G1] = '🔍 Semua cara mencari trek (Rumus Harian, Scan Otomatis, Uji trek)';
+WB_GRP_NOTE[WB_G1] = '🔍 Semua cara mencari trek (Rumus Harian, Scan Otomatis, Uji trek, Smart Paito)';
 WB_GRP_NOTE[WB_G2] = '📅 Satu Bank per member: isi manual + hasil Scan Otomatis (isinya bisa dilihat admin)';
 WB_GRP_NOTE[WB_G4] = '🧠 Angka final MURNI/SKOR, Uji mundur, Uji jujur, dan Jurnal uji maju';
 WB_GRP_NOTE[WB_G3] = '🎯 Rekap final, rekap 4D·3D, rekap angka 2D, dan catatan';
@@ -1534,6 +1598,7 @@ const WB_FEATURES = [
   { grp:WB_G1, key:'rh_rumus',  label:'Rumus Harian (Cari Rumus)',   selectors:['#rhCard'] },
   { grp:WB_G1, key:'rh_auto',   label:'Scan Otomatis (cari trek & isi Bank Harian otomatis)', selectors:['#abCard','#mlCard'] },
   { grp:WB_G1, key:'rh_uji',    label:'Uji kekuatan trek lanjut',    selectors:['#utCard'] },
+  { grp:WB_G1, key:'rh_paito',  label:'Smart Paito Warna (Bot AI Paito)', selectors:['#spCard'] },
   { grp:WB_G2, key:'rh_bank',   label:'Bank (Bank Harian + hasil Scan Otomatis jadi satu)', selectors:['#shBank'] },
   { grp:WB_G3, key:'rh_final',  label:'① Rekap final otomatis & ② Kelompok rumus', selectors:['#admCard','#sumCard'] },
   { grp:WB_G3, key:'rh_4d3d',   label:'Rekap 4D · 3D otomatis (Depan·Tengah·Belakang, AI/CT/CB, Rengking)', selectors:['#r4Card','#bkFinal'] },
