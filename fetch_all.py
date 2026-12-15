@@ -29,7 +29,7 @@ import os
 from urllib.parse import urlparse
 from concurrent.futures import ThreadPoolExecutor
 
-KNOWN_BASES = ['https://angkanet38.com', 'https://angkanet18.com']
+KNOWN_BASES = ['https://angkanet39.com', 'https://angkanet38.com', 'https://angkanet18.com']
 PROBE_PATH  = '/data-pengeluaran-togel-hongkong-pools/'
 PROBE_MARK  = 'Hongkong Pools'
 DIRECT_IP   = 'no-direct-ip'   # IP langsung dimatikan: IP lama tidak ikut pindah domain
@@ -58,12 +58,14 @@ def resolve_base():
             cands.append(f.readline().strip())
     except Exception:
         pass
+    # KNOWN_BASES (angkanet39 di urutan pertama) dicoba SEBELUM _meta.base di result.json,
+    # supaya domain lama yang masih hidup (angkanet38) tidak terus dipakai.
+    cands += KNOWN_BASES
     try:
         with open('result.json', encoding='utf-8') as f:
             cands.append(json.load(f).get('_meta', {}).get('base', ''))
     except Exception:
         pass
-    cands += KNOWN_BASES
     seen = set()
     for c in cands:
         if not c or c in seen:
