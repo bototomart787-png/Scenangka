@@ -226,14 +226,15 @@ function fillMarkets(){
   return true;
 }
 
-function grid(ch){
+function grid(ch,mis){
+  const W=mis?5:4;   // POLOS = 4 kolom/hari (tanpa mistik), +MISTIK = 5 kolom/hari
   const wd=dn=>(dn+3)%7, wk=dn=>Math.floor((dn+3)/7);
   const cnt=[0,0,0,0,0,0,0]; ch.slice(-120).forEach(c=>cnt[wd(c.dn)]++);
   const mx=Math.max(...cnt), act=[]; cnt.forEach((v,d)=>{ if(v>=Math.max(2,mx*0.2)) act.push(d); });
   const lastDn=ch[ch.length-1].dn; let nextDn=lastDn+1; while(!act.includes(wd(nextDn))) nextDn++;
-  const byDn=new Map(ch.map(c=>[c.dn,c.s])), R=wk(nextDn), ncol=act.length*5, W0=wk(ch[0].dn);
-  const val=(w,c)=>{ if(c<0||c>=ncol) return undefined; const dn=w*7+act[Math.floor(c/5)]-3; if(dn>lastDn) return undefined; const x=byDn.get(dn); if(!x) return undefined; const q=c%5; return q<4?+x[q]:dg(x,4); };
-  return {act,wd,wk,lastDn,nextDn,byDn,R,ncol,W0,val,Cb:b=>act.indexOf(wd(nextDn))*5+b};
+  const byDn=new Map(ch.map(c=>[c.dn,c.s])), R=wk(nextDn), ncol=act.length*W, W0=wk(ch[0].dn);
+  const val=(w,c)=>{ if(c<0||c>=ncol) return undefined; const dn=w*7+act[Math.floor(c/W)]-3; if(dn>lastDn) return undefined; const x=byDn.get(dn); if(!x) return undefined; const q=c%W; return q<4?+x[q]:dg(x,4); };
+  return {act,wd,wk,lastDn,nextDn,byDn,R,ncol,W0,W,val,Cb:b=>act.indexOf(wd(nextDn))*W+b};
 }
 function genCands(G,P,K,m,mis,jv){
   const J=jv==='auto'?Array.from({length:15},(_,i)=>i+1):[+jv], cands=[];
@@ -242,12 +243,10 @@ function genCands(G,P,K,m,mis,jv){
       const Cb=G.Cb(b), out=[];
       for(let dr=1; G.R-K*j-dr-Math.abs(m)*0>=G.W0; dr++){
         for(let cs=0;cs<G.ncol;cs++){
-          if(!mis&&cs%5===4) continue;
           const pv=G.val(G.R-dr,cs); if(pv===undefined) continue;
           let ok=true;
           for(let k=1;k<=K;k++){
             const tv=G.val(G.R-k*j,Cb), c2=cs+k*m;
-            if(!mis&&c2>=0&&c2<G.ncol&&c2%5===4){ok=false;break;}
             const sv=G.val(G.R-k*j-dr,c2);
             if(tv===undefined||sv===undefined||tv!==sv){ok=false;break;}
           }
@@ -281,7 +280,7 @@ function analyse(){
   const mk=Q('#spMk').value, mode=Q('#spMode').value, jv=Q('#spJarak').value, mv=Q('#spMiring').value, mis=Q('#spTipe').value==='mistik', kv=Q('#spKey').value, m=+mv||0, K=+kv||2;
   const ch=chain(mk), X=ch.map(c=>c.s), n=X.length, P=MODE[mode], AI=mode.indexOf('ai2d')===0;
   if(n<30){ Q('#spInfo').innerHTML='<span>Data <strong>'+mk+'</strong> terlalu sedikit (butuh ≥30 hasil)</span>'; Q('#spList').style.display='none'; Q('#spMat').style.display='none'; return; }
-  const G=grid(ch);
+  const G=grid(ch,mis);
   // MODEL (dicocokkan dengan angkanet): tiap posisi punya selisih baris dr & kolom dc sendiri.
   // Rantai sel target T_k=(R-k*j, Cb) dan sumber S_k=(R-k*j-dr, Cb+dc+k*miring), k=0..K.
   // Pola sah jika nilai T_k == S_k untuk k=1..K; angka tebakan = nilai S_0.
@@ -343,12 +342,12 @@ function show(i){
       col.set(t,si); col.set(s,si); lines.push({s,t,c:si}); }
     pred.set(R+':'+Cb,p.digits[si]); });
   const firstW=Math.min(R-WEEKS+1, R-K*p.j-Math.max(...p.geo.map(g=>g.dr))-1);
-  let h='<svg class="wlabotai-svg-canvas" id="spSvg"></svg><table class="wlabotai-tbl"><thead><tr>'+G.act.map(d=>'<th colspan="5" class="wla-pu-82">'+HARI[d]+'</th>').join('')+'</tr></thead><tbody>';
+  let h='<svg class="wlabotai-svg-canvas" id="spSvg"></svg><table class="wlabotai-tbl"><thead><tr>'+G.act.map(d=>'<th colspan="'+G.W+'" class="wla-pu-82">'+HARI[d]+'</th>').join('')+'</tr></thead><tbody>';
   for(let w=firstW;w<=R;w++){
     h+='<tr class="'+(w===R?'wlabotai-target':'')+'">';
     for(let c=0;c<G.ncol;c++){
-      const dn=w*7+G.act[Math.floor(c/5)]-3, q=c%5, k=w+':'+c;
-      let v='', st='', cls='wlabotai-pos-'+q+(q===4?' wlabotai-day-sep':'');
+      const dn=w*7+G.act[Math.floor(c/G.W)]-3, q=c%G.W, k=w+':'+c;
+      let v='', st='', cls='wlabotai-pos-'+q+(q===G.W-1?' wlabotai-day-sep':'');
       if(dn===G.nextDn) v=pred.has(k)?pred.get(k):'?';
       else { const x=G.val(w,c); if(x!==undefined) v=x; }
       if(col.has(k)&&v!==''){ cls='wlabotai-cell-colored '+cls; st='background-color:'+PAL[col.get(k)%PAL.length]+' !important;color:#fff !important;'; }
@@ -391,7 +390,7 @@ function download(){
 function r3Pats(){
   const mk=Q('#spMk').value, jv=Q('#spJarak').value, mv=Q('#spMiring').value, mis=Q('#spTipe').value==='mistik', kv=Q('#spKey').value, anyAuto=(jv==='auto'||mv==='auto'||kv==='auto');
   const ch=chain(mk); if(ch.length<30) return {err:'Data <b>'+mk+'</b> terlalu sedikit (butuh ≥30 hasil)',mk};
-  const G=grid(ch);
+  const G=grid(ch,mis);
   const pats=[[0,1],[1,2],[2,3]].map(P=>{ const r=genAll(G,P,kv,mv,mis,jv); return anyAuto?r.slice(0,5000):r.slice(0,60); });
   return {mk,pats};
 }
