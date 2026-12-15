@@ -154,11 +154,11 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 <div class="wlabot-theme-switch"><button type="button" class="wlabot-theme-btn active" data-th="light">LIGHT</button><button type="button" class="wlabot-theme-btn" data-th="gold">GOLD</button></div></div>
 <div class="wlabot-controls-grid">
 <select class="wlabot-select wla-pu-88" id="spMk"></select>
-<select class="wlabot-select" id="spMode"><option value="2d">2D</option><option value="ai2d">AI 2D</option><option value="3d">3D</option><option value="4d">4D</option><option value="as">AS (A)</option><option value="cop">COP (C)</option><option value="kep">KEP (K)</option><option value="ekor">EKOR (E)</option></select>
+<select class="wlabot-select" id="spMode"><option value="2d">2D</option><option value="2dt">2D TENGAH</option><option value="2dd">2D DEPAN</option><option value="ai2d">AI 2D</option><option value="ai2dt">AI 2D TENGAH</option><option value="ai2dd">AI 2D DEPAN</option><option value="3d">3D</option><option value="4d">4D</option><option value="as">AS (A)</option><option value="cop">COP (C)</option><option value="kep">KEP (K)</option><option value="ekor">EKOR (E)</option></select>
 <div class="wlabot-input-wrap"><label class="wlabot-input-label">JARAK</label><select class="wlabot-input-plain" id="spJarak"><option value="auto">AUTO</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select></div>
-<div class="wlabot-input-wrap"><label class="wlabot-input-label">MIRING</label><select class="wlabot-input-plain" id="spMiring"><option value="0">0</option><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option><option value="4">+4</option><option value="5">+5</option><option value="6">+6</option><option value="7">+7</option><option value="8">+8</option><option value="9">+9</option><option value="10">+10</option><option value="-1">-1</option><option value="-2">-2</option><option value="-3">-3</option><option value="-4">-4</option><option value="-5">-5</option><option value="-6">-6</option><option value="-7">-7</option><option value="-8">-8</option><option value="-9">-9</option><option value="-10">-10</option></select></div>
+<div class="wlabot-input-wrap"><label class="wlabot-input-label">MIRING</label><select class="wlabot-input-plain" id="spMiring"><option value="auto">AUTO</option><option value="0">0</option><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option><option value="4">+4</option><option value="5">+5</option><option value="6">+6</option><option value="7">+7</option><option value="8">+8</option><option value="9">+9</option><option value="10">+10</option><option value="-1">-1</option><option value="-2">-2</option><option value="-3">-3</option><option value="-4">-4</option><option value="-5">-5</option><option value="-6">-6</option><option value="-7">-7</option><option value="-8">-8</option><option value="-9">-9</option><option value="-10">-10</option></select></div>
 <div class="wlabot-input-wrap"><label class="wlabot-input-label">TIPE</label><select class="wlabot-input-plain" id="spTipe"><option value="polos">POLOS</option><option value="mistik">+MISTIK</option></select></div>
-<div class="wlabot-input-wrap"><label class="wlabot-input-label">KEY</label><select class="wlabot-input-plain" id="spKey"><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div class="wlabot-input-wrap"><label class="wlabot-input-label">KEY</label><select class="wlabot-input-plain" id="spKey"><option value="auto">AUTO</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <button type="button" class="wlabot-apply-btn" id="spRun">▶ ANALISA</button>
 </div>
 <div class="wlabot-info-box" id="spInfo"><span>✦ Pilih pasaran lalu tekan <strong>ANALISA</strong></span></div>
@@ -172,6 +172,15 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 <div id="spRekBody" style="font-size:12.5px;line-height:1.9;color:var(--text-main,#0f172a)"></div>
 <textarea id="spRekOut" readonly rows="3" style="width:100%;margin-top:8px;font-family:monospace;font-size:13px;border:1px solid var(--sk-border,#b8cbe0);border-radius:3px;padding:6px;background:#fff;color:#0f172a"></textarea>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="wlabot-download-btn" id="spCopyA" style="flex:1 1 140px;justify-content:center">📋 SALIN ANGKA</button><button type="button" class="wlabot-download-btn" id="spCopyP" style="flex:1 1 140px;justify-content:center">📋 SALIN PER POSISI</button></div>
+</div>
+<div class="wlabot-list-card" id="spR3" style="padding:12px;margin-top:12px">
+<div style="font-weight:900;font-size:13px;color:var(--text-title-fallback,#1e3a8a);margin-bottom:6px">🧩 Rekap DEPAN · TENGAH · BELAKANG → angka 2D · 3D · 4D</div>
+<div style="font-size:12px;color:#64748b;margin-bottom:8px">Memakai pasaran, jarak, miring, tipe &amp; key di atas (tidak perlu pilih mode). Kalau salah satu AUTO, tombol ▶ ANALISA otomatis mengisi rekap ini (angka jadi + AI). <b>Angka jadi</b>: 2D depan (ab) · tengah (bc) · belakang (cd) disambung jadi 3D &amp; 4D. <b>AI</b>: angka lolos jika salah satu digit tiap posisi ada di AI depan / tengah / belakang.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+<div class="wlabot-input-wrap" style="flex:1 1 120px"><label class="wlabot-input-label">RENGKING</label><select class="wlabot-input-plain" id="spR3K"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="10">10</option><option value="all">SEMUA</option></select></div>
+<div class="wlabot-input-wrap" style="flex:1 1 120px"><label class="wlabot-input-label">PEMISAH</label><select class="wlabot-input-plain" id="spR3S"><option>*</option><option>#</option><option>,</option><option>.</option></select></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="wlabot-download-btn" id="spR3Jadi" style="flex:1 1 140px;justify-content:center">▶ REKAP ANGKA JADI</button><button type="button" class="wlabot-download-btn" id="spR3Ai" style="flex:1 1 140px;justify-content:center">▶ REKAP AI</button></div>
+<div id="spR3Body" style="font-size:12.5px;line-height:1.7;margin-top:10px;color:var(--text-main,#0f172a)"></div>
 </div>
 <div id="spMat" style="display:none">
 <div class="wla-pu-59"><div class="wlabotai-table-scroll"><div class="wlabotai-matrix-inner" id="spInner"></div></div></div>
@@ -191,7 +200,7 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 const root=document.getElementById('spCard'); if(!root) return;
 const Q=s=>root.querySelector(s), wrap=Q('.wlabotai-wrap');
 const PAL=['#c8102e','#16803c','#1d4ed8','#8f6305'];
-const MODE={'2d':[2,3],'ai2d':[2,3],'3d':[1,2,3],'4d':[0,1,2,3],'as':[0],'cop':[1],'kep':[2],'ekor':[3]};
+const MODE={'2d':[2,3],'2dt':[1,2],'2dd':[0,1],'ai2d':[2,3],'ai2dt':[1,2],'ai2dd':[0,1],'3d':[1,2,3],'4d':[0,1,2,3],'as':[0],'cop':[1],'kep':[2],'ekor':[3]};
 const HARI=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 const WEEKS=21, WIN=250;
 let CUR=null, PATS=[], IDX=0;
@@ -226,17 +235,8 @@ function grid(ch){
   const val=(w,c)=>{ if(c<0||c>=ncol) return undefined; const dn=w*7+act[Math.floor(c/5)]-3; if(dn>lastDn) return undefined; const x=byDn.get(dn); if(!x) return undefined; const q=c%5; return q<4?+x[q]:dg(x,4); };
   return {act,wd,wk,lastDn,nextDn,byDn,R,ncol,W0,val,Cb:b=>act.indexOf(wd(nextDn))*5+b};
 }
-function analyse(){
-  if(!fillMarkets()){ Q('#spInfo').innerHTML='<span>Data result belum termuat, coba lagi sebentar…</span>'; return; }
-  const mk=Q('#spMk').value, mode=Q('#spMode').value, jv=Q('#spJarak').value, m=+Q('#spMiring').value, mis=Q('#spTipe').value==='mistik', K=+Q('#spKey').value;
-  const ch=chain(mk), X=ch.map(c=>c.s), n=X.length, P=MODE[mode], AI=mode==='ai2d';
-  if(n<30){ Q('#spInfo').innerHTML='<span>Data <strong>'+mk+'</strong> terlalu sedikit (butuh ≥30 hasil)</span>'; Q('#spList').style.display='none'; Q('#spMat').style.display='none'; return; }
+function genCands(G,P,K,m,mis,jv){
   const J=jv==='auto'?Array.from({length:15},(_,i)=>i+1):[+jv], cands=[];
-  const G=grid(ch);
-  // MODEL (dicocokkan dengan angkanet): tiap posisi punya selisih baris dr & kolom dc sendiri.
-  // Rantai sel target T_k=(R-k*j, Cb) dan sumber S_k=(R-k*j-dr, Cb+dc+k*miring), k=0..K.
-  // Pola sah jika nilai T_k == S_k untuk k=1..K; angka tebakan = nilai S_0.
-  // Pola 2D/3D/4D = pasangan hit tiap posisi berurutan (dr terkecil dulu).
   for(const j of J){
     const per=P.map(b=>{
       const Cb=G.Cb(b), out=[];
@@ -263,13 +263,39 @@ function analyse(){
       cands.push({j,geo,digits:geo.map(x=>x.pv),score:1/(1+geo.reduce((q,x)=>q+x.dr,0))});
     }
   }
-  PATS=cands.slice(0,60);
-  CUR={mk,mode,P,AI,ch,X,n,K,G,m};
+  return cands;
+}
+const KEYS_ALL=[5,4,3,2], MIR_ALL=[0,1,2,3,4,5,6,7,8,9,10,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10];
+function genAll(G,P,kv,mv,mis,jv){
+  const Ks=kv==='auto'?KEYS_ALL:[+kv], Ms=mv==='auto'?MIR_ALL:[+mv];
+  if(Ks.length===1&&Ms.length===1){ const r=genCands(G,P,Ks[0],Ms[0],mis,jv); r.forEach(c=>{c.K=Ks[0];c.m=Ms[0];}); return r; }
+  const out=[], seen=new Set();
+  Ms.forEach(m=>Ks.forEach(K=>{ genCands(G,P,K,m,mis,jv).forEach(c=>{
+    const sig=c.j+'|'+m+'|'+c.geo.map(g=>g.dr+','+g.cs).join(';');
+    if(seen.has(sig)) return; seen.add(sig); c.K=K; c.m=m; out.push(c); }); }));
+  out.sort((a,b)=>b.score-a.score);
+  return out;
+}
+function analyse(){
+  if(!fillMarkets()){ Q('#spInfo').innerHTML='<span>Data result belum termuat, coba lagi sebentar…</span>'; return; }
+  const mk=Q('#spMk').value, mode=Q('#spMode').value, jv=Q('#spJarak').value, mv=Q('#spMiring').value, mis=Q('#spTipe').value==='mistik', kv=Q('#spKey').value, m=+mv||0, K=+kv||2;
+  const ch=chain(mk), X=ch.map(c=>c.s), n=X.length, P=MODE[mode], AI=mode.indexOf('ai2d')===0;
+  if(n<30){ Q('#spInfo').innerHTML='<span>Data <strong>'+mk+'</strong> terlalu sedikit (butuh ≥30 hasil)</span>'; Q('#spList').style.display='none'; Q('#spMat').style.display='none'; return; }
+  const G=grid(ch);
+  // MODEL (dicocokkan dengan angkanet): tiap posisi punya selisih baris dr & kolom dc sendiri.
+  // Rantai sel target T_k=(R-k*j, Cb) dan sumber S_k=(R-k*j-dr, Cb+dc+k*miring), k=0..K.
+  // Pola sah jika nilai T_k == S_k untuk k=1..K; angka tebakan = nilai S_0.
+  // Pola 2D/3D/4D = pasangan hit tiap posisi berurutan (dr terkecil dulu).
+  const cands=genAll(G,P,kv,mv,mis,jv);
+  const anyAuto=(jv==='auto'||mv==='auto'||kv==='auto');
+  PATS=anyAuto?cands.slice(0,5000):cands.slice(0,60);   // AUTO (jarak 1-15): semua pola dipakai, tanpa dipotong 60
+  CUR={mk,mode,P,AI,ch,X,n,K,G,m,anyAuto};
   Q('#spInfo').innerHTML=PATS.length?'<span>✦ Ditemukan <strong>'+PATS.length+' Pola</strong> untuk <span>'+mk+'</span></span>':'<span>✦ Tidak ada pola untuk <strong>'+mk+'</strong>, coba turunkan <strong>KEY</strong> atau ubah JARAK/MIRING</span>';
   const L=Q('#spList'); L.style.display='';
-  L.innerHTML=PATS.map((p,i)=>'<div class="wlabot-pat-row" data-i="'+i+'"><div class="wla-pu-25"><span class="wla-pu-23">#'+(i+1)+'</span><div>'+p.digits.map(d=>'<span class="wlabot-digit-box">'+d+'</span>').join('')+'</div><span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(29,78,216,.12);color:rgb(29,78,216)">Jarak '+p.j+'</span></div><button type="button" class="wlabot-tarikan-btn" data-i="'+i+'">▶ TARIKAN</button></div>').join('');
+  L.innerHTML=PATS.map((p,i)=>'<div class="wlabot-pat-row" data-i="'+i+'"><div class="wla-pu-25"><span class="wla-pu-23">#'+(i+1)+'</span><div>'+p.digits.map(d=>'<span class="wlabot-digit-box">'+d+'</span>').join('')+'</div><span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(29,78,216,.12);color:rgb(29,78,216)">Jarak '+p.j+(CUR.anyAuto?' · K'+p.K+' · M'+(p.m>0?'+':'')+p.m:'')+'</span></div><button type="button" class="wlabot-tarikan-btn" data-i="'+i+'">▶ TARIKAN</button></div>').join('');
   renderRekap();
   if(PATS.length) show(0); else Q('#spMat').style.display='none';
+  if(anyAuto){ try{ r3Run('both'); }catch(e){ Q('#spR3Body').innerHTML='Rekap gabungan gagal: '+e.message; } }   // mode AUTO: langsung keluarkan semua angka 2D depan·tengah·belakang, 3D, 4D
 }
 
 const POSN={0:'AS',1:'COP',2:'KEP',3:'EKOR'};
@@ -309,11 +335,11 @@ function renderRekap(){
   Q('#spCopyP').style.display=(P.length>1||AI)?'':'none';
 }
 function show(i){
-  IDX=Math.max(0,Math.min(PATS.length-1,i)); const p=PATS[IDX], C=CUR, G=C.G, K=C.K, R=G.R;
+  IDX=Math.max(0,Math.min(PATS.length-1,i)); const p=PATS[IDX], C=CUR, G=C.G, K=p.K, R=G.R;
   root.querySelectorAll('.wlabot-pat-row').forEach((r,k)=>r.classList.toggle('sp-act',k===IDX));
   const col=new Map(), lines=[], pred=new Map();
   p.geo.forEach((g,si)=>{ const Cb=G.Cb(C.P[si]);
-    for(let k=0;k<=K;k++){ const t=(R-k*p.j)+':'+Cb, s=(R-k*p.j-g.dr)+':'+(g.cs+k*C.m);
+    for(let k=0;k<=K;k++){ const t=(R-k*p.j)+':'+Cb, s=(R-k*p.j-g.dr)+':'+(g.cs+k*p.m);
       col.set(t,si); col.set(s,si); lines.push({s,t,c:si}); }
     pred.set(R+':'+Cb,p.digits[si]); });
   const firstW=Math.min(R-WEEKS+1, R-K*p.j-Math.max(...p.geo.map(g=>g.dr))-1);
@@ -333,7 +359,7 @@ function show(i){
   h+='</tbody></table>';
   const inner=Q('#spInner'); inner.innerHTML=h; Q('#spMat').style.display='';
   inner._lines=lines;
-  Q('#spNavMid').innerHTML='<span>Pola #'+(IDX+1)+' / '+PATS.length+'</span>'+p.digits.map((d,si)=>'<span style="padding:2px 8px;border-radius:6px;background:'+PAL[si%PAL.length]+'22;color:'+PAL[si%PAL.length]+';font-family:ui-monospace,monospace;font-weight:800;letter-spacing:1px">'+d+'</span>').join('')+'<span style="font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(29,78,216,.12);color:rgb(29,78,216)">Jarak '+p.j+'</span>';
+  Q('#spNavMid').innerHTML='<span>Pola #'+(IDX+1)+' / '+PATS.length+'</span>'+p.digits.map((d,si)=>'<span style="padding:2px 8px;border-radius:6px;background:'+PAL[si%PAL.length]+'22;color:'+PAL[si%PAL.length]+';font-family:ui-monospace,monospace;font-weight:800;letter-spacing:1px">'+d+'</span>').join('')+'<span style="font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(29,78,216,.12);color:rgb(29,78,216)">Jarak '+p.j+' · K'+p.K+' · M'+(p.m>0?'+':'')+p.m+'</span>';
   drawLines();
 }
 function drawLines(){
@@ -360,6 +386,53 @@ function download(){
   });
   const a=document.createElement('a'); a.download='wongbagus-paito-'+(CUR?CUR.mk:'')+'.png'; a.href=cv.toDataURL('image/png'); a.click();
 }
+
+// ===== Rekap gabungan Depan·Tengah·Belakang -> 2D/3D/4D =====
+function r3Pats(){
+  const mk=Q('#spMk').value, jv=Q('#spJarak').value, mv=Q('#spMiring').value, mis=Q('#spTipe').value==='mistik', kv=Q('#spKey').value, anyAuto=(jv==='auto'||mv==='auto'||kv==='auto');
+  const ch=chain(mk); if(ch.length<30) return {err:'Data <b>'+mk+'</b> terlalu sedikit (butuh ≥30 hasil)',mk};
+  const G=grid(ch);
+  const pats=[[0,1],[1,2],[2,3]].map(P=>{ const r=genAll(G,P,kv,mv,mis,jv); return anyAuto?r.slice(0,5000):r.slice(0,60); });
+  return {mk,pats};
+}
+function r3Html(ai,R){
+  const kr=Q('#spR3K').value, sep=Q('#spR3S').value, names=['DEPAN','TENGAH','BELAKANG'], tag=ai?'a':'j';
+  const S=R.pats.map(pats=>{
+    const map=new Map();
+    pats.forEach(p=>{ if(ai) [...new Set(p.digits)].forEach(d=>bump(map,String(d),p.score)); else bump(map,p.digits.join(''),p.score); });
+    return {n:pats.length, keys:tiers(map,kr).arr.map(x=>x.k).sort()};
+  });
+  const [D,T,B]=S.map(x=>x.keys);
+  let d2=[[],[],[]],d3=[],d4=[];
+  if(ai){
+    const st=[new Set(D),new Set(T),new Set(B)], has=(str,x)=>str.split('').some(c=>x.has(c));
+    for(let i=0;i<100;i++){ const q=String(i).padStart(2,'0'); for(let k=0;k<3;k++) if(has(q,st[k])) d2[k].push(q); }
+    for(let i=0;i<1000;i++){ const r=String(i).padStart(3,'0'); if(has(r.slice(1),st[2])&&has(r.slice(0,2),st[1])) d3.push(r); }
+    for(let i=0;i<10000;i++){ const q=String(i).padStart(4,'0'); if(has(q.slice(2),st[2])&&has(q.slice(1,3),st[1])&&has(q.slice(0,2),st[0])) d4.push(q); }
+  } else {
+    d2=[D.slice(),T.slice(),B.slice()];
+    const s3=new Set(),s4=new Set();
+    T.forEach(t=>B.forEach(b=>{ if(t[1]===b[0]) s3.add(t+b[1]); }));
+    D.forEach(d=>T.forEach(t=>{ if(d[1]!==t[0]) return; B.forEach(b=>{ if(t[1]===b[0]) s4.add(d+t[1]+b[1]); }); }));
+    d3=[...s3].sort(); d4=[...s4].sort();
+  }
+  const lbl=ai?'digit':'angka';
+  let h='<div style="font-weight:800;margin-top:6px;padding-top:6px;border-top:1px solid #b8cbe0">'+R.mk+' · '+(ai?'AI':'Angka jadi')+' · rengking '+(kr==='all'?'SEMUA':kr)+'</div>';
+  S.forEach((x,i)=>{ h+='<div><b>'+names[i]+'</b> <span style="color:#64748b">('+x.n+' pola, '+x.keys.length+' '+lbl+')</span>: <span style="font-family:ui-monospace,monospace;font-weight:700">'+(x.keys.join(' ')||'—')+'</span></div>'; });
+  const box=(t,arr,id)=>{ id='spR3'+tag+id; return '<div style="margin-top:8px;font-weight:800">'+t+' · '+arr.length+' angka</div><textarea readonly rows="2" id="'+id+'" style="width:100%;font-family:monospace;font-size:13px;border:1px solid #b8cbe0;border-radius:3px;padding:6px;background:#fff;color:#0f172a">'+arr.join(sep)+'</textarea><button type="button" class="wlabot-download-btn" data-r3c="'+id+'" style="width:100%;justify-content:center;margin-top:4px">📋 SALIN '+t+'</button>'; };
+  h+=box('2D DEPAN',d2[0],'d')+box('2D TENGAH',d2[1],'t')+box('2D BELAKANG',d2[2],'b')+box('3D',d3,'3')+box('4D',d4,'4');
+  if(S.some(x=>!x.keys.length)) h+='<div style="margin-top:8px;color:#b45309">⚠ Ada posisi tanpa pola — coba turunkan KEY atau ubah JARAK/MIRING.</div>';
+  return h;
+}
+function r3Run(which){   // which: 'j' | 'a' | 'both'
+  const out=Q('#spR3Body');
+  if(!fillMarkets()){ out.innerHTML='Data result belum termuat, coba lagi sebentar…'; return; }
+  const R=r3Pats(); if(R.err){ out.innerHTML=R.err; return; }
+  out.innerHTML=(which!=='a'?r3Html(false,R):'')+(which!=='j'?r3Html(true,R):'');
+}
+Q('#spR3Jadi').onclick=()=>r3Run('j'); Q('#spR3Ai').onclick=()=>r3Run('a');
+Q('#spR3Body').addEventListener('click',e=>{ const b=e.target.closest('[data-r3c]'); if(b) copyTxt(Q('#'+b.dataset.r3c).value,b); });
+
 Q('#spRun').onclick=analyse;
 Q('#spList').addEventListener('click',e=>{const b=e.target.closest('.wlabot-tarikan-btn'); if(b) show(+b.dataset.i);});
 Q('#spPrev').onclick=()=>show(IDX-1); Q('#spNext').onclick=()=>show(IDX+1);
