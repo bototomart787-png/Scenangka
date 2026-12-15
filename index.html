@@ -201,42 +201,41 @@ function fillMarkets(){
   if(old&&set.includes(old)) sel.value=old;
   return true;
 }
+
+function grid(ch){
+  const wd=dn=>(dn+3)%7, wk=dn=>Math.floor((dn+3)/7);
+  const cnt=[0,0,0,0,0,0,0]; ch.slice(-120).forEach(c=>cnt[wd(c.dn)]++);
+  const mx=Math.max(...cnt), act=[]; cnt.forEach((v,d)=>{ if(v>=Math.max(2,mx*0.2)) act.push(d); });
+  const lastDn=ch[ch.length-1].dn; let nextDn=lastDn+1; while(!act.includes(wd(nextDn))) nextDn++;
+  const byDn=new Map(ch.map(c=>[c.dn,c.s])), R=wk(nextDn), ncol=act.length*5, W0=wk(ch[0].dn);
+  const val=(w,c)=>{ if(c<0||c>=ncol) return undefined; const dn=w*7+act[Math.floor(c/5)]-3; if(dn>lastDn) return undefined; const x=byDn.get(dn); if(!x) return undefined; const q=c%5; return q<4?+x[q]:dg(x,4); };
+  return {act,wd,wk,lastDn,nextDn,byDn,R,ncol,W0,val,Cb:b=>act.indexOf(wd(nextDn))*5+b};
+}
 function analyse(){
   if(!fillMarkets()){ Q('#spInfo').innerHTML='<span>Data result belum termuat, coba lagi sebentar…</span>'; return; }
   const mk=Q('#spMk').value, mode=Q('#spMode').value, jv=Q('#spJarak').value, m=+Q('#spMiring').value, mis=Q('#spTipe').value==='mistik', K=+Q('#spKey').value;
   const ch=chain(mk), X=ch.map(c=>c.s), n=X.length, P=MODE[mode], AI=mode==='ai2d';
   if(n<30){ Q('#spInfo').innerHTML='<span>Data <strong>'+mk+'</strong> terlalu sedikit (butuh ≥30 hasil)</span>'; Q('#spList').style.display='none'; Q('#spMat').style.display='none'; return; }
   const J=jv==='auto'?Array.from({length:13},(_,i)=>i+1):[+jv], cands=[];
-  // sumber: miring = geser m digit sepanjang aliran digit (4 digit/draw), boleh lintas draw
-  const locV=(t,j,v)=>[t-j+Math.floor(v/4),((v%4)+4)%4];
-  const srcList=(t,j,o,i)=>{
-    if(AI) return [locV(t,j,2+o+m),locV(t,j,3+o+m)];
-    if(o===4) return [[t-j+Math.floor(m/4),4]];
-    return [locV(t,j,P[i]+o+m)];
-  };
-  for(const j of J) for(let o=0;o<(mis?5:4);o++){
-    let tr=0,hit=0; const hs=P.map(()=>[]), hsrc=P.map(()=>[]);
-    for(let t=n-1;t>=Math.max(1,n-WIN);t--){
-      tr++;
-      P.forEach((b,i)=>{
-        const tv=+X[t][b];
-        for(const [sd,a] of srcList(t,j,o,i)){
-          if(sd<0||sd>=t) continue;
-          if(dg(X[sd],a)===tv){hit++; if(hs[i].length<K){hs[i].push(t);hsrc[i].push([sd,a]);} break;}
-        }
-      });
-    }
-    // prediksi draw berikutnya (indeks n)
-    const pr=[]; let okp=true;
-    if(AI){ for(const [sd,a] of srcList(n,j,o,0)){ if(sd<0||sd>=n){okp=false;break;} pr.push([sd,a]); } }
-    else P.forEach((b,i)=>{ const [sd,a]=srcList(n,j,o,i)[0]; if(sd<0||sd>=n) okp=false; pr.push([sd,a]); });
-    if(!okp||!tr) continue;
-    cands.push({j,o,predSrc:pr,digits:pr.map(([sd,a])=>dg(X[sd],a)),score:hit/(tr*P.length),hs,hsrc});
+  const G=grid(ch), DC=12, dcs=[]; for(let d=m-DC;d<=m+DC;d++) dcs.push(d);
+  for(const j of J){
+    const slotMap=P.map(()=>new Map());
+    P.forEach((b,i)=>{ const Cb=G.Cb(b);
+      for(let nn=K;nn<=K+3;nn++){ const dr=nn*j; if(G.R-(K-1)*j-dr<G.W0) continue;
+        for(const dc of dcs){ const cs=Cb+dc; if(cs<0||cs>=G.ncol) continue; if(!mis&&cs%5===4) continue;
+          const pv=G.val(G.R-dr,cs); if(pv===undefined) continue;
+          let ok=true;
+          for(let k=1;k<K;k++){ const tv=G.val(G.R-k*j,Cb), sv=G.val(G.R-k*j-dr,cs); if(tv===undefined||sv===undefined||tv!==sv){ok=false;break;} }
+          if(!ok) continue;
+          const cur=slotMap[i].get(pv), w=Math.abs(dc)+nn*0.01; if(!cur||w<cur.w) slotMap[i].set(pv,{dc,cs,pv,dr,w});
+        } } });
+    if(slotMap.some(mp=>!mp.size)) continue;
+    let combos=[[]]; slotMap.forEach(mp=>{ const nc=[]; combos.forEach(cb=>mp.forEach(v=>nc.push(cb.concat([v])))); combos=nc.slice(0,300); });
+    combos.forEach(cb=>cands.push({j,geo:cb,digits:cb.map(x=>x.pv),score:1/(1+cb.reduce((q,x)=>q+x.w,0))}));
   }
-  cands.sort((a,b)=>b.score-a.score);
-  PATS=cands.slice(0,60).sort((a,b)=>a.j-b.j||b.score-a.score);
-  CUR={mk,mode,P,AI,ch,X,n,K};
-  Q('#spInfo').innerHTML='<span>✦ Ditemukan <strong>'+PATS.length+' Pola</strong> untuk <span>'+mk+'</span></span>';
+  PATS=cands.sort((x,y)=>x.j-y.j||y.score-x.score).slice(0,60);
+  CUR={mk,mode,P,AI,ch,X,n,K,G};
+  Q('#spInfo').innerHTML=PATS.length?'<span>✦ Ditemukan <strong>'+PATS.length+' Pola</strong> untuk <span>'+mk+'</span></span>':'<span>✦ Tidak ada pola untuk <strong>'+mk+'</strong>, coba turunkan <strong>KEY</strong> atau ubah JARAK/MIRING</span>';
   const L=Q('#spList'); L.style.display='';
   L.innerHTML=PATS.map((p,i)=>'<div class="wlabot-pat-row" data-i="'+i+'"><div class="wla-pu-25"><span class="wla-pu-23">#'+(i+1)+'</span><div>'+p.digits.map(d=>'<span class="wlabot-digit-box">'+d+'</span>').join('')+'</div><span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(29,78,216,.12);color:rgb(29,78,216)">Jarak '+p.j+'</span></div><button type="button" class="wlabot-tarikan-btn" data-i="'+i+'">▶ TARIKAN</button></div>').join('');
   renderRekap();
@@ -280,36 +279,25 @@ function renderRekap(){
   Q('#spCopyP').style.display=(P.length>1||AI)?'':'none';
 }
 function show(i){
-  IDX=Math.max(0,Math.min(PATS.length-1,i)); const p=PATS[IDX], C=CUR;
+  IDX=Math.max(0,Math.min(PATS.length-1,i)); const p=PATS[IDX], C=CUR, G=C.G, K=C.K, R=G.R;
   root.querySelectorAll('.wlabot-pat-row').forEach((r,k)=>r.classList.toggle('sp-act',k===IDX));
-  const wk=dn=>Math.floor((dn+3)/7), wd=dn=>(dn+3)%7;
-  // hari aktif (pasaran libur di hari tertentu -> kolom hari itu dibuang)
-  const cnt=[0,0,0,0,0,0,0]; C.ch.slice(-120).forEach(c=>cnt[wd(c.dn)]++);
-  const mx=Math.max(...cnt), act=[]; cnt.forEach((v,d)=>{ if(v>=Math.max(2,mx*0.2)) act.push(d); });
-  const lastDn=C.ch[C.n-1].dn; let nextDn=lastDn+1; while(!act.includes(wd(nextDn))) nextDn++;
-  const lastW=wk(nextDn), firstW=lastW-WEEKS+1;
-  const byDn=new Map(C.ch.map(c=>[c.dn,c.s]));
-  const col=new Map(), lines=[];
-  p.hs.forEach((arr,si)=>arr.forEach((t,k)=>{
-    const [sd,a]=p.hsrc[si][k];
-    const tgt=C.ch[t].dn+':'+C.P[si], src=C.ch[sd].dn+':'+a;
-    col.set(tgt,si); col.set(src,si); lines.push({s:src,t:tgt,c:si});
-  }));
-  const pred=new Map();
-  p.digits.forEach((d,si)=>{ const [sd,a]=p.predSrc[si];
-    const tgt=nextDn+':'+C.P[si], src=C.ch[sd].dn+':'+a;
-    pred.set(tgt,d); col.set(tgt,si); col.set(src,si); lines.push({s:src,t:tgt,c:si}); });
-  let h='<svg class="wlabotai-svg-canvas" id="spSvg"></svg><table class="wlabotai-tbl"><thead><tr>'+act.map(d=>'<th colspan="5" class="wla-pu-82">'+HARI[d]+'</th>').join('')+'</tr></thead><tbody>';
-  for(let w=firstW;w<=lastW;w++){
-    h+='<tr class="'+(w===lastW?'wlabotai-target':'')+'">';
-    for(const d of act){ const dn=w*7+d-3, s=byDn.get(dn);
-      for(let q=0;q<5;q++){
-        const k=dn+':'+q; let v='', st='', cls='wlabotai-pos-'+q+(q===4?' wlabotai-day-sep':'');
-        if(dn===nextDn) v=pred.has(k)?pred.get(k):'?';
-        else if(s) v=q<4?s[q]:dg(s,4);
-        if(col.has(k)&&v!==''){ cls='wlabotai-cell-colored '+cls; st='background-color:'+PAL[col.get(k)%PAL.length]+' !important;color:#fff !important;'; }
-        h+='<td class="'+cls+'" data-k="'+k+'" style="'+st+'">'+v+'</td>';
-      } }
+  const col=new Map(), lines=[], pred=new Map();
+  p.geo.forEach((g,si)=>{ const Cb=G.Cb(C.P[si]);
+    for(let k=0;k<K;k++){ const t=(R-k*p.j)+':'+Cb, s=(R-k*p.j-g.dr)+':'+g.cs;
+      col.set(t,si); col.set(s,si); lines.push({s,t,c:si}); }
+    pred.set(R+':'+Cb,p.digits[si]); });
+  const firstW=Math.min(R-WEEKS+1, R-(K-1)*p.j-Math.max(...p.geo.map(g=>g.dr))-1);
+  let h='<svg class="wlabotai-svg-canvas" id="spSvg"></svg><table class="wlabotai-tbl"><thead><tr>'+G.act.map(d=>'<th colspan="5" class="wla-pu-82">'+HARI[d]+'</th>').join('')+'</tr></thead><tbody>';
+  for(let w=firstW;w<=R;w++){
+    h+='<tr class="'+(w===R?'wlabotai-target':'')+'">';
+    for(let c=0;c<G.ncol;c++){
+      const dn=w*7+G.act[Math.floor(c/5)]-3, q=c%5, k=w+':'+c;
+      let v='', st='', cls='wlabotai-pos-'+q+(q===4?' wlabotai-day-sep':'');
+      if(dn===G.nextDn) v=pred.has(k)?pred.get(k):'?';
+      else { const x=G.val(w,c); if(x!==undefined) v=x; }
+      if(col.has(k)&&v!==''){ cls='wlabotai-cell-colored '+cls; st='background-color:'+PAL[col.get(k)%PAL.length]+' !important;color:#fff !important;'; }
+      h+='<td class="'+cls+'" data-k="'+k+'" style="'+st+'">'+v+'</td>';
+    }
     h+='</tr>';
   }
   h+='</tbody></table>';
