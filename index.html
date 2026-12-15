@@ -181,7 +181,7 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 <button type="button" id="spNext" class="sp-navb">Next ▶</button></div>
 <div class="wlabot-filter-bar"><span class="wla-pu-44">GARIS TARIKAN:</span><label class="wlabot-pos-toggle"><input type="radio" name="spLine" value="1" checked> <span>ON</span></label><label class="wlabot-pos-toggle"><input type="radio" name="spLine" value="0"> <span>OFF</span></label></div>
 <div class="wla-pu-87" style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap"><button type="button" class="wlabot-download-btn" id="spDl"><span>⬇ UNDUH TABEL</span></button></div>
-<div class="wlabot-footer-note"><div class="wla-pu-39">🤖</div><div class="wla-pu-48"><strong class="wla-pu-24">SMART PAITO AI</strong><br>Mesin <em>scanner</em> cerdas penemu pola tarikan lurus, miring, dan kombinasi mistik secara otomatis.</div></div>
+<div class="wlabot-footer-note"><div class="wla-pu-39">🤖</div><div class="wla-pu-48"><strong class="wla-pu-24">WONGBAGUS PAITO AI</strong><br>Mesin <em>scanner</em> cerdas penemu pola tarikan lurus, miring, dan kombinasi mistik secara otomatis.</div></div>
 </div>
 </div></div>
 </div>
@@ -231,25 +231,40 @@ function analyse(){
   const mk=Q('#spMk').value, mode=Q('#spMode').value, jv=Q('#spJarak').value, m=+Q('#spMiring').value, mis=Q('#spTipe').value==='mistik', K=+Q('#spKey').value;
   const ch=chain(mk), X=ch.map(c=>c.s), n=X.length, P=MODE[mode], AI=mode==='ai2d';
   if(n<30){ Q('#spInfo').innerHTML='<span>Data <strong>'+mk+'</strong> terlalu sedikit (butuh ≥30 hasil)</span>'; Q('#spList').style.display='none'; Q('#spMat').style.display='none'; return; }
-  const J=jv==='auto'?Array.from({length:13},(_,i)=>i+1):[+jv], cands=[];
-  const G=grid(ch), DC=12, dcs=[]; for(let d=m-DC;d<=m+DC;d++) dcs.push(d);
+  const J=jv==='auto'?Array.from({length:15},(_,i)=>i+1):[+jv], cands=[];
+  const G=grid(ch);
+  // MODEL (dicocokkan dengan angkanet): tiap posisi punya selisih baris dr & kolom dc sendiri.
+  // Rantai sel target T_k=(R-k*j, Cb) dan sumber S_k=(R-k*j-dr, Cb+dc+k*miring), k=0..K.
+  // Pola sah jika nilai T_k == S_k untuk k=1..K; angka tebakan = nilai S_0.
+  // Pola 2D/3D/4D = pasangan hit tiap posisi berurutan (dr terkecil dulu).
   for(const j of J){
-    const slotMap=P.map(()=>new Map());
-    P.forEach((b,i)=>{ const Cb=G.Cb(b);
-      for(let nn=K;nn<=K+3;nn++){ const dr=nn*j; if(G.R-(K-1)*j-dr<G.W0) continue;
-        for(const dc of dcs){ const cs=Cb+dc; if(cs<0||cs>=G.ncol) continue; if(!mis&&cs%5===4) continue;
+    const per=P.map(b=>{
+      const Cb=G.Cb(b), out=[];
+      for(let dr=1; G.R-K*j-dr-Math.abs(m)*0>=G.W0; dr++){
+        for(let cs=0;cs<G.ncol;cs++){
+          if(!mis&&cs%5===4) continue;
           const pv=G.val(G.R-dr,cs); if(pv===undefined) continue;
           let ok=true;
-          for(let k=1;k<K;k++){ const tv=G.val(G.R-k*j,Cb), sv=G.val(G.R-k*j-dr,cs); if(tv===undefined||sv===undefined||tv!==sv){ok=false;break;} }
-          if(!ok) continue;
-          const cur=slotMap[i].get(pv), w=Math.abs(dc)+nn*0.01; if(!cur||w<cur.w) slotMap[i].set(pv,{dc,cs,pv,dr,w});
-        } } });
-    if(slotMap.some(mp=>!mp.size)) continue;
-    let combos=[[]]; slotMap.forEach(mp=>{ const nc=[]; combos.forEach(cb=>mp.forEach(v=>nc.push(cb.concat([v])))); combos=nc.slice(0,300); });
-    combos.forEach(cb=>cands.push({j,geo:cb,digits:cb.map(x=>x.pv),score:1/(1+cb.reduce((q,x)=>q+x.w,0))}));
+          for(let k=1;k<=K;k++){
+            const tv=G.val(G.R-k*j,Cb), c2=cs+k*m;
+            if(!mis&&c2>=0&&c2<G.ncol&&c2%5===4){ok=false;break;}
+            const sv=G.val(G.R-k*j-dr,c2);
+            if(tv===undefined||sv===undefined||tv!==sv){ok=false;break;}
+          }
+          if(ok) out.push({dr,cs,pv,dc:cs-Cb});
+        }
+      }
+      out.sort((x,y)=>x.dr-y.dr||x.dc-y.dc);
+      return out;
+    });
+    const nmin=Math.min(...per.map(x=>x.length));
+    for(let i=0;i<nmin;i++){
+      const geo=per.map(x=>x[i]);
+      cands.push({j,geo,digits:geo.map(x=>x.pv),score:1/(1+geo.reduce((q,x)=>q+x.dr,0))});
+    }
   }
-  PATS=cands.sort((x,y)=>x.j-y.j||y.score-x.score).slice(0,60);
-  CUR={mk,mode,P,AI,ch,X,n,K,G};
+  PATS=cands.slice(0,60);
+  CUR={mk,mode,P,AI,ch,X,n,K,G,m};
   Q('#spInfo').innerHTML=PATS.length?'<span>✦ Ditemukan <strong>'+PATS.length+' Pola</strong> untuk <span>'+mk+'</span></span>':'<span>✦ Tidak ada pola untuk <strong>'+mk+'</strong>, coba turunkan <strong>KEY</strong> atau ubah JARAK/MIRING</span>';
   const L=Q('#spList'); L.style.display='';
   L.innerHTML=PATS.map((p,i)=>'<div class="wlabot-pat-row" data-i="'+i+'"><div class="wla-pu-25"><span class="wla-pu-23">#'+(i+1)+'</span><div>'+p.digits.map(d=>'<span class="wlabot-digit-box">'+d+'</span>').join('')+'</div><span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(29,78,216,.12);color:rgb(29,78,216)">Jarak '+p.j+'</span></div><button type="button" class="wlabot-tarikan-btn" data-i="'+i+'">▶ TARIKAN</button></div>').join('');
@@ -298,10 +313,10 @@ function show(i){
   root.querySelectorAll('.wlabot-pat-row').forEach((r,k)=>r.classList.toggle('sp-act',k===IDX));
   const col=new Map(), lines=[], pred=new Map();
   p.geo.forEach((g,si)=>{ const Cb=G.Cb(C.P[si]);
-    for(let k=0;k<K;k++){ const t=(R-k*p.j)+':'+Cb, s=(R-k*p.j-g.dr)+':'+g.cs;
+    for(let k=0;k<=K;k++){ const t=(R-k*p.j)+':'+Cb, s=(R-k*p.j-g.dr)+':'+(g.cs+k*C.m);
       col.set(t,si); col.set(s,si); lines.push({s,t,c:si}); }
     pred.set(R+':'+Cb,p.digits[si]); });
-  const firstW=Math.min(R-WEEKS+1, R-(K-1)*p.j-Math.max(...p.geo.map(g=>g.dr))-1);
+  const firstW=Math.min(R-WEEKS+1, R-K*p.j-Math.max(...p.geo.map(g=>g.dr))-1);
   let h='<svg class="wlabotai-svg-canvas" id="spSvg"></svg><table class="wlabotai-tbl"><thead><tr>'+G.act.map(d=>'<th colspan="5" class="wla-pu-82">'+HARI[d]+'</th>').join('')+'</tr></thead><tbody>';
   for(let w=firstW;w<=R;w++){
     h+='<tr class="'+(w===R?'wlabotai-target':'')+'">';
