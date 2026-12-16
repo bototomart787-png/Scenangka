@@ -422,11 +422,18 @@ function r3Pats(){
 }
 function r3Html(ai,R){
   const kr=Q('#spR3K').value, sep=Q('#spR3S').value, names=['DEPAN','TENGAH','BELAKANG'], tag=ai?'a':'j';
-  const S=R.pats.map(pats=>{
+  const S=R.pats.slice(0,3).map(pats=>{
     const map=new Map();
     pats.forEach(p=>{ if(ai) [...new Set(p.digits)].forEach(d=>bump(map,String(d),p.score)); else bump(map,p.digits.join(''),p.score); });
     return {n:pats.length, keys:tiers(map,kr).arr.map(x=>x.k).sort()};
   });
+  // AS/CP/KP/EK disinkronkan dengan AI: diambil dari pola 2D Depan/Tengah/Belakang yang sama
+  // AS = digit-1 Depan | CP = digit-2 Depan + digit-1 Tengah | KP = digit-2 Tengah + digit-1 Belakang | EK = digit-2 Belakang
+  const SRC=[[[0,0]],[[0,1],[1,0]],[[1,1],[2,0]],[[2,1]]];
+  const E=SRC.map(src=>{ const map=new Map(); let n=0;
+    src.forEach(([pi,di])=>{ const pats=R.pats[pi]; n+=pats.length; pats.forEach(p=>bump(map,String(p.digits[di]),p.score)); });
+    return {n, keys:tiers(map,kr).arr.map(x=>x.k).sort()}; });
+  const enames=['AS','CP','KP','EK'];
   const [D,T,B]=S.map(x=>x.keys);
   let d2=[[],[],[]],d3=[],d4=[];
   if(ai){
@@ -444,9 +451,12 @@ function r3Html(ai,R){
   const lbl=ai?'digit':'angka';
   let h='<div style="font-weight:800;margin-top:6px;padding-top:6px;border-top:1px solid #b8cbe0">'+R.mk+' · '+(ai?'AI':'Angka jadi')+' · rengking '+(kr==='all'?'SEMUA':kr)+'</div>';
   S.forEach((x,i)=>{ h+='<div><b>'+names[i]+'</b> <span style="color:#64748b">('+x.n+' pola, '+x.keys.length+' '+lbl+')</span>: <span style="font-family:ui-monospace,monospace;font-weight:700">'+(x.keys.join(' ')||'—')+'</span></div>'; });
+  E.forEach((x,i)=>{ h+='<div><b>'+enames[i]+'</b> <span style="color:#64748b">('+x.n+' pola)</span>: <span style="font-family:ui-monospace,monospace;font-weight:700">'+(x.keys.join(' ')||'—')+'</span></div>'; });
   const box=(t,arr,id)=>{ id='spR3'+tag+id; return '<div style="margin-top:8px;font-weight:800">'+t+' · '+arr.length+' angka</div><textarea readonly rows="2" id="'+id+'" style="width:100%;font-family:monospace;font-size:13px;border:1px solid #b8cbe0;border-radius:3px;padding:6px;background:#fff;color:#0f172a">'+arr.join(sep)+'</textarea><button type="button" class="wlabot-download-btn" data-r3c="'+id+'" style="width:100%;justify-content:center;margin-top:4px">📋 SALIN '+t+'</button>'; };
+  const sum=R.mk+' · '+(ai?'AI':'Angka jadi')+' · rengking '+(kr==='all'?'SEMUA':kr)+'\n'+S.map((x,i)=>names[i]+' : '+x.keys.join(' ')).concat(E.map((x,i)=>enames[i]+' : '+x.keys.join(' '))).join('\n');
+  h+='<div style="margin-top:8px;font-weight:800">REKAP (siap tempel)</div><textarea readonly rows="8" id="spR3'+tag+'r" style="width:100%;font-family:monospace;font-size:13px;border:1px solid #b8cbe0;border-radius:3px;padding:6px;background:#fff;color:#0f172a">'+sum+'</textarea><button type="button" class="wlabot-download-btn" data-r3c="spR3'+tag+'r" style="width:100%;justify-content:center;margin-top:4px">📋 SALIN REKAP</button>';
   h+=box('2D DEPAN',d2[0],'d')+box('2D TENGAH',d2[1],'t')+box('2D BELAKANG',d2[2],'b')+box('3D',d3,'3')+box('4D',d4,'4');
-  if(S.some(x=>!x.keys.length)) h+='<div style="margin-top:8px;color:#b45309">⚠ Ada posisi tanpa pola — coba turunkan KEY atau ubah JARAK/MIRING.</div>';
+  if(S.concat(E).some(x=>!x.keys.length)) h+='<div style="margin-top:8px;color:#b45309">⚠ Ada posisi tanpa pola — coba turunkan KEY atau ubah JARAK/MIRING.</div>';
   return h;
 }
 function r3Run(which){   // which: 'j' | 'a' | 'both'
