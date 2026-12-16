@@ -310,22 +310,26 @@ function findGo(){
 function diagFind(term){
   let d=Q('#spDiag'); if(!d){ d=document.createElement('div'); d.id='spDiag'; d.style.cssText='margin:8px 0;padding:10px;border:1px solid #b8cbe0;border-radius:6px;font-size:12.5px;line-height:1.6;background:rgba(127,127,127,.08)'; Q('#spInfo').after(d); }
   if(!term||!CUR){ d.style.display='none'; return; }
-  const mk=CUR.mk, mis=Q('#spTipe').value==='mistik', jv=Q('#spJarak').value, mv=Q('#spMiring').value, kv=Q('#spKey').value;
+  const mk=CUR.mk, mis=(CUR.G.W===5), jv=Q('#spJarak').value, mv=Q('#spMiring').value, kv=Q('#spKey').value;
   const P=CUR.P, PN=['AS','COP','KEP','EKOR'];
   if(term.length!==P.length){ d.style.display='none'; return; }
-  const G=grid(chain(mk),mis);
+  const G=CUR.G; const bestSrc=[];
   let h='<div style="font-weight:800;margin-bottom:4px">🔎 Asal tarikan '+term+' ('+mk+')</div>', missing=[], pick=[];
   P.forEach((pos,i)=>{
     const dg=term[i];
     const src=genAll(G,[pos],kv,mv,mis,jv).filter(p=>String(p.digits[0])===dg).slice(0,5000);
     const lab=c=>'Jarak '+c.j+' · Key '+c.K+' · Miring '+(c.m>0?'+':'')+c.m+(c.mt?' · Mistik '+c.mt:'');
     h+='<div><b>'+PN[pos]+' = '+dg+'</b>: '+(src.length?'<span style="color:#15803d;font-weight:700">'+src.length+' pola</span> · terbaik '+lab(src[0]):'<span style="color:#b91c1c;font-weight:700">tidak ada pola</span>')+'</div>';
-    if(src.length) pick.push(PN[pos]+': '+lab(src[0])); else missing.push(PN[pos]);
+    if(src.length){ pick.push(PN[pos]+': '+lab(src[0])); const c=src[0]; bestSrc[i]={dr:c.geo[0].dr,cs:c.geo[0].cs,j:c.j,K:c.K,m:c.m,pos,dg:c.digits[0],name:PN[pos]}; } else missing.push(PN[pos]);
   });
   if(missing.length) h+='<div style="margin-top:6px;color:#b91c1c">✖ Tarikan ini tidak bisa dibentuk dengan setelan sekarang — posisi <b>'+missing.join(', ')+'</b> tidak punya pola. Coba JARAK/MIRING/KEY AUTO atau +MISTIK.</div>';
   else h+='<div style="margin-top:6px;color:#15803d">✔ Tiap posisi punya pola. Pola gabungan tidak muncul karena pola 4D/3D/2D memasangkan pola per urutan; angka ini tetap bisa dirakit dari sumber terbaik di atas.</div>';
   if(!missing.length){ h+='<textarea readonly rows="'+(P.length+1)+'" id="spDiagTx" style="width:100%;margin-top:6px;font-family:monospace;font-size:12px;border:1px solid #b8cbe0;border-radius:3px;padding:6px;background:#fff;color:#0f172a">'+mk+' · '+term+'\n'+pick.join('\n')+'</textarea><button type="button" class="wlabot-download-btn" id="spDiagCp" style="width:100%;justify-content:center;margin-top:4px">📋 SALIN ASAL TARIKAN</button>'; }
+  if(!missing.length){ h+='<button type="button" class="wlabot-download-btn" id="spDiagPic" style="width:100%;justify-content:center;margin-top:6px">🖼 LIHAT GAMBAR PAITO (semua posisi)</button><div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap">'+bestSrc.map((x,i)=>'<button type="button" class="wlabot-download-btn" data-dp="'+i+'" style="flex:1 1 20%;justify-content:center">'+x.name+'</button>').join('')+'</div>'; }
   d.innerHTML=h; d.style.display='';
+  const showComp=idx=>{ const parts=idx.map(i=>bestSrc[i]); show(0,{j:'-',K:'-',m:0,mt:'',comp:true,geo:parts.map(x=>({dr:x.dr,cs:x.cs,j:x.j,K:x.K,m:x.m,pos:x.pos})),digits:parts.map(x=>x.dg),label:parts.map(x=>x.name+': Jarak '+x.j+' · Key '+x.K+' · Miring '+(x.m>0?'+':'')+x.m).join(' | ')}); };
+  const pb=Q('#spDiagPic'); if(pb) pb.onclick=()=>showComp(bestSrc.map((_,i)=>i));
+  d.querySelectorAll('[data-dp]').forEach(b2=>{ b2.onclick=()=>showComp([+b2.dataset.dp]); });
   const b=Q('#spDiagCp'); if(b) b.onclick=()=>copyTxt(Q('#spDiagTx').value,b);
 }
 
@@ -453,15 +457,15 @@ function renderRekap(){
   Q('#spRekBody').innerHTML=html; Q('#spRekOut').value=REK_A;
   Q('#spCopyP').style.display=(P.length>1||AI)?'':'none';
 }
-function show(i){
-  IDX=Math.max(0,Math.min(PATS.length-1,i)); const p=PATS[IDX], C=CUR, G=C.G, K=p.K, R=G.R;
-  root.querySelectorAll('.wlabot-pat-row').forEach((r,k)=>r.classList.toggle('sp-act',k===IDX));
+function show(i,po){
+  if(!po) IDX=Math.max(0,Math.min(PATS.length-1,i)); const p=po||PATS[IDX], C=CUR, G=C.G, K=p.K, R=G.R;
+  root.querySelectorAll('.wlabot-pat-row').forEach((r,k)=>r.classList.toggle('sp-act',!po&&k===IDX));
   const col=new Map(), lines=[], pred=new Map();
-  p.geo.forEach((g,si)=>{ const Cb=G.Cb(C.P[si]);
-    for(let k=0;k<=K;k++){ const t=(R-k*p.j)+':'+Cb, s=(R-k*p.j-g.dr)+':'+(g.cs+k*p.m);
+  p.geo.forEach((g,si)=>{ const gj=g.j||p.j, gK=g.K||p.K, gm=(g.m!==undefined?g.m:p.m), Cb=G.Cb(g.pos!==undefined?g.pos:C.P[si]);
+    for(let k=0;k<=gK;k++){ const t=(R-k*gj)+':'+Cb, s=(R-k*gj-g.dr)+':'+(g.cs+k*gm);
       col.set(t,si); col.set(s,si); lines.push({s,t,c:si}); }
     pred.set(R+':'+Cb,p.digits[si]); });
-  const firstW=Math.min(R-WEEKS+1, R-K*p.j-Math.max(...p.geo.map(g=>g.dr))-1);
+  const firstW=Math.min(R-WEEKS+1, ...p.geo.map(g=>R-(g.K||p.K)*(g.j||p.j)-g.dr-1));
   let h='<svg class="wlabotai-svg-canvas" id="spSvg"></svg><table class="wlabotai-tbl"><thead><tr>'+G.act.map(d=>'<th colspan="'+G.W+'" class="wla-pu-82">'+HARI[d]+'</th>').join('')+'</tr></thead><tbody>';
   for(let w=firstW;w<=R;w++){
     h+='<tr class="'+(w===R?'wlabotai-target':'')+'">';
@@ -479,7 +483,9 @@ function show(i){
   const inner=Q('#spInner'); inner.innerHTML=h; Q('#spMat').style.display='';
   inner._lines=lines;
   Q('#spNavMid').innerHTML='<span>Pola #'+(IDX+1)+' / '+PATS.length+'</span>'+p.digits.map((d,si)=>'<span style="padding:2px 8px;border-radius:6px;background:'+PAL[si%PAL.length]+'22;color:'+PAL[si%PAL.length]+';font-family:ui-monospace,monospace;font-weight:800;letter-spacing:1px">'+d+'</span>').join('')+'<span style="font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(29,78,216,.12);color:rgb(29,78,216)">Jarak '+p.j+(p.mt?' · Mistik '+p.mt:'')+(C.kAuto?' · Key '+p.K:'')+(C.mAuto?' · Miring '+(p.m>0?'+':'')+p.m:'')+'</span>';
+  if(po) Q('#spNavMid').innerHTML='<span>Asal tarikan</span>'+p.digits.map((d,si)=>'<span style="padding:2px 8px;border-radius:6px;background:'+PAL[si%PAL.length]+'22;color:'+PAL[si%PAL.length]+';font-family:ui-monospace,monospace;font-weight:800;letter-spacing:1px">'+d+'</span>').join('')+'<span style="font-size:11.5px;color:#64748b">'+(p.label||'')+'</span>';
   drawLines();
+  if(po) setTimeout(()=>Q('#spMat').scrollIntoView({behavior:'smooth',block:'start'}),50);
 }
 function drawLines(){
   const inner=Q('#spInner'), svg=Q('#spSvg'); if(!svg) return;
