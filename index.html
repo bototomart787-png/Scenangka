@@ -240,13 +240,13 @@ function grid(ch,mis){
   const val=(w,c)=>{ if(c<0||c>=ncol) return undefined; const dn=w*7+act[Math.floor(c/W)]-3; if(dn>lastDn) return undefined; const x=byDn.get(dn); if(!x) return undefined; const q=c%W; return q<4?+x[q]:dg(x,4); };
   return {act,wd,wk,lastDn,nextDn,byDn,R,ncol,W0,W,val,Cb:b=>act.indexOf(wd(nextDn))*W+b};
 }
-function genCands(G,P,K,m,mis,jv){
+function genCands(G,P,K,m,mis,jv,want){
   const J=jv==='auto'?Array.from({length:15},(_,i)=>i+1):[+jv], cands=[];
   // +MISTIK: selain pola polos (digit sama), target boleh = hasil pemetaan Tabel Mod (ix, ty, ml, mb, m0..m19) dari digit sumber
   const TBS=[{n:'',t:null}];
   if(mis&&typeof MOD!=='undefined') Object.keys(MOD).forEach(n=>TBS.push({n,t:MOD[n]}));
   for(const j of J) for(const tb of TBS){
-    const per=P.map(b=>{
+    const per=P.map((b,pi)=>{
       const Cb=G.Cb(b), out=[];
       for(let dr=1; G.R-K*j-dr-Math.abs(m)*0>=G.W0; dr++){
         for(let cs=0;cs<G.ncol;cs++){
@@ -257,12 +257,18 @@ function genCands(G,P,K,m,mis,jv){
             const sv=G.val(G.R-k*j-dr,c2);
             if(tv===undefined||sv===undefined||tv!==(tb.t?tb.t[sv]:sv)){ok=false;break;}
           }
-          if(ok) out.push({dr,cs,pv,dc:cs-Cb});
+          if(ok&&(!want||(tb.t?tb.t[pv]:pv)===want[pi])) out.push({dr,cs,pv,dc:cs-Cb});
         }
       }
       out.sort((x,y)=>x.dr-y.dr||x.dc-y.dc);
       return out;
     });
+    if(want){   // satu KUNCI (jarak·key·miring·mistik sama) untuk semua posisi sekaligus
+      if(per.some(x=>!x.length)) continue;
+      const geo=per.map(x=>x[0]);
+      cands.push({j,geo,digits:geo.map(x=>tb.t?tb.t[x.pv]:x.pv),score:(tb.t?0.999:1)/(1+geo.reduce((q,x)=>q+x.dr,0)),mt:tb.n,n:per.reduce((a,x)=>a*x.length,1)});
+      continue;
+    }
     const nmin=Math.min(...per.map(x=>x.length));
     for(let i=0;i<nmin;i++){
       const geo=per.map(x=>x[i]);
@@ -272,11 +278,11 @@ function genCands(G,P,K,m,mis,jv){
   return cands;
 }
 const KEYS_ALL=[5,4,3,2], MIR_ALL=[0,1,2,3,4,5,6,7,8,9,10,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10];
-function genAll(G,P,kv,mv,mis,jv){
+function genAll(G,P,kv,mv,mis,jv,want){
   const Ks=kv==='auto'?KEYS_ALL:[+kv], Ms=mv==='auto'?MIR_ALL:[+mv];
-  if(Ks.length===1&&Ms.length===1){ const r=genCands(G,P,Ks[0],Ms[0],mis,jv); r.forEach(c=>{c.K=Ks[0];c.m=Ms[0];}); return r; }
+  if(Ks.length===1&&Ms.length===1){ const r=genCands(G,P,Ks[0],Ms[0],mis,jv,want); r.forEach(c=>{c.K=Ks[0];c.m=Ms[0];}); return r; }
   const out=[], seen=new Set();
-  Ms.forEach(m=>Ks.forEach(K=>{ genCands(G,P,K,m,mis,jv).forEach(c=>{
+  Ms.forEach(m=>Ks.forEach(K=>{ genCands(G,P,K,m,mis,jv,want).forEach(c=>{
     const sig=c.j+'|'+m+'|'+(c.mt||'')+'|'+c.geo.map(g=>g.dr+','+g.cs).join(';');
     if(seen.has(sig)) return; seen.add(sig); c.K=K; c.m=m; out.push(c); }); }));
   out.sort((a,b)=>b.score-a.score);
@@ -302,7 +308,7 @@ function keyLoad(){ try{ return JSON.parse(localStorage.getItem(KEYK)||'{}'); }c
 function keySave(o){ try{ localStorage.setItem(KEYK,JSON.stringify(o)); return true; }catch(e){ return false; } }
 function ekey(pos,j,K,m,mt,dr,dc){ return [pos,j,K,m,mt||'',dr,dc].join('|'); }
 function dnLabel(dn){ try{ return new Date(dn*864e5).toISOString().slice(0,10); }catch(e){ return String(dn); } }
-function originFind(term,occIdx){
+function originFind(term,occIdx,kIdx){
   let d=Q('#spDiag'); if(!d){ d=document.createElement('div'); d.id='spDiag'; d.style.cssText='margin:8px 0;padding:10px;border:1px solid #b8cbe0;border-radius:6px;font-size:12.5px;line-height:1.6;background:rgba(127,127,127,.08)'; Q('#spBTout').after(d); }
   d.style.display='';
   const L=term.length; if(L<2||L>4){ d.innerHTML='Isi angka 2, 3, atau 4 digit yang sudah keluar (mis. 7616).'; return; }
@@ -311,45 +317,42 @@ function originFind(term,occIdx){
   const PN=['AS','COP','KEP','EKOR'], ch=chain(mk);
   const occ=ch.filter(c=>P.map(b=>c.s[b]).join('')===term).reverse();   // terbaru dulu
   const head='<div style="font-weight:800;margin-bottom:4px">🎯 Asal tarikan '+term+' ('+mk+(L===4?' · 4D':L===3?' · 3D':' · 2D')+')</div>';
+  const rebind=()=>{ d.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>originFind(term,+b.dataset.oc,0)); };
   if(!occ.length){ d.innerHTML=head+'<div style="color:#b91c1c">Angka <b>'+term+'</b> belum pernah keluar di data '+mk+' ('+ch.length+' hasil). Yang dicari harus angka yang sudah keluar.</div>'; return; }
   occIdx=Math.min(occIdx||0,occ.length-1);
   const tg=occ[occIdx], pre=ch.filter(c=>c.dn<tg.dn);
   let h=head+'<div style="margin-bottom:4px">Keluar <b>'+occ.length+'×</b>. Dilacak: <b>'+dnLabel(tg.dn)+'</b> (hasil '+tg.s+')</div>';
   h+='<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">'+occ.slice(0,8).map((c,i)=>'<button type="button" class="wlabot-download-btn" data-oc="'+i+'" style="flex:1 1 30%;justify-content:center'+(i===occIdx?';outline:2px solid #1d4ed8':'')+'">'+dnLabel(c.dn)+'</button>').join('')+'</div>';
-  if(pre.length<30){ d.innerHTML=h+'<div style="color:#b91c1c">Data sebelum tanggal itu kurang dari 30 hasil, pilih tanggal yang lebih baru.</div>'; d.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>originFind(term,+b.dataset.oc)); return; }
+  if(pre.length<30){ d.innerHTML=h+'<div style="color:#b91c1c">Data sebelum tanggal itu kurang dari 30 hasil, pilih tanggal yang lebih baru.</div>'; rebind(); return; }
   const G=grid(pre,mis);
-  if(G.nextDn!==tg.dn){ d.innerHTML=h+'<div style="color:#b91c1c">Jadwal data di sekitar tanggal itu tidak berurutan, pilih tanggal lain.</div>'; d.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>originFind(term,+b.dataset.oc)); return; }
-  const best=[], keys=[], missing=[];
+  if(G.nextDn!==tg.dn){ d.innerHTML=h+'<div style="color:#b91c1c">Jadwal data di sekitar tanggal itu tidak berurutan, pilih tanggal lain.</div>'; rebind(); return; }
+  // satu KUNCI = jarak · key · miring · mistik yang SAMA untuk semua posisi, menghasilkan seluruh angka sekaligus
+  const keysAll=genAll(G,P,kv,mv,mis,jv,term.split('').map(Number)).sort((x,y)=>y.score-x.score);
   const lab=c=>'Jarak '+c.j+' · Key '+c.K+' · Miring '+(c.m>0?'+':'')+c.m+(c.mt?' · Mistik '+c.mt:'');
-  P.forEach((pos,i)=>{
-    const dg=term[i];
-    const src=genAll(G,[pos],kv,mv,mis,jv).filter(c=>String(c.digits[0])===dg);
-    h+='<div><b>'+PN[pos]+' = '+dg+'</b>: '+(src.length?'<span style="color:#15803d;font-weight:700">'+src.length+' pola</span> · terbaik '+lab(src[0]):'<span style="color:#b91c1c;font-weight:700">tidak ada pola</span>')+'</div>';
-    if(src.length){ const c=src[0]; best[i]={dr:c.geo[0].dr,cs:c.geo[0].cs,j:c.j,K:c.K,m:c.m,pos,dg:c.digits[0],name:PN[pos]};
-      src.slice(0,5).forEach(x=>keys.push({pos,j:x.j,K:x.K,m:x.m,mt:x.mt||'',dr:x.geo[0].dr,dc:x.geo[0].dc})); }
-    else missing.push(PN[pos]);
-  });
-  if(missing.length) h+='<div style="margin-top:6px;color:#b91c1c">✖ Posisi <b>'+missing.join(', ')+'</b> tidak punya pola pada tanggal itu dengan setelan sekarang. Coba JARAK/MIRING/KEY AUTO atau +MISTIK.</div>';
-  else{
-    h+='<div style="margin-top:6px;color:#15803d">✔ Semua posisi punya pola — ini kunci asal tarikan '+term+'.</div>';
-    h+='<button type="button" class="wlabot-download-btn" id="spDiagPic" style="width:100%;justify-content:center;margin-top:6px">🖼 LIHAT GAMBAR PAITO (semua posisi)</button><div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap">'+best.map((x,i)=>'<button type="button" class="wlabot-download-btn" data-dp="'+i+'" style="flex:1 1 20%;justify-content:center">'+x.name+'</button>').join('')+'</div>';
-    const tx=mk+' · '+term+' ('+dnLabel(tg.dn)+')\n'+best.map(x=>x.name+': '+lab({j:x.j,K:x.K,m:x.m,mt:''})).join('\n');
-    h+='<textarea readonly rows="'+(P.length+1)+'" id="spDiagTx" style="width:100%;margin-top:6px;font-family:monospace;font-size:12px;border:1px solid #b8cbe0;border-radius:3px;padding:6px;background:#fff;color:#0f172a">'+tx+'</textarea><div style="display:flex;gap:6px;margin-top:4px"><button type="button" class="wlabot-download-btn" id="spDiagCp" style="flex:1;justify-content:center">📋 SALIN</button><button type="button" class="wlabot-download-btn" id="spDiagSave" style="flex:1.4;justify-content:center">🔑 SIMPAN KUNCI TARIKAN</button></div><div id="spDiagMsg" style="margin-top:4px;color:#64748b"></div>';
-  }
-  d.innerHTML=h;
-  d.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>originFind(term,+b.dataset.oc));
-  if(missing.length) return;
-  const showComp=idx=>{ const parts=idx.map(i=>best[i]); show(0,{G,j:'-',K:'-',m:0,mt:'',comp:true,geo:parts.map(x=>({dr:x.dr,cs:x.cs,j:x.j,K:x.K,m:x.m,pos:x.pos})),digits:parts.map(x=>x.dg),label:dnLabel(tg.dn)+' · '+parts.map(x=>x.name+': Jarak '+x.j+' · Key '+x.K+' · Miring '+(x.m>0?'+':'')+x.m).join(' | ')}); };
-  Q('#spDiagPic').onclick=()=>showComp(best.map((_,i)=>i));
-  d.querySelectorAll('[data-dp]').forEach(b2=>{ b2.onclick=()=>showComp([+b2.dataset.dp]); });
+  if(!keysAll.length){
+    d.innerHTML=h+'<div style="color:#b91c1c">✖ Tidak ada <b>satu kunci</b> (jarak·key·miring sama) yang menghasilkan '+term+' di semua posisi sekaligus pada tanggal itu. Coba JARAK/MIRING/KEY AUTO atau +MISTIK, atau pilih tanggal lain.</div>'; rebind(); return; }
+  kIdx=Math.min(kIdx||0,keysAll.length-1);
+  const top=keysAll.slice(0,6), kc=keysAll[kIdx];
+  h+='<div style="color:#15803d;font-weight:700">✔ '+keysAll.length+' kunci menghasilkan '+term+'. Kunci terpilih:</div>';
+  h+='<div style="font-weight:800;font-size:13.5px;margin:2px 0">'+lab(kc)+'</div>';
+  const colName=cs=>HARI[G.act[Math.floor(cs/G.W)]]+' '+(['AS','COP','KEP','EKOR','MIS'][cs%G.W]);
+  P.forEach((pos,i)=>{ const g=kc.geo[i]; h+='<div><b>'+PN[pos]+' = '+term[i]+'</b> ← '+g.dr+' minggu ke atas, kolom '+colName(g.cs)+(kc.mt?' (→ '+kc.mt+')':'')+'</div>'; });
+  h+='<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">'+top.map((c,i)=>'<button type="button" class="wlabot-download-btn" data-kk="'+i+'" style="flex:1 1 28%;justify-content:center'+(i===kIdx?';outline:2px solid #1d4ed8':'')+'">Kunci '+(i+1)+'</button>').join('')+'</div>';
+  h+='<button type="button" class="wlabot-download-btn" id="spDiagPic" style="width:100%;justify-content:center;margin-top:6px">🖼 LIHAT GAMBAR PAITO</button>';
+  const tx=mk+' · '+term+' ('+dnLabel(tg.dn)+')\nKUNCI: '+lab(kc)+'\n'+P.map((pos,i)=>PN[pos]+': '+kc.geo[i].dr+' mgg ke atas, kolom '+colName(kc.geo[i].cs)).join('\n');
+  h+='<textarea readonly rows="'+(P.length+2)+'" id="spDiagTx" style="width:100%;margin-top:6px;font-family:monospace;font-size:12px;border:1px solid #b8cbe0;border-radius:3px;padding:6px;background:#fff;color:#0f172a">'+tx+'</textarea><div style="display:flex;gap:6px;margin-top:4px"><button type="button" class="wlabot-download-btn" id="spDiagCp" style="flex:1;justify-content:center">📋 SALIN</button><button type="button" class="wlabot-download-btn" id="spDiagSave" style="flex:1.4;justify-content:center">🔑 SIMPAN KUNCI TARIKAN</button></div><div id="spDiagMsg" style="margin-top:4px;color:#64748b"></div>';
+  d.innerHTML=h; rebind();
+  d.querySelectorAll('[data-kk]').forEach(b=>b.onclick=()=>originFind(term,occIdx,+b.dataset.kk));
+  const draw=()=>show(0,{G,j:kc.j,K:kc.K,m:kc.m,mt:kc.mt,geo:kc.geo.map((g,i)=>({dr:g.dr,cs:g.cs,pos:P[i]})),digits:term.split(''),label:dnLabel(tg.dn)+' · '+lab(kc)});
+  Q('#spDiagPic').onclick=draw;
   Q('#spDiagCp').onclick=()=>copyTxt(Q('#spDiagTx').value,Q('#spDiagCp'));
   Q('#spDiagSave').onclick=()=>{
     const st=keyLoad(); st.k=st.k||{}; st.log=st.log||[]; const mp=st.k[mk]=st.k[mk]||{};
-    const id=mk+'|'+term+'|'+tg.dn;
-    if(st.log.some(x=>x.id===id)){ Q('#spDiagMsg').textContent='Tarikan ini sudah tersimpan sebelumnya.'; return; }
-    keys.forEach(x=>{ const k=ekey(x.pos,x.j,x.K,x.m,x.mt,x.dr,x.dc); mp[k]=(mp[k]||0)+1; });
-    st.log.push({id,mk,term,date:dnLabel(tg.dn)}); if(st.log.length>500) st.log=st.log.slice(-500);
-    Q('#spDiagMsg').textContent=keySave(st)?('🔑 Tersimpan: '+keys.length+' kunci dari '+term+'. Total tarikan di memori: '+st.log.length+'. ANALISA berikutnya memberi bonus + tanda 🔑 pada pola yang cocok.'):'Gagal menyimpan (penyimpanan browser penuh/diblokir).';
+    const id=mk+'|'+term+'|'+tg.dn+'|'+lab(kc);
+    if(st.log.some(x=>x.id===id)){ Q('#spDiagMsg').textContent='Kunci ini sudah tersimpan sebelumnya.'; return; }
+    kc.geo.forEach((g,i)=>{ const k=ekey(P[i],kc.j,kc.K,kc.m,kc.mt,g.dr,g.dc); mp[k]=(mp[k]||0)+1; });
+    st.log.push({id,mk,term,date:dnLabel(tg.dn),key:lab(kc)}); if(st.log.length>500) st.log=st.log.slice(-500);
+    Q('#spDiagMsg').textContent=keySave(st)?('🔑 Tersimpan: '+lab(kc)+'. Total kunci di memori: '+st.log.length+'. ANALISA berikutnya memberi bonus + tanda 🔑 pada pola yang cocok.'):'Gagal menyimpan (penyimpanan browser penuh/diblokir).';
   };
 }
 function findGo(){
