@@ -161,6 +161,8 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 <div class="wlabot-input-wrap"><label class="wlabot-input-label">KEY</label><select class="wlabot-input-plain" id="spKey"><option value="auto">AUTO</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <button type="button" class="wlabot-apply-btn" id="spRun">▶ ANALISA</button>
 </div>
+<div class="wlabot-input-wrap" style="margin:8px 0 0"><label class="wlabot-input-label">🎯 CARI TARIKAN</label><input type="text" inputmode="numeric" id="spFind" class="wlabot-input-plain" placeholder="2D: 11 · 3D: 123 · 4D: 1234" autocomplete="off" style="flex:1;min-width:0"></div>
+<button type="button" class="wlabot-apply-btn" id="spFindGo" style="margin-top:6px">🎯 CARI 2D · 3D · 4D (otomatis)</button>
 <div class="wlabot-info-box" id="spInfo"><span>✦ Pilih pasaran lalu tekan <strong>ANALISA</strong></span></div>
 <div class="wlabot-shimmer-bot"></div></div>
 <div class="wlabot-list-card" id="spList" style="display:none"></div>
@@ -203,7 +205,7 @@ const PAL=['#c8102e','#16803c','#1d4ed8','#8f6305'];
 const MODE={'2d':[2,3],'2dt':[1,2],'2dd':[0,1],'ai2d':[2,3],'ai2dt':[1,2],'ai2dd':[0,1],'3d':[1,2,3],'4d':[0,1,2,3],'as':[0],'cop':[1],'kep':[2],'ekor':[3]};
 const HARI=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 const WEEKS=21, WIN=250;
-let CUR=null, PATS=[], IDX=0;
+let CUR=null, PATS=[], ALLP=[], IDX=0;
 const dg=(s,a)=>{ if(a<4) return +s[a]; const t=+s[2]+ +s[3]; return t>=10?Math.floor(t/10)+t%10:t; };
 
 function chain(mk){
@@ -278,6 +280,31 @@ function genAll(G,P,kv,mv,mis,jv){
   out.sort((a,b)=>b.score-a.score);
   return out;
 }
+function paintResult(filt){
+  const mk=CUR.mk, tot=ALLP.length;
+  Q('#spInfo').innerHTML=filt?(PATS.length?'<span>🎯 <strong>'+PATS.length+' Pola</strong> dari '+tot+' menghasilkan <strong>'+filt+'</strong> untuk <span>'+mk+'</span></span>':'<span>🎯 Tidak ada pola yang menghasilkan <strong>'+filt+'</strong> (dari '+tot+' pola)</span>'):PATS.length?'<span>✦ Ditemukan <strong>'+PATS.length+' Pola</strong> untuk <span>'+mk+'</span></span>':'<span>✦ Tidak ada pola untuk <strong>'+mk+'</strong>, coba turunkan <strong>KEY</strong> atau ubah JARAK/MIRING</span>';
+  const L=Q('#spList'); L.style.display='';
+  L.innerHTML=PATS.map((p,i)=>'<div class="wlabot-pat-row" data-i="'+i+'"><div class="wla-pu-25"><span class="wla-pu-23">#'+(i+1)+'</span><div>'+p.digits.map(d=>'<span class="wlabot-digit-box">'+d+'</span>').join('')+'</div><span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(29,78,216,.12);color:rgb(29,78,216)">Jarak '+p.j+(p.mt?' · Mistik '+p.mt:'')+(CUR.kAuto?' · Key '+p.K:'')+(CUR.mAuto?' · Miring '+(p.m>0?'+':'')+p.m:'')+'</span></div><button type="button" class="wlabot-tarikan-btn" data-i="'+i+'">▶ TARIKAN</button></div>').join('');
+  renderRekap();
+  if(PATS.length) show(0); else Q('#spMat').style.display='none';
+}
+function applyFind(){
+  if(!CUR) return;
+  const terms=(Q('#spFind').value.match(/\d+/g)||[]);
+  PATS=terms.length?ALLP.filter(p=>{ const j=p.digits.join(''); return terms.some(t=>t.length===j.length?j===t:(t.length<j.length&&j.indexOf(t)>=0)); }):ALLP;
+  paintResult(terms.join(' '));
+}
+Q('#spFind').addEventListener('input',applyFind);
+// CARI otomatis: panjang angka menentukan mode (2 digit=2D, 3 digit=3D, 4 digit=4D); mode diganti & dianalisa ulang bila perlu
+function findGo(){
+  const terms=(Q('#spFind').value.match(/\d+/g)||[]).filter(t=>t.length>=2&&t.length<=4);
+  if(!terms.length){ if(CUR) applyFind(); return; }
+  const L=terms[0].length, sel=Q('#spMode'), curLen=(MODE[sel.value]||[]).length;
+  if(curLen!==L) sel.value=L===4?'4d':L===3?'3d':'2d';
+  analyse();   // analyse() lalu menyaring sesuai kotak CARI
+}
+Q('#spFindGo').onclick=findGo;
+Q('#spFind').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); findGo(); } });
 function analyse(){
   if(!fillMarkets()){ Q('#spInfo').innerHTML='<span>Data result belum termuat, coba lagi sebentar…</span>'; return; }
   const mk=Q('#spMk').value, mode=Q('#spMode').value, jv=Q('#spJarak').value, mv=Q('#spMiring').value, mis=Q('#spTipe').value==='mistik', kv=Q('#spKey').value, m=+mv||0, K=+kv||2;
@@ -292,11 +319,7 @@ function analyse(){
   const anyAuto=(jv==='auto'||mv==='auto'||kv==='auto');
   PATS=anyAuto?cands.slice(0,5000):cands.slice(0,60);   // AUTO (jarak 1-15): semua pola dipakai, tanpa dipotong 60
   CUR={mk,mode,P,AI,ch,X,n,K,G,m,anyAuto,kAuto:kv==='auto',mAuto:mv==='auto'};
-  Q('#spInfo').innerHTML=PATS.length?'<span>✦ Ditemukan <strong>'+PATS.length+' Pola</strong> untuk <span>'+mk+'</span></span>':'<span>✦ Tidak ada pola untuk <strong>'+mk+'</strong>, coba turunkan <strong>KEY</strong> atau ubah JARAK/MIRING</span>';
-  const L=Q('#spList'); L.style.display='';
-  L.innerHTML=PATS.map((p,i)=>'<div class="wlabot-pat-row" data-i="'+i+'"><div class="wla-pu-25"><span class="wla-pu-23">#'+(i+1)+'</span><div>'+p.digits.map(d=>'<span class="wlabot-digit-box">'+d+'</span>').join('')+'</div><span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(29,78,216,.12);color:rgb(29,78,216)">Jarak '+p.j+(p.mt?' · Mistik '+p.mt:'')+(CUR.kAuto?' · Key '+p.K:'')+(CUR.mAuto?' · Miring '+(p.m>0?'+':'')+p.m:'')+'</span></div><button type="button" class="wlabot-tarikan-btn" data-i="'+i+'">▶ TARIKAN</button></div>').join('');
-  renderRekap();
-  if(PATS.length) show(0); else Q('#spMat').style.display='none';
+  ALLP=PATS; applyFind();
   if(anyAuto){ try{ r3Run('both'); }catch(e){ Q('#spR3Body').innerHTML='Rekap gabungan gagal: '+e.message; } }   // mode AUTO: langsung keluarkan semua angka 2D depan·tengah·belakang, 3D, 4D
 }
 
