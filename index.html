@@ -242,6 +242,15 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 #spCard .wlabotai-wrap.theme-light .bk-tile.t{background:#dcfce7;border-color:#16a34a}
 #spCard .wlabotai-wrap.theme-gold .bk-tile b{color:#fde68a}
 #spCard .wlabotai-wrap.theme-gold .jj-sec{border-color:rgba(197,163,39,.5)}
+#spCard .fl{margin-top:10px}#spCard .fl small{display:block;font-size:11px;font-weight:800;color:#64748b;margin-bottom:3px}
+#spCard .fl textarea{width:100%;font-family:ui-monospace,monospace;font-size:13px;border:1px solid #b8cbe0;border-radius:6px;padding:6px;background:#fff;color:#0f172a;margin-bottom:5px;resize:vertical}
+#spCard .wlabotai-wrap.theme-gold .fl textarea{background:#0d0a00;color:#fde68a;border-color:rgba(197,163,39,.5)}
+#spCard .sp-man{margin:10px 0;padding:8px 10px;border:1px dashed #d4a017;border-radius:8px;background:rgba(245,200,66,.1)}
+#spCard .sp-man-t{font-size:11px;font-weight:900;letter-spacing:.5px;margin-bottom:6px}
+#spCard .sp-man-r{display:flex;gap:6px;margin-bottom:6px}
+#spCard .sp-man-r input{flex:1;min-width:0;padding:9px;border:1px solid #b8cbe0;border-radius:6px;font-size:16px;font-weight:800;background:#fff;color:#0f172a;font-family:ui-monospace,monospace}
+#spCard .sp-man-m{font-size:11.5px;line-height:1.4;opacity:.85}
+#spCard .wlabotai-wrap.theme-gold .sp-man-r input{background:#0d0a00;color:#fde68a;border-color:rgba(197,163,39,.5)}
 #spCard.sp-full{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;margin:0!important;background:#0b1220;overflow:auto;padding:6px;-webkit-overflow-scrolling:touch}
 #spCard.sp-full .sp-bar{position:sticky;top:0;z-index:50;background:#0f172a}
 #spCard.sp-full .wlabotai-table-scroll{max-height:none!important;overflow:auto}
@@ -272,7 +281,7 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 <div class="bk-row"><div><label>HARI</label><select id="jjHari"><option value="all">HARIAN</option></select></div>
 <div style="display:flex;align-items:flex-end"><label class="bk-chk" style="width:100%;margin:0"><input type="checkbox" id="jjGap"> Tanpa baris bolong</label></div></div>
 <div style="font-size:11px;font-weight:800;color:#64748b">BLOK (hari)</div>
-<div class="jj-btns" id="jjBlok"><button type="button" data-n="3" class="on">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button><button type="button" data-n="9">9</button><button type="button" data-n="10">10</button></div>
+<div class="jj-btns" id="jjBlok"><button type="button" data-n="0" class="on">⚡ 3–10</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button><button type="button" data-n="9">9</button><button type="button" data-n="10">10</button></div>
 <button type="button" class="wlabot-apply-btn" id="jjRun">▶ SCAN JEJAK</button>
 <div id="jjInfo" style="margin:8px 0;padding:8px 10px;border-left:4px solid #1e3a8a;background:rgba(127,127,127,.1)">Pilih pasaran lalu tekan SCAN JEJAK.</div>
 <div id="jjOut"></div>
@@ -302,6 +311,15 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 </div>
 <div class="wlabot-input-wrap" style="margin:8px 0 0"><label class="wlabot-input-label">🎯 CARI TARIKAN (angka yg sudah keluar)</label><input type="text" inputmode="numeric" id="spFind" class="wlabot-input-plain" placeholder="angka yang sudah keluar, mis. 7616" autocomplete="off" style="flex:1;min-width:0"></div>
 <button type="button" class="wlabot-apply-btn" id="spFindGo" style="margin-top:6px">🎯 CARI ASAL TARIKAN (2D · 3D · 4D)</button>
+<div class="sp-man"><div class="sp-man-t">✍️ INPUT MANUAL — result yang belum masuk data</div>
+<div class="sp-man-r"><input type="text" inputmode="numeric" maxlength="4" id="spManNum" placeholder="4 digit, mis. 1397" autocomplete="off"><input type="date" id="spManDate"></div>
+<div class="sp-man-r"><button type="button" class="wlabot-download-btn" id="spManAdd" style="flex:1.6;justify-content:center">➕ TAMBAH &amp; CARI TARIKAN</button><button type="button" class="wlabot-download-btn" id="spManClr" style="flex:1;justify-content:center">🗑 Hapus manual</button></div>
+<div id="spManMsg" class="sp-man-m">Isi 4 digit result + tanggalnya: otomatis ditambahkan ke data dan dicari asal tarikannya. Dipakai juga oleh Jejak, Blok, dan Cermin.</div></div>
+<div class="sp-man"><div class="sp-man-t">🔑 KUNCI TARIKAN — belajar dari result yang sudah lewat</div>
+<label class="bk-chk" style="margin:0 0 6px;justify-content:flex-start;font-size:13px;padding:6px 8px"><input type="checkbox" id="spKeyAuto" checked> Simpan kunci otomatis saat input manual</label>
+<div class="sp-man-r"><select class="wlabot-select" id="spLearnN" style="flex:1"><option value="7">7 result terakhir</option><option value="14">14 result terakhir</option><option value="30" selected>30 result terakhir</option><option value="60">60 result terakhir</option></select><button type="button" class="wlabot-download-btn" id="spLearnGo" style="flex:1.3;justify-content:center">🔑 PELAJARI KUNCI</button></div>
+<div id="spLearnMsg" class="sp-man-m"></div>
+<button type="button" class="wlabot-download-btn" id="spKeyClr" style="width:100%;justify-content:center;margin-top:6px">🧹 Kosongkan kunci pasaran ini</button></div>
 <div style="display:flex;gap:6px;margin-top:6px;align-items:stretch"><select class="wlabot-select" id="spBTw" style="flex:0 0 36%"><option value="10">10 uji</option><option value="20" selected>20 uji</option><option value="40">40 uji</option><option value="80">80 uji</option></select><button type="button" class="wlabot-apply-btn" id="spBTrun" style="flex:1">📈 UJI KE BELAKANG</button></div>
 <div id="spBTout" style="display:none"></div>
 <div class="wlabot-info-box" id="spInfo"><span>✦ Pilih pasaran lalu tekan <strong>ANALISA</strong></span></div>
@@ -351,6 +369,7 @@ const dg=(s,a)=>{ if(a<4) return +s[a]; const t=+s[2]+ +s[3]; return t>=10?Math.
 
 function chain(mk){
   const mp=new Map();
+  try{ const M=(JSON.parse(localStorage.getItem('sp_manual_v1')||'{}')[mk])||{}; Object.keys(M).forEach(k=>mp.set(+k,M[k])); }catch(e){}   // result manual; data asli menimpa bila tanggalnya sama
   for(const r of series(mk)){
     const t=wbTime(r.date); const s=String(r.num==null?'':r.num).replace(/\D/g,'');
     if(!s||isNaN(t)) continue;
@@ -474,7 +493,7 @@ function originFind(term,occIdx,kIdx){
   const occ=ch.filter(c=>P.map(b=>c.s[b]).join('')===term).reverse();   // terbaru dulu
   const head='<div style="font-weight:800;margin-bottom:4px">🎯 Asal tarikan '+term+' ('+mk+(L===4?' · 4D':L===3?' · 3D':' · 2D')+')</div>';
   const rebind=()=>{ d.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>originFind(term,+b.dataset.oc,0)); };
-  if(!occ.length){ d.innerHTML=head+'<div style="color:#b91c1c">Angka <b>'+term+'</b> belum pernah keluar di data '+mk+' ('+ch.length+' hasil). Yang dicari harus angka yang sudah keluar.</div>'; return; }
+  if(!occ.length){ d.innerHTML=head+'<div style="color:#b91c1c">Angka <b>'+term+'</b> belum pernah keluar di data '+mk+' ('+ch.length+' hasil). Kalau ini result terbaru yang belum masuk data, isi kotak <b>INPUT MANUAL</b> di atas (angka + tanggal).</div>'; return; }
   occIdx=Math.min(occIdx||0,occ.length-1);
   const tg=occ[occIdx], pre=ch.filter(c=>c.dn<tg.dn);
   let h=head+'<div style="margin-bottom:4px">Keluar <b>'+occ.length+'×</b>. Dilacak: <b>'+dnLabel(tg.dn)+'</b> (hasil '+tg.s+')</div>';
@@ -516,6 +535,66 @@ function findGo(){
   originFind(t||'',0);
 }
 Q('#spFindGo').onclick=findGo;
+// ===== input manual result + auto cari tarikan =====
+const MANK='sp_manual_v1';
+const manLoad=()=>{ try{ return JSON.parse(localStorage.getItem(MANK)||'{}'); }catch(e){ return {}; } };
+function manDefDate(){ if(!fillMarkets()) return; const ch=chain(Q('#spMk').value); if(ch.length&&!Q('#spManDate').dataset.u) Q('#spManDate').value=dnLabel(ch[ch.length-1].dn+1); }
+function manAdd(){
+  const msg=Q('#spManMsg'), num=(Q('#spManNum').value.match(/\d+/g)||[]).join('');
+  if(num.length!==4){ msg.textContent='Isi 4 digit result, mis. 1397.'; return; }
+  const dv=Q('#spManDate').value; if(!/^\d{4}-\d{2}-\d{2}$/.test(dv)){ msg.textContent='Pilih tanggal result dulu.'; return; }
+  if(!fillMarkets()){ msg.textContent='Data result belum termuat, coba lagi sebentar…'; return; }
+  const dn=Math.floor(Date.parse(dv+'T00:00:00Z')/864e5), mk=Q('#spMk').value, st=manLoad(); (st[mk]=st[mk]||{})[dn]=num;
+  try{ localStorage.setItem(MANK,JSON.stringify(st)); }catch(e){ msg.textContent='Gagal menyimpan (penyimpanan browser penuh/diblokir).'; return; }
+  msg.innerHTML='✔ <b>'+num+'</b> ('+dv+') ditambahkan ke <b>'+mk+'</b>. Mencari asal tarikan…';
+  let ks=''; if(Q('#spKeyAuto').checked){ try{ const ch=chain(mk), tg=ch.find(c=>c.dn===dn), r=tg?keyLearnOne(mk,tg,ch):'skip'; ks=r==='ok'?' · 🔑 kunci tersimpan':r==='dup'?' · 🔑 kunci sudah ada':''; }catch(e){} }
+  if(ks) msg.innerHTML+=ks;
+  try{ if(CUR) analyse(); }catch(e){}
+  keyStat(); if(ks) Q('#spLearnMsg').innerHTML+=ks;
+  Q('#spFind').value=num; originFind(num,0);
+}
+const keyLab=c=>'Jarak '+c.j+' · Key '+c.K+' · Miring '+(c.m>0?'+':'')+c.m+(c.mt?' · Mistik '+c.mt:'');
+function keyStore(mk,term,dn,kc,P){
+  const st=keyLoad(); st.k=st.k||{}; st.log=st.log||[]; const mp=st.k[mk]=st.k[mk]||{}, id=mk+'|'+term+'|'+dn+'|'+keyLab(kc);
+  if(st.log.some(x=>x.id===id)) return 'dup';
+  kc.geo.forEach((g,i)=>{ const k=ekey(P[i],kc.j,kc.K,kc.m,kc.mt,g.dr,g.dc); mp[k]=(mp[k]||0)+1; });
+  st.log.push({id,mk,term,date:dnLabel(dn),key:keyLab(kc)}); if(st.log.length>1500) st.log=st.log.slice(-1500);
+  return keySave(st)?'ok':'fail';
+}
+function keyLearnOne(mk,tg,ch){
+  const mis=Q('#spTipe').value==='mistik', jv=Q('#spJarak').value, mv=Q('#spMiring').value, kv=Q('#spKey').value, P=[0,1,2,3];
+  const pre=ch.filter(c=>c.dn<tg.dn); if(pre.length<30) return 'skip';
+  const G=grid(pre,mis); if(G.nextDn!==tg.dn) return 'skip';
+  const keys=genAll(G,P,kv,mv,mis,jv,tg.s.split('').map(Number)).sort((x,y)=>y.score-x.score);
+  if(!keys.length) return 'none';
+  return keyStore(mk,tg.s,tg.dn,keys[0],P);
+}
+function keyStat(){ const mk=Q('#spMk').value, st=keyLoad(), n=Object.keys((st.k||{})[mk]||{}).length, d=(st.log||[]).filter(x=>x.mk===mk).length;
+  Q('#spLearnMsg').innerHTML='🔑 Memori <b>'+mk+'</b>: <b>'+d+'</b> result dipelajari · <b>'+n+'</b> kunci unik'+(d?'. Dipakai otomatis oleh ANALISA (skor naik + tanda 🔑 pada pola yang cocok).':'. Belum ada. Tekan PELAJARI atau isi input manual.'); }
+let LEARNING=false;
+async function keyLearn(){
+  if(LEARNING) return; if(!fillMarkets()){ Q('#spLearnMsg').textContent='Data result belum termuat, coba lagi sebentar…'; return; }
+  LEARNING=true; const btn=Q('#spLearnGo'), o=btn.textContent; btn.disabled=true;
+  const mk=Q('#spMk').value, ch=chain(mk), N=+Q('#spLearnN').value, T=ch.slice(-N); let ok=0,dup=0,skip=0;
+  for(let i=0;i<T.length;i++){
+    Q('#spLearnMsg').textContent='⏳ Belajar '+(i+1)+'/'+T.length+' ('+dnLabel(T[i].dn)+' · '+T[i].s+')…';
+    await new Promise(r=>setTimeout(r,15));
+    let r='skip'; try{ r=keyLearnOne(mk,T[i],ch); }catch(e){}
+    if(r==='ok') ok++; else if(r==='dup') dup++; else skip++;
+  }
+  btn.disabled=false; btn.textContent=o; LEARNING=false;
+  try{ if(CUR) analyse(); }catch(e){}
+  keyStat(); Q('#spLearnMsg').innerHTML+='<br>Baru: <b>'+ok+'</b> · sudah ada: '+dup+' · dilewati: '+skip+(CUR?' · ANALISA diperbarui.':'');
+}
+Q('#spLearnGo').onclick=keyLearn;
+Q('#spKeyClr').onclick=()=>{ const mk=Q('#spMk').value, st=keyLoad(); if(st.k) delete st.k[mk]; st.log=(st.log||[]).filter(x=>x.mk!==mk); keySave(st); try{ if(CUR) analyse(); }catch(e){} keyStat(); };
+Q('#spMk').addEventListener('change',keyStat); setTimeout(keyStat,1600);
+Q('#spManAdd').onclick=manAdd;
+Q('#spManDate').addEventListener('change',()=>{ Q('#spManDate').dataset.u='1'; });
+Q('#spManNum').addEventListener('input',e=>{ const v=e.target.value.replace(/\D/g,'').slice(0,4); e.target.value=v; if(v.length===4){ manDefDate(); manAdd(); } });
+Q('#spManClr').onclick=()=>{ const st=manLoad(), mk=Q('#spMk').value; delete st[mk]; try{ localStorage.setItem(MANK,JSON.stringify(st)); }catch(e){} Q('#spManMsg').textContent='Result manual untuk '+mk+' dihapus.'; try{ if(CUR) analyse(); }catch(e){} };
+let findT=null; Q('#spFind').addEventListener('input',()=>{ clearTimeout(findT); findT=setTimeout(()=>{ const t=(Q('#spFind').value.match(/\d+/g)||[])[0]||''; if(t.length>=2&&t.length<=4) findGo(); },450); });
+setTimeout(manDefDate,1500);
 Q('#spFind').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); findGo(); } });
 
 // ===== Uji ke belakang + Memori tarikan =====
@@ -804,14 +883,15 @@ function bkRun(){ const out=Q('#bkOut'), info=Q('#bkInfo'); if(!fillMarkets()){ 
  const pats=all.filter(([k,v])=>v>=minS).slice(0,cap).map(([k,v])=>({k,v,pct:Math.min(99,Math.round(100*v/Math.max(1,tot)))}));
  const aiKuat=dc.map((v,d)=>({d,v})).sort((a,b)=>b.v-a.v||a.d-b.d).slice(0,4).filter(x=>x.v>0).map(x=>x.d).sort((a,b)=>a-b).join('');
  const P=runs.reduce((a,b)=>b.allS.length>a.allS.length?b:a);
- BK={mk,G:P.G,mis:P.mis,R:P.R,tw:P.tw,S:P.S,qi:P.qi,pats,Qs:P.Qall,aiKuat,sel:0,samp:tot,top:P.allS.filter((x,i,a)=>a.findIndex(y=>y.i===x.i)===i).slice(0,4),qcols:P.qcols,minS,cfg:runs.length};
+ BK={full:all.map(e=>e[0]),mk,G:P.G,mis:P.mis,R:P.R,tw:P.tw,S:P.S,qi:P.qi,pats,Qs:P.Qall,aiKuat,sel:0,samp:tot,top:P.allS.filter((x,i,a)=>a.findIndex(y=>y.i===x.i)===i).slice(0,4),qcols:P.qcols,minS,cfg:runs.length};
  info.innerHTML=mk+' · Paito Blok · '+ch.length+' keluaran · <b>'+pats.length+'</b> pola ditemukan'+(aiKuat?' · AI: <b>'+aiKuat+'</b>':'')+'<br><small>'+runs.length+' kombinasi dipindai · Min '+minS+'x'+(sv==='auto'?' (auto)':'')+' · tabel: '+BKN[P.bv]+' '+(P.mis?'+Mistik':'Polos')+'</small>'; bkRender(); }
 function bkRender(){ const out=Q('#bkOut'); if(!BK) return; const {G,S,qi,R,pats,Qs,aiKuat,mis,top:tops,qcols}=BK, sel=pats[BK.sel];
  const both=k=>k[0]===k[1]?k:k+'*'+k[1]+k[0]; const top=pats.slice(0,4).map(x=>both(x.k)).join('*');
  let h='<div class="bk-row"><div class="bk-tile"><small>AI KUAT</small><b>'+(aiKuat||'-')+'</b></div><div class="bk-tile"><small>TOP 2D</small><b style="font-size:14px">'+(top||'-')+'</b></div>'
  +'<div class="bk-tile t"><small>TARGET 2D</small><b>'+(sel?(sel.k[0]===sel.k[1]?sel.k:sel.k+' / '+sel.k[1]+sel.k[0]):'-')+'</b></div><div class="bk-tile"><small>DIGIT BLOK</small><b>'+[...Qs].sort((a,b)=>a-b).join('')+'</b></div></div>';
  if(pats.length){ h+='<div class="bk-pats">'+pats.map((x,i)=>'<button type="button" data-bp="'+i+'" class="'+(i===BK.sel?'on':'')+'">#'+(i+1)+' '+x.k+' '+x.v+'x · '+x.pct+'%</button>').join('')+'</div><button type="button" class="wlabot-download-btn" id="bkCopy" style="width:100%;justify-content:center">📋 SALIN TOP 2D</button>'; }
- else h+='<div style="margin-top:8px;color:#b45309">Belum ada pola yang muncul ≥ '+BK.minS+'x. Coba SAMPEL Auto, BLOK Auto, atau ARAH → Semua Arah.</div>';
+ { const seen=new Set(), fl=[]; BK.full.forEach(k=>[k,k[1]+k[0]].forEach(x=>{ if(!seen.has(x)){ seen.add(x); fl.push(x); } })); h+=fullBox('bkFull','FULL 2D',fl); }
+ if(!pats.length) h+='<div style="margin-top:8px;color:#b45309">Belum ada pola yang muncul ≥ '+BK.minS+'x. Coba SAMPEL Auto, BLOK Auto, atau ARAH → Semua Arah.</div>';
  const W=G.W, qrows=new Set(S.slice(qi-R+1).map(c=>G.wk(c.dn))), twIdx=G.act.indexOf(BK.tw), wkFrom=Math.max(G.W0,G.R-23), bm={};
  tops.forEach((t,si)=>{ for(let r=t.i-R+1;r<=t.i;r++){ const w=G.wk(S[r].dn); t.cols.forEach(c=>{ bm[w+'_'+(twIdx*W+c)]='b'+si; }); } });
  let t='<div class="bk-wrap"><table class="bk-tbl"><tr><th>Mgg</th>'+G.act.map(d=>'<th colspan="'+W+'" class="'+(d===BK.tw?'tw':'')+'">'+HARI[d]+'</th>').join('')+'</tr><tr><th></th>'+G.act.map(()=>['A','C','K','E','J'].slice(0,W).map(x=>'<th>'+x+'</th>').join('')).join('')+'</tr>';
@@ -875,7 +955,9 @@ function pcRun(){
   list.slice(0,12).forEach(c=>{ [...new Set(c.pred.split(''))].forEach(x=>vote[+x]+=c.d); const k=c.pred.slice(2); v2.set(k,(v2.get(k)||0)+c.d); });
   const ai=vote.map((v,d)=>({d,v})).sort((x,y)=>y.v-x.v||x.d-y.d).slice(0,4).sort((x,y)=>x.d-y.d).map(x=>x.d).join('');
   const t2=[...v2.entries()].sort((x,y)=>y[1]-x[1]).slice(0,5).map(e=>e[0]);
-  PC={mk,rows,n,list,sel:0,ai,t2,hari,dv};
+  const fp=[], f2=new Map(); cands.filter(c=>c.d>=3).sort((x,y)=>y.d-x.d||x.typ-y.typ).forEach(c=>{ if(!fp.includes(c.pred)) fp.push(c.pred); const k=c.pred.slice(2); f2.set(k,(f2.get(k)||0)+c.d); });
+  const full2=[]; [...f2.entries()].sort((x,y)=>y[1]-x[1]).forEach(e=>[e[0],e[0][1]+e[0][0]].forEach(x=>{ if(!full2.includes(x)) full2.push(x); }));
+  PC={mk,rows,n,list,sel:0,ai,t2,hari,dv,fp,full2};
   info.innerHTML=mk+' · Paito Cermin · '+n+' keluaran · <b>'+list.length+'</b> pola Full'+(dv==='auto'?' (auto)':' · BARIS '+dv)+' · AI: <b>'+ai+'</b>'; pcRender();
 }
 const pcDate=dn=>{ const x=dnLabel(dn); return x.slice(8,10)+'-'+x.slice(5,7)+'-'+x.slice(0,4); };
@@ -899,7 +981,7 @@ function pcRender(){
   t+='<tr><td class="dt">x</td>'+[0,1,2,3].map(q=>'<td class="tg">'+c.pred[q]+'</td>').join('')+'<td></td></tr></tbody></table></div>';
   let st='<div class="pc-steps"><div class="pc-st"><span class="pc-dot" style="background:#f59e0b"></span><div><b>Poros ('+c.typ+' Baris)</b><br>'+axis.map(i=>pcDate(rows[i].dn).slice(0,5)).join(' + ')+'</div></div>';
   c.steps.forEach(s=>{ st+='<div class="pc-st"><span class="pc-dot" style="background:'+PCC[(s.k-1)%PCC.length]+'"></span><div><b>Langkah '+s.k+'</b> ('+pcDate(rows[s.ti].dn).slice(0,5)+' ↔ '+pcDate(rows[s.bi].dn).slice(0,5)+')<br>'+s.m.d+'</div></div>'; });
-  out.innerHTML=h+t+st+'</div>';
+  out.innerHTML=h+t+st+'</div>'+fullBox('pcFull4','FULL 4D (semua pola)',PC.fp)+fullBox('pcFull2','FULL 2D (vote semua pola)',PC.full2);
   out.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{ PC.sel=+b.dataset.pc; pcRender(); });
   Q('#pcCopy').onclick=e=>copyTxt(PC.mk+' · CERMIN '+c.d+' langkah\nSumber: '+c.pred+'\n2D: '+lines.join('*'),e.currentTarget);
   Q('#pcPng').onclick=()=>pcPng(c,axis,cm);
@@ -920,7 +1002,7 @@ Q('#pcRun').onclick=pcRun;
 // ===== PAITO JEJAK =====
 // Acuan = N hasil terakhir. Cari blok N hasil di masa lalu yang barisnya mirip (posisi sama / BB = digit sama beda urutan),
 // hasil SESUDAH blok itu = jejak (tebakan 2D/3D/4D). Skor = rata-rata kemiripan baris.
-const JJ={mode:0,n:3,all:null};
+const JJ={mode:0,n:0,all:null};
 function jjSim(a,b,L){
   a=a.slice(-L); b=b.slice(-L);
   let p=0; for(let i=0;i<L;i++) if(a[i]===b[i]) p++;
@@ -933,67 +1015,76 @@ function jjSim(a,b,L){
 }
 function jjFill(){ if(!fillMarkets()) return; const a=Q('#spMk'), b=Q('#jjMk'); if(b.dataset.k!==a.dataset.k){ const old=b.value; b.innerHTML=a.innerHTML; b.dataset.k=a.dataset.k; b.value=old&&[...b.options].some(o=>o.value===old)?old:a.value; } }
 const dShort=dn=>{ const x=dnLabel(dn); return x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(2,4); };
-function jjCalc(rows,n,L,noGap,mk,G){
+function jjCalc(rows,n,L,noGap){
   const ac=rows.slice(-n), found=[];
   for(let t=n-1;t<=rows.length-n-1;t++){
     const sims=[]; let tot=0, bad=false;
     for(let k=0;k<n;k++){ const r=jjSim(rows[t-n+1+k].s,ac[k].s,L); sims.push(r); tot+=r.sim; if(r.sim===0&&noGap){bad=true;break;} }
     if(bad) continue;
     const score=tot/n; if(score<0.25) continue;
-    found.push({t,score,sims});
+    found.push({t,score,sims,n,ac,rank:score*Math.sqrt(n),pred:rows[t+1].s.slice(-L)});
   }
-  found.sort((x,y)=>y.score-x.score||y.t-x.t);
-  const top=found.slice(0,8).map(f=>{
-    const block=rows.slice(f.t-n+1,f.t+1), next=rows[f.t+1];
-    let hb=-1,best=-1; for(let k=n-1;k>=0;k--){ if(f.sims[k].sim>best){best=f.sims[k].sim;hb=k;} }
-    return {...f,block,next,pred:next.s.slice(-L),reason:'H-'+(n-1-hb)+': '+f.sims[hb].label};
-  });
-  return {mk,ac,top,L,n,rows,G,sel:0,found:found.length};
+  return found;
+}
+function jjBuild(rows,Ns,L,noGap,mk,G){
+  let found=[]; Ns.forEach(n=>{ if(rows.length>=n*2+2) found=found.concat(jjCalc(rows,n,L,noGap).map(f=>({...f,rows}))); });
+  found.sort((x,y)=>y.rank-x.rank||y.t-x.t);
+  const seen=new Set(), top=[];
+  for(const f of found){ const key=f.t+'_'+f.n; if(seen.has(key)) continue; seen.add(key);
+    const n=f.n, block=rows.slice(f.t-n+1,f.t+1), next=rows[f.t+1]; let hb=-1,best=-1; for(let k=n-1;k>=0;k--){ if(f.sims[k].sim>best){best=f.sims[k].sim;hb=k;} }
+    top.push({...f,block,next,reason:'H-'+(n-1-hb)+': '+f.sims[hb].label}); if(top.length>=8) break; }
+  const fw=new Map(); found.forEach(f=>fw.set(f.pred,(fw.get(f.pred)||0)+f.rank));
+  const full=[...fw.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+  return {mk,top,L,Ns,G,sel:0,found:found.length,full};
 }
 function jjSum(R){ const cnt=new Map(), dc=new Array(10).fill(0); R.top.forEach(f=>{ cnt.set(f.pred,(cnt.get(f.pred)||0)+f.score); [...f.pred].forEach(c=>dc[+c]+=f.score); });
   const nums=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]); const ai=dc.map((v,d)=>({d,v})).sort((a,b)=>b.v-a.v||a.d-b.d).slice(0,4).filter(x=>x.v>0).map(x=>x.d).sort((a,b)=>a-b).join(''); return {nums,ai}; }
+const FCAP=3000;
+const fullBox=(id,label,arr)=>'<div class="fl"><small>'+label+' ('+arr.length+(arr.length>FCAP?', tampil '+FCAP:'')+')</small><textarea id="'+id+'" readonly rows="3">'+arr.slice(0,FCAP).join('*')+'</textarea><button type="button" class="wlabot-download-btn" data-cp="'+id+'" style="width:100%;justify-content:center">📋 SALIN '+label+'</button></div>';
+root.addEventListener('click',e=>{ const b=e.target.closest('[data-cp]'); if(b){ const t=Q('#'+b.dataset.cp); if(t) copyTxt(t.value,b); } });
 function jjRun(){
   const info=Q('#jjInfo'), out=Q('#jjOut');
   if(!fillMarkets()){ info.textContent='Data result belum termuat, coba lagi sebentar…'; return; }
   jjFill();
-  const mk=Q('#jjMk').value, ch=chain(mk), n=JJ.n, noGap=Q('#jjGap').checked, hari=Q('#jjHari').value;
+  const mk=Q('#jjMk').value, ch=chain(mk), noGap=Q('#jjGap').checked, hari=Q('#jjHari').value, Ns=JJ.n===0?[3,4,5,6,7,8,9,10]:[JJ.n];
   if(ch.length<60){ info.textContent=mk+' · data terlalu sedikit'; out.innerHTML=''; return; }
   const G=grid(ch,false);
   const hs=Q('#jjHari'); if(hs.options.length<2){ G.act.forEach(d=>hs.add(new Option(HARI[d],String(d)))); }
   const rows=hari==='all'?ch:ch.filter(c=>G.wd(c.dn)===+hari);
-  if(rows.length<n*2+2){ info.textContent=mk+' · data hari itu terlalu sedikit'; out.innerHTML=''; return; }
-  const Ls=JJ.mode===0?[4,3,2]:[JJ.mode];
-  JJ.all=Ls.map(L=>jjCalc(rows,n,L,noGap,mk,G));
-  info.innerHTML=mk+' · Memindai <b>'+ch.length+'</b> keluaran · '+JJ.all.map(R=>R.L+'D: <b>'+R.found+'</b> jejak').join(' · ')+' · blok '+n+' hari';
+  if(rows.length<Ns[0]*2+2){ info.textContent=mk+' · data hari itu terlalu sedikit'; out.innerHTML=''; return; }
+  const Ls=JJ.mode===0?[4,3,2]:[JJ.mode], nl=JJ.n===0?'blok 3–10 hari':'blok '+JJ.n+' hari';
+  JJ.all=Ls.map(L=>jjBuild(rows,Ns,L,noGap,mk,G));
+  info.innerHTML=mk+' · Memindai <b>'+ch.length+'</b> keluaran · '+JJ.all.map(R=>R.L+'D: <b>'+R.found+'</b> jejak').join(' · ')+' · '+nl;
   let h='';
   if(JJ.all.length>1){
-    h+='<div class="jj-sum">'+JJ.all.map(R=>{ const m=jjSum(R); return '<div class="bk-tile t"><small>'+R.L+'D · AI '+(m.ai||'-')+'</small><b style="font-size:13px">'+(m.nums.join('*')||'-')+'</b></div>'; }).join('')+'</div><button type="button" class="wlabot-download-btn" id="jjCopyAll" style="width:100%;justify-content:center;margin-bottom:8px">📋 SALIN SEMUA (4D · 3D · 2D)</button>';
-    h+=JJ.all.map(R=>'<details class="jj-sec"'+(R.L===4?' open':'')+'><summary>Jejak '+R.L+'D · '+R.top.length+' teratas</summary><div id="jjBox'+R.L+'"></div></details>').join('');
+    h+='<div class="jj-sum">'+JJ.all.map(R=>{ const m=jjSum(R); return '<div class="bk-tile t"><small>TOP '+R.L+'D · AI '+(m.ai||'-')+'</small><b style="font-size:13px">'+(m.nums.join('*')||'-')+'</b></div>'; }).join('')+'</div><button type="button" class="wlabot-download-btn" id="jjCopyAll" style="width:100%;justify-content:center;margin-bottom:6px">📋 SALIN TOP (4D · 3D · 2D)</button><button type="button" class="wlabot-download-btn" id="jjCopyFull" style="width:100%;justify-content:center;margin-bottom:8px">📋 SALIN FULL (4D · 3D · 2D)</button>';
+    h+=JJ.all.map(R=>'<details class="jj-sec"'+(R.L===4?' open':'')+'><summary>Jejak '+R.L+'D · '+R.top.length+' teratas · full '+R.full.length+'</summary><div id="jjBox'+R.L+'"></div></details>').join('');
   } else h+='<div id="jjBox'+JJ.all[0].L+'"></div>';
   out.innerHTML=h;
   JJ.all.forEach(R=>jjRender(R,Q('#jjBox'+R.L)));
-  const ca=Q('#jjCopyAll'); if(ca) ca.onclick=()=>copyTxt(mk+' · JEJAK '+n+' hari\n'+JJ.all.map(R=>{ const m=jjSum(R); return R.L+'D (AI '+m.ai+'): '+m.nums.join('*'); }).join('\n'),ca);
+  const ca=Q('#jjCopyAll'); if(ca) ca.onclick=()=>copyTxt(mk+' · JEJAK '+nl+'\n'+JJ.all.map(R=>{ const m=jjSum(R); return R.L+'D (AI '+m.ai+'): '+m.nums.join('*'); }).join('\n'),ca);
+  const cf=Q('#jjCopyFull'); if(cf) cf.onclick=()=>copyTxt(mk+' · JEJAK FULL '+nl+'\n'+JJ.all.map(R=>R.L+'D ('+R.full.length+'): '+R.full.slice(0,FCAP).join('*')).join('\n'),cf);
 }
-function jjRender(R,out){ if(!R) return; const {ac,top,L,n}=R, sel=top[R.sel];
- if(!top.length){ out.innerHTML='<div style="color:#b45309">Tidak ada jejak '+L+'D yang cukup mirip. Coba blok lebih pendek atau matikan “tanpa baris bolong”.</div>'; return; }
- const hbOf=f=>{ let hb=-1,bs=-1; for(let k=n-1;k>=0;k--) if(f.sims[k].sim>bs){bs=f.sims[k].sim;hb=k;} return hb; };
+function jjRender(R,out){ if(!R) return; const {top,L}=R, sel=top[R.sel];
+ if(!top.length){ out.innerHTML='<div style="color:#b45309">Tidak ada jejak '+L+'D yang cukup mirip. Coba matikan “tanpa baris bolong”.</div>'; return; }
+ const hbOf=f=>{ let hb=-1,bs=-1; for(let k=f.n-1;k>=0;k--) if(f.sims[k].sim>bs){bs=f.sims[k].sim;hb=k;} return hb; };
  const isBB=(f,k)=>k===hbOf(f)&&/BB|digit/.test(f.sims[k].label);
  const mark=(a,b,bb)=>{ const m=[0,0,0,0]; if(!bb){ for(let i=0;i<4;i++) m[i]=a[i]===b[i]?1:0; return m; } const cb={}; for(const x of b) cb[x]=(cb[x]||0)+1; for(let i=0;i<4;i++) if(cb[a[i]]>0){ cb[a[i]]--; m[i]=1; } return m; };
  const cells=(s,m,k,red)=>[...s].map((c,i)=>'<td class="'+(red?(i>=4-L?'r':''):(m&&m[i]?'c'+(k%6):''))+'">'+c+'</td>').join('');
  const hdr='<tr><th>Tgl</th><th>AS</th><th>KOP</th><th>KEP</th><th>EKO</th></tr>';
- let h='<div class="jj-grid"><div class="jj-card ac"><div class="jj-h"><span>ACUAN SEKAR…</span><span class="jj-nav"><button type="button" data-jn="-1">‹</button><b>#'+(R.sel+1)+'/'+top.length+'</b><button type="button" data-jn="1">›</button></span></div><table class="jj-t">'+hdr
- +ac.map((r,k)=>'<tr><td class="d">'+dShort(r.dn)+'</td>'+cells(r.s,mark(r.s,sel.block[k].s,isBB(sel,k)),k)+'</tr>').join('')
+ let h='<div class="jj-grid"><div class="jj-card ac"><div class="jj-h"><span>ACUAN · '+sel.n+' hr</span><span class="jj-nav"><button type="button" data-jn="-1">‹</button><b>#'+(R.sel+1)+'/'+top.length+'</b><button type="button" data-jn="1">›</button></span></div><table class="jj-t">'+hdr
+ +sel.ac.map((r,k)=>'<tr><td class="d">'+dShort(r.dn)+'</td>'+cells(r.s,mark(r.s,sel.block[k].s,isBB(sel,k)),k)+'</tr>').join('')
  +'<tr><td class="d">X</td>'+[0,1,2,3].map(i=>'<td class="'+(i>=4-L?'r':'')+'">&nbsp;</td>').join('')+'</tr></table><div class="jj-f">Klik kartu Jejak atau pakai ‹ ›</div></div>';
- top.forEach((f,i)=>{ h+='<div class="jj-card'+(i===R.sel?' sel':'')+'" data-jj="'+i+'"><div class="jj-h"><span>'+(i===R.sel?'<u class="dot"></u>':'')+'Jejak #'+(i+1)+' · '+Math.round(f.score*100)+'%</span><i>'+L+'D: '+f.pred+'</i></div><table class="jj-t">'+hdr
-  +f.block.map((r,k)=>'<tr><td class="d">'+dShort(r.dn)+'</td>'+cells(r.s,mark(r.s,ac[k].s,isBB(f,k)),k)+'</tr>').join('')
+ top.forEach((f,i)=>{ h+='<div class="jj-card'+(i===R.sel?' sel':'')+'" data-jj="'+i+'"><div class="jj-h"><span>'+(i===R.sel?'<u class="dot"></u>':'')+'Jejak #'+(i+1)+' · '+Math.round(f.score*100)+'% · '+f.n+'hr</span><i>'+L+'D: '+f.pred+'</i></div><table class="jj-t">'+hdr
+  +f.block.map((r,k)=>'<tr><td class="d">'+dShort(r.dn)+'</td>'+cells(r.s,mark(r.s,f.ac[k].s,isBB(f,k)),k)+'</tr>').join('')
   +'<tr><td class="d lst">'+dShort(f.next.dn)+'</td>'+cells(f.next.s,null,0,true)+'</tr></table><div class="jj-f">'+f.reason+' · '+L+'D '+f.pred+'</div></div>'; });
  h+='</div>';
  const {nums,ai}=jjSum(R);
- h+='<div class="bk-row" style="margin-top:10px"><div class="bk-tile"><small>AI JEJAK '+L+'D</small><b>'+ai+'</b></div><div class="bk-tile t"><small>TEBAKAN '+L+'D</small><b style="font-size:14px">'+nums.join('*')+'</b></div></div><button type="button" class="wlabot-download-btn" id="jjCopy'+L+'" style="width:100%;justify-content:center">📋 SALIN TEBAKAN '+L+'D</button>';
+ h+='<div class="bk-row" style="margin-top:10px"><div class="bk-tile"><small>AI JEJAK '+L+'D</small><b>'+ai+'</b></div><div class="bk-tile t"><small>TOP '+L+'D</small><b style="font-size:14px">'+nums.join('*')+'</b></div></div><button type="button" class="wlabot-download-btn" id="jjCopy'+L+'" style="width:100%;justify-content:center">📋 SALIN TOP '+L+'D</button>'+fullBox('jjFull'+L,'FULL '+L+'D',R.full);
  out.innerHTML=h;
  out.querySelectorAll('[data-jj]').forEach(c=>c.onclick=()=>{ R.sel=+c.dataset.jj; jjRender(R,out); });
  out.querySelectorAll('[data-jn]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); R.sel=(R.sel+ +b.dataset.jn+top.length)%top.length; jjRender(R,out); });
- const cb=out.querySelector('#jjCopy'+L); cb.onclick=()=>copyTxt(R.mk+' · JEJAK '+n+' hari\nAI: '+ai+'\n'+L+'D: '+nums.join('*'),cb); }
+ const cb=out.querySelector('#jjCopy'+L); cb.onclick=()=>copyTxt(R.mk+' · JEJAK\nAI: '+ai+'\n'+L+'D: '+nums.join('*'),cb); }
  Q('#jjMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{ JJ.mode=+b.dataset.m; Q('#jjMode').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.classList.toggle('m',x===b);}); });
 Q('#jjBlok').querySelectorAll('button').forEach(b=>b.onclick=()=>{ JJ.n=+b.dataset.n; Q('#jjBlok').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); });
 Q('#jjRun').onclick=jjRun;
