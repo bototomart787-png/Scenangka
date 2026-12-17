@@ -137,6 +137,54 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 #spCard .sp-sub{font-weight:400;font-size:13px;opacity:.8}
 #spCard .sp-fullb,#spCard .sp-zb{margin-right:6px;background:#1d4ed8;color:#fff;border:1px solid #1e3a8a;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 #spCard .sp-zb{padding:6px 9px}
+
+#spCard .sp-tabs{display:flex;gap:4px;margin:0 0 8px;overflow-x:auto}
+#spCard .sp-tabs button{flex:1 0 auto;padding:8px 10px;border:1px solid #b8cbe0;border-bottom:2px solid transparent;border-radius:8px 8px 0 0;background:rgba(127,127,127,.12);color:inherit;font-weight:800;font-size:13px;white-space:nowrap}
+#spCard .sp-tabs button.on{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+#spCard .sp-pane{display:none;padding:10px;border:1px solid #b8cbe0;border-radius:8px;background:rgba(127,127,127,.06);font-size:13px;line-height:1.55}
+#spCard .sp-pane.on{display:block}
+#spCard .wlabotai-wrap.sp-hidetab>*:not(.sp-tabs):not(.sp-pane){display:none!important}
+#spCard .sp-pane .bk-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+#spCard .sp-pane .bk-row label{display:block;font-size:11px;font-weight:800;color:#64748b;margin-bottom:2px}
+#spCard .sp-pane select{width:100%;padding:8px;border:1px solid #b8cbe0;border-radius:6px;font-size:14px;background:#fff;color:#0f172a}
+#spCard .bk-tile{border:1px solid #b8cbe0;border-radius:8px;padding:8px 10px;background:rgba(127,127,127,.08)}
+#spCard .bk-tile small{display:block;font-size:10.5px;font-weight:800;color:#64748b}
+#spCard .bk-tile b{font-size:17px;letter-spacing:1px;font-family:ui-monospace,monospace;word-break:break-all}
+#spCard .bk-tile.t{border-color:#16a34a;background:rgba(22,163,74,.1)}
+#spCard .bk-pats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0}
+#spCard .bk-pats button{padding:7px 2px;border:1px solid #b8cbe0;border-radius:7px;background:#fff;color:#0f172a;font-size:12px;font-weight:700}
+#spCard .bk-pats button.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+#spCard .bk-wrap{overflow-x:auto;margin-top:8px}
+#spCard .bk-tbl{border-collapse:collapse;font-family:ui-monospace,monospace;font-size:12px;background:#fff;color:#0f172a}
+#spCard .bk-tbl th{background:#1e3a8a;color:#fff;padding:3px 4px;font-size:11px;border:1px solid #cbd5e1}
+#spCard .bk-tbl td{padding:2px 3px;text-align:center;border:1px solid #e2e8f0;font-weight:700}
+#spCard .bk-tbl td.j{color:#94a3b8;font-weight:500}
+#spCard .bk-tbl td.hb{background:#16a34a;color:#fff}
+#spCard .bk-tbl td.hn{background:#fde68a}
+#spCard .bk-tbl td.q{background:#fef3c7;color:#92400e}
+
+#spCard .jj-btns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+#spCard .jj-btns button{padding:8px 12px;border:1px solid #b8cbe0;border-radius:9px;background:#fff;color:#0f172a;font-weight:800;font-size:14px}
+#spCard .jj-btns button.on{background:#0f172a;color:#fff;border-color:#0f172a}
+#spCard .jj-btns button.m.on{background:#be123c;border-color:#be123c}
+#spCard .jj-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#spCard .jj-card{border:2px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;padding:6px;overflow:hidden}
+#spCard .jj-card.sel{border-color:#1d4ed8}
+#spCard .jj-card.ac{background:#0f172a;color:#fff;border-color:#0f172a}
+#spCard .jj-h{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:12px;margin-bottom:4px;gap:4px}
+#spCard .jj-h i{font-style:normal;background:#ffe4e6;color:#be123c;border:1px solid #fda4af;border-radius:6px;padding:1px 5px;font-family:ui-monospace,monospace}
+#spCard .jj-t{width:100%;border-collapse:collapse;font-size:11px}
+#spCard .jj-t th{font-size:10px;color:#64748b;padding:1px}
+#spCard .jj-card.ac .jj-t th{color:#cbd5e1}
+#spCard .jj-t td{text-align:center;padding:3px 0;border:1px solid #e2e8f0;font-weight:800;font-family:ui-monospace,monospace;font-size:13px}
+#spCard .jj-card.ac .jj-t td{border-color:#334155}
+#spCard .jj-t td.d{font-size:10px;font-weight:700;font-family:inherit;color:#475569;white-space:nowrap}
+#spCard .jj-card.ac .jj-t td.d{color:#cbd5e1}
+#spCard .jj-t td.p{background:#3b82f6;color:#fff}
+#spCard .jj-t td.o{background:#f59e0b;color:#fff}
+#spCard .jj-t td.r{background:#e11d48;color:#fff}
+#spCard .jj-f{font-size:10.5px;color:#64748b;margin-top:4px;line-height:1.35}
+#spCard .jj-card.ac .jj-f{color:#cbd5e1}
 #spCard.sp-full{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;margin:0!important;background:#0b1220;overflow:auto;padding:6px;-webkit-overflow-scrolling:touch}
 #spCard.sp-full .sp-bar{position:sticky;top:0;z-index:50;background:#0f172a}
 #spCard.sp-full .wlabotai-table-scroll{max-height:none!important;overflow:auto}
@@ -149,6 +197,31 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 <button type="button" id="spFull" class="sp-fullb" style="display:none">⛶ Layar penuh</button></div>
 <div id="spBody" style="display:none">
 <div class="wlabotai-wrap theme-light">
+<div class="sp-tabs"><button type="button" data-tab="smart" class="on">✦ Smart</button><button type="button" data-tab="cermin">◫ Cermin</button><button type="button" data-tab="jejak">▦ Jejak</button><button type="button" data-tab="blok">▤ Blok</button></div>
+<div class="sp-pane" id="spPCermin"><b>Paito Cermin</b><div style="margin-top:6px;color:#64748b">Tahap 3 — belum dibuat.</div></div>
+<div class="sp-pane" id="spPJejak">
+<div style="font-weight:900;font-size:15px;margin-bottom:6px">Paito Jejak</div>
+<select id="jjMk" style="width:100%"></select>
+<div class="jj-btns" id="jjMode"><button type="button" data-m="2">2D</button><button type="button" data-m="3">3D</button><button type="button" data-m="4" class="on m">4D</button></div>
+<div class="bk-row"><div><label>HARI</label><select id="jjHari"><option value="all">HARIAN</option></select></div>
+<div><label>TANPA BARIS BOLONG</label><select id="jjGap"><option value="0">Tidak</option><option value="1">Ya</option></select></div></div>
+<div style="font-size:11px;font-weight:800;color:#64748b">BLOK (hari)</div>
+<div class="jj-btns" id="jjBlok"><button type="button" data-n="3" class="on">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button><button type="button" data-n="9">9</button><button type="button" data-n="10">10</button></div>
+<button type="button" class="wlabot-apply-btn" id="jjRun">▶ SCAN JEJAK</button>
+<div id="jjInfo" style="margin:8px 0;padding:8px 10px;border-left:4px solid #1e3a8a;background:rgba(127,127,127,.1)">Pilih pasaran lalu tekan SCAN JEJAK.</div>
+<div id="jjOut"></div>
+</div></div>
+<div class="sp-pane" id="spPBlok">
+<div style="font-weight:900;font-size:15px;margin-bottom:6px">Paito Blok</div>
+<select id="bkMk" style="width:100%"></select>
+<button type="button" class="wlabot-apply-btn" id="bkRun" style="margin-top:6px">▶ SCAN BLOK</button>
+<div id="bkInfo" style="margin:8px 0;padding:8px 10px;border-left:4px solid #1e3a8a;background:rgba(127,127,127,.1)">Pilih pasaran lalu tekan SCAN BLOK.</div>
+<div class="bk-row"><div><label>ARAH</label><select id="bkArah"><option value="semua">Semua Arah</option><option value="bawah">Bawah (minggu berikut)</option><option value="atas">Atas (minggu sebelum)</option><option value="kiri">Kiri (hari sebelum)</option><option value="kanan">Kanan (hari sesudah)</option></select></div>
+<div><label>BLOK</label><select id="bkBlok"><option value="1">1x4 (1 Baris · ACKE)</option><option value="2" selected>2x4 (2 Baris · ACKE)</option><option value="3">3x4 (3 Baris · ACKE)</option></select></div>
+<div><label>SAMPEL</label><select id="bkSampel"><option value="2">Min 2x</option><option value="3" selected>Min 3x</option><option value="4">Min 4x</option><option value="5">Min 5x</option></select></div>
+<div><label>TIPE</label><select id="bkTipe"><option value="polos">Polos</option><option value="mistik">+Mistik</option></select></div></div>
+<div id="bkOut"></div>
+</div>
 <div class="wlabot-header-card"><div class="wlabot-shimmer-top"></div>
 <div class="wla-pu-26"><div class="wlabot-icon-box">🤖</div><div><div class="wlabot-title-text">Wongbagus Paito</div><div class="wlabot-subtitle">✦ Analisis Pola Tarikan Otomatis ✦</div></div>
 <div class="wlabot-theme-switch"><button type="button" class="wlabot-theme-btn active" data-th="light">LIGHT</button><button type="button" class="wlabot-theme-btn" data-th="gold">GOLD</button></div></div>
@@ -614,6 +687,168 @@ function r3Run(which){   // which: 'j' | 'a' | 'both'
 }
 Q('#spR3Jadi').onclick=()=>r3Run('j'); Q('#spR3Ai').onclick=()=>r3Run('a');
 Q('#spR3Body').addEventListener('click',e=>{ const b=e.target.closest('[data-r3c]'); if(b) copyTxt(Q('#'+b.dataset.r3c).value,b); });
+
+
+// ===== TAB (Smart · Cermin · Jejak · Blok) =====
+function setTab(t){
+  wrap.classList.toggle('sp-hidetab',t!=='smart');
+  root.querySelectorAll('.sp-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  root.querySelectorAll('.sp-pane').forEach(x=>x.classList.remove('on'));
+  const pane={cermin:'#spPCermin',jejak:'#spPJejak',blok:'#spPBlok'}[t]; if(pane) Q(pane).classList.add('on');
+  if(t==='blok') bkFill();
+  if(t==='jejak') jjFill();
+}
+root.querySelectorAll('.sp-tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function bkFill(){ if(!fillMarkets()) return; const a=Q('#spMk'), b=Q('#bkMk'); if(b.dataset.k!==a.dataset.k){ const old=b.value; b.innerHTML=a.innerHTML; b.dataset.k=a.dataset.k; b.value=old&&[...b.options].some(o=>o.value===old)?old:a.value; } }
+
+// ===== PAITO BLOK =====
+// Blok = R baris terakhir pada HARI TARGET (kolom A C K E). Hasil lama yang blok-nya mirip (Jaccard digit ≥ 0.5)
+// dipakai sebagai sampel; digit/2D yang muncul di sekitar sampel (arah dipilih) dihitung sebagai target.
+let BK=null;
+function bkRun(){
+  const out=Q('#bkOut'), info=Q('#bkInfo');
+  if(!fillMarkets()){ info.textContent='Data result belum termuat, coba lagi sebentar…'; return; }
+  bkFill();
+  const mk=Q('#bkMk').value, mis=Q('#bkTipe').value==='mistik', R=+Q('#bkBlok').value, dir=Q('#bkArah').value, minS=+Q('#bkSampel').value;
+  const ch=chain(mk); if(ch.length<60){ info.textContent=mk+' · data terlalu sedikit (butuh ≥60 hasil)'; out.innerHTML=''; return; }
+  const G=grid(ch,mis), tw=G.wd(G.nextDn);
+  const S=ch.filter(c=>G.wd(c.dn)===tw);
+  const digs=c=>{ const a=[+c.s[0],+c.s[1],+c.s[2],+c.s[3]]; if(mis) a.push(dg(c.s,4)); return a; };
+  const bset=i=>{ const st=new Set(); for(let r=i-R+1;r<=i;r++) digs(S[r]).forEach(d=>st.add(d)); return st; };
+  const qi=S.length-1, Qs=bset(qi);
+  const sims=[];
+  for(let i=R-1;i<=qi-1;i++){
+    const B=bset(i); let inter=0; B.forEach(d=>{ if(Qs.has(d)) inter++; });
+    const sim=inter/(B.size+Qs.size-inter); if(sim>=0.5) sims.push({i,sim});
+  }
+  sims.sort((a,b)=>b.sim-a.sim); const samp=sims.slice(0,80);
+  const neigh=i=>{
+    const r=[], row=S[i];
+    if(dir==='semua'||dir==='bawah'){ if(S[i+1]) r.push(S[i+1]); }
+    if(dir==='semua'||dir==='atas'){ if(S[i-R]) r.push(S[i-R]); }
+    if(dir==='semua'||dir==='kiri'){ const x=G.byDn.get(row.dn-1); if(x) r.push({dn:row.dn-1,s:x}); }
+    if(dir==='semua'||dir==='kanan'){ const x=G.byDn.get(row.dn+1); if(x) r.push({dn:row.dn+1,s:x}); }
+    return r;
+  };
+  const dc=new Array(10).fill(0), pc=new Map(); let nn=0;
+  samp.forEach(({i})=>neigh(i).forEach(n=>{
+    nn++; digs(n).forEach(d=>dc[d]++);
+    const a=+n.s[2], b=+n.s[3], k=Math.min(a,b)+''+Math.max(a,b); pc.set(k,(pc.get(k)||0)+1);
+  }));
+  const pats=[...pc.entries()].filter(([k,v])=>v>=minS).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,12).map(([k,v])=>({k,v,pct:Math.round(100*v/Math.max(1,nn))}));
+  const aiKuat=dc.map((v,d)=>({d,v})).sort((a,b)=>b.v-a.v||a.d-b.d).slice(0,4).filter(x=>x.v>0).map(x=>x.d).sort((a,b)=>a-b).join('');
+  BK={mk,G,mis,R,tw,S,qi,pats,Qs,aiKuat,sel:0,samp:samp.length};
+  info.innerHTML=mk+' · Paito Blok · '+ch.length+' keluaran · <b>'+samp.length+'</b> sampel mirip · <b>'+pats.length+'</b> pola ditemukan'+(aiKuat?' · AI: <b>'+aiKuat+'</b>':'');
+  bkRender();
+}
+function bkRender(){
+  const out=Q('#bkOut'); if(!BK) return;
+  const {G,S,qi,R,pats,Qs,aiKuat,mis}=BK, sel=pats[BK.sel];
+  const both=k=>k[0]===k[1]?k:k+'*'+k[1]+k[0];
+  const top=pats.slice(0,4).map(x=>both(x.k)).join('*');
+  let h='<div class="bk-row"><div class="bk-tile"><small>AI KUAT</small><b>'+(aiKuat||'-')+'</b></div><div class="bk-tile"><small>TOP 2D</small><b style="font-size:14px">'+(top||'-')+'</b></div>'
+   +'<div class="bk-tile t"><small>TARGET 2D</small><b>'+(sel?(sel.k[0]===sel.k[1]?sel.k:sel.k+' / '+sel.k[1]+sel.k[0]):'-')+'</b></div><div class="bk-tile"><small>DIGIT BLOK</small><b>'+[...Qs].sort((a,b)=>a-b).join('')+'</b></div></div>';
+  if(pats.length){ h+='<div class="bk-pats">'+pats.map((x,i)=>'<button type="button" data-bp="'+i+'" class="'+(i===BK.sel?'on':'')+'">#'+(i+1)+' '+x.k+' '+x.v+'x · '+x.pct+'%</button>').join('')+'</div>'
+   +'<button type="button" class="wlabot-download-btn" id="bkCopy" style="width:100%;justify-content:center">📋 SALIN TOP 2D</button>'; }
+  else h+='<div style="margin-top:8px;color:#b45309">Belum ada pola yang muncul ≥ '+Q('#bkSampel').value+'x. Coba turunkan SAMPEL, ganti BLOK, atau ARAH → Semua Arah.</div>';
+  // tabel paito mingguan, blok dihighlight
+  const W=G.W, dayCols=G.act.length, qrows=new Set(S.slice(qi-R+1).map(c=>G.wk(c.dn))), twIdx=G.act.indexOf(BK.tw);
+  const wkFrom=Math.max(G.W0,G.R-9);
+  let t='<div class="bk-wrap"><table class="bk-tbl"><tr><th>Mgg</th>'+G.act.map(d=>'<th colspan="'+W+'">'+HARI[d]+'</th>').join('')+'</tr><tr><th></th>'+G.act.map(()=>['A','C','K','E','J'].slice(0,W).map(x=>'<th>'+x+'</th>').join('')).join('')+'</tr>';
+  for(let w=wkFrom;w<=G.R;w++){
+    const dn0=w*7+G.act[0]-3, lab=dnLabel(dn0).slice(8,10)+'/'+dnLabel(dn0).slice(5,7);
+    t+='<tr><td style="background:#e2e8f0">'+lab+'</td>';
+    for(let c=0;c<G.ncol;c++){
+      const v=G.val(w,c), inT=Math.floor(c/W)===twIdx, q=c%W;
+      let cls=q===4?'j':'';
+      if(inT&&q<4&&qrows.has(w)) cls='hb'; else if(inT&&w===G.R&&q<4) cls='hn';
+      t+='<td class="'+cls+'">'+(v===undefined?(w===G.R&&inT&&q>=2&&q<4&&sel?'<span style="color:#b45309">'+sel.k[q-2]+'</span>':'?'):v)+'</td>';
+    }
+    t+='</tr>';
+  }
+  t+='</table></div><div style="font-size:11.5px;color:#64748b;margin-top:4px">Hijau = blok yang dipindai · kuning = baris target</div>';
+  out.innerHTML=h+t;
+  out.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{ BK.sel=+b.dataset.bp; bkRender(); });
+  const cb=Q('#bkCopy'); if(cb) cb.onclick=()=>copyTxt(BK.mk+' · BLOK\nAI: '+aiKuat+'\nTOP 2D: '+top+'\nTARGET: '+(sel?sel.k:'-'),cb);
+}
+Q('#bkRun').onclick=bkRun;
+
+// ===== PAITO JEJAK =====
+// Acuan = N hasil terakhir. Cari blok N hasil di masa lalu yang barisnya mirip (posisi sama / BB = digit sama beda urutan),
+// hasil SESUDAH blok itu = jejak (tebakan 2D/3D/4D). Skor = rata-rata kemiripan baris.
+const JJ={mode:4,n:3,res:null,sel:0};
+function jjSim(a,b,L){
+  a=a.slice(-L); b=b.slice(-L);
+  let p=0; for(let i=0;i<L;i++) if(a[i]===b[i]) p++;
+  const ca={},cb={}; for(const x of a) ca[x]=(ca[x]||0)+1; for(const x of b) cb[x]=(cb[x]||0)+1;
+  let ov=0; for(const k in ca) ov+=Math.min(ca[k],cb[k]||0);
+  if(a===b) return {sim:1,label:L+'D sama persis '+a,a,b};
+  if(ov===L) return {sim:0.9,label:L+'D BB '+a+' ↔ '+b,a,b};
+  const sim=Math.max(p/L,ov/L*0.8);
+  return {sim,label:p>=ov?(p+' posisi '+L+'D sama'):(ov+' digit '+L+'D sama'),a,b};
+}
+function jjFill(){ if(!fillMarkets()) return; const a=Q('#spMk'), b=Q('#jjMk'); if(b.dataset.k!==a.dataset.k){ const old=b.value; b.innerHTML=a.innerHTML; b.dataset.k=a.dataset.k; b.value=old&&[...b.options].some(o=>o.value===old)?old:a.value; } }
+const dShort=dn=>{ const x=dnLabel(dn); return x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(2,4); };
+function jjRun(){
+  const info=Q('#jjInfo'), out=Q('#jjOut');
+  if(!fillMarkets()){ info.textContent='Data result belum termuat, coba lagi sebentar…'; return; }
+  jjFill();
+  const mk=Q('#jjMk').value, ch=chain(mk), L=JJ.mode, n=JJ.n, noGap=Q('#jjGap').value==='1', hari=Q('#jjHari').value;
+  if(ch.length<60){ info.textContent=mk+' · data terlalu sedikit'; out.innerHTML=''; return; }
+  const G=grid(ch,false);
+  const hs=Q('#jjHari'); if(hs.options.length<2){ G.act.forEach(d=>hs.add(new Option(HARI[d],String(d)))); }
+  const rows=hari==='all'?ch:ch.filter(c=>G.wd(c.dn)===+hari);
+  if(rows.length<n*2+2){ info.textContent=mk+' · data hari itu terlalu sedikit'; out.innerHTML=''; return; }
+  const ac=rows.slice(-n), found=[];
+  for(let t=n-1;t<=rows.length-n-1;t++){
+    const sims=[]; let tot=0, bad=false;
+    for(let k=0;k<n;k++){ const r=jjSim(rows[t-n+1+k].s,ac[k].s,L); sims.push(r); tot+=r.sim; if(r.sim===0&&noGap){bad=true;break;} }
+    if(bad) continue;
+    const score=tot/n; if(score<0.25) continue;
+    found.push({t,score,sims});
+  }
+  found.sort((x,y)=>y.score-x.score||y.t-x.t);
+  const top=found.slice(0,8).map(f=>{
+    const block=rows.slice(f.t-n+1,f.t+1), next=rows[f.t+1];
+    let hb=-1,best=-1; for(let k=n-1;k>=0;k--){ if(f.sims[k].sim>best){best=f.sims[k].sim;hb=k;} }   // baris paling kuat (yang terdekat bila sama)
+    return {...f,block,next,pred:next.s.slice(-L),reason:'H-'+(n-1-hb)+': '+f.sims[hb].label};
+  });
+  JJ.res={mk,ac,top,L,n,rows,G}; JJ.sel=0;
+  info.innerHTML=mk+' · Memindai <b>'+ch.length+'</b> keluaran · Ditemukan <b>'+found.length+'</b> jejak blok '+n+' hari'+(top.length?' · tampil '+top.length+' teratas':'');
+  jjRender();
+}
+function jjRender(){
+  const out=Q('#jjOut'), R=JJ.res; if(!R) return;
+  const {ac,top,L,n}=R, sel=top[JJ.sel];
+  if(!top.length){ out.innerHTML='<div style="color:#b45309">Tidak ada jejak yang cukup mirip. Coba blok lebih pendek, matikan “tanpa baris bolong”, atau ganti 2D/3D.</div>'; return; }
+  const pc=(a,b)=>{ // kelas warna sel a dibanding b (posisi sama = biru, digit ada di tempat lain = oranye)
+    return [...a].map((ch,i)=>ch===b[i]?'p':(b.includes(ch)?'o':'')); };
+  const cell=(s,cls)=>[...s].map((c,i)=>'<td class="'+(cls?cls[i]:'')+'">'+c+'</td>').join('');
+  const hdr='<tr><th>Tgl</th><th>AS</th><th>KOP</th><th>KEP</th><th>EKO</th></tr>';
+  // kartu acuan
+  let h='<div class="jj-grid"><div class="jj-card ac"><div class="jj-h"><span>ACUAN SEKARANG</span></div><table class="jj-t">'+hdr
+   +ac.map((r,k)=>{ const b=sel.block[k]; return '<tr><td class="d">'+dShort(r.dn)+'</td>'+cell(r.s,pc(r.s.slice(-L).padStart(4,'-'),b.s.slice(-L).padStart(4,'-')))+'</tr>'; }).join('')
+   +'<tr><td class="d">X</td>'+'<td class="r">&nbsp;</td>'.repeat(4)+'</tr></table><div class="jj-f">Ketuk kartu jejak untuk menyorot kecocokannya.</div></div>';
+  top.forEach((f,i)=>{
+    h+='<div class="jj-card'+(i===JJ.sel?' sel':'')+'" data-jj="'+i+'"><div class="jj-h"><span>Jejak #'+(i+1)+' · '+Math.round(f.score*100)+'%</span><i>'+L+'D: '+f.pred+'</i></div><table class="jj-t">'+hdr
+     +f.block.map((r,k)=>'<tr><td class="d">'+dShort(r.dn)+'</td>'+cell(r.s,pc(r.s.slice(-L).padStart(4,'-'),ac[k].s.slice(-L).padStart(4,'-')))+'</tr>').join('')
+     +'<tr><td class="d">'+dShort(f.next.dn)+'</td>'+[...f.next.s].map(c=>'<td class="r">'+c+'</td>').join('')+'</tr></table><div class="jj-f">'+f.reason+' · '+L+'D '+f.pred+'</div></div>';
+  });
+  h+='</div>';
+  // rekap tebakan
+  const cnt=new Map(), dc=new Array(10).fill(0);
+  top.forEach(f=>{ cnt.set(f.pred,(cnt.get(f.pred)||0)+f.score); [...f.pred].forEach(c=>dc[+c]+=f.score); });
+  const nums=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  const ai=dc.map((v,d)=>({d,v})).sort((a,b)=>b.v-a.v||a.d-b.d).slice(0,4).filter(x=>x.v>0).map(x=>x.d).sort((a,b)=>a-b).join('');
+  h+='<div class="bk-row" style="margin-top:10px"><div class="bk-tile"><small>AI JEJAK</small><b>'+ai+'</b></div><div class="bk-tile t"><small>TEBAKAN '+L+'D</small><b style="font-size:14px">'+nums.join('*')+'</b></div></div><button type="button" class="wlabot-download-btn" id="jjCopy" style="width:100%;justify-content:center">📋 SALIN TEBAKAN '+L+'D</button>';
+  out.innerHTML=h;
+  out.querySelectorAll('[data-jj]').forEach(c=>c.onclick=()=>{ JJ.sel=+c.dataset.jj; jjRender(); });
+  Q('#jjCopy').onclick=()=>copyTxt(R.mk+' · JEJAK '+n+' hari\nAI: '+ai+'\n'+L+'D: '+nums.join('*'),Q('#jjCopy'));
+}
+Q('#jjMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{ JJ.mode=+b.dataset.m; Q('#jjMode').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.classList.toggle('m',x===b);}); });
+Q('#jjBlok').querySelectorAll('button').forEach(b=>b.onclick=()=>{ JJ.n=+b.dataset.n; Q('#jjBlok').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); });
+Q('#jjRun').onclick=jjRun;
+
 
 Q('#spRun').onclick=analyse;
 Q('#spList').addEventListener('click',e=>{const b=e.target.closest('.wlabot-tarikan-btn'); if(b) show(+b.dataset.i);});
