@@ -295,7 +295,7 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 <div><label>BLOK</label><select id="bkBlok"><option value="auto" selected>⚡ Auto (2x4 + 2x2 + 3x3 + 1x4)</option><option value="2">2x4 (2 Baris · ACKE)</option><option value="22">2x2 (Auto AC/CK/KE)</option><option value="33">3x3 (Auto ACK/CKE)</option><option value="1">1x4 (1 Baris · ACKE)</option></select></div>
 <div><label>SAMPEL</label><select id="bkSampel"><option value="auto" selected>⚡ Auto (Min 5x→2x)</option><option value="2">Min 2x</option><option value="3">Min 3x</option><option value="4">Min 4x</option><option value="5">Min 5x</option></select></div>
 <div><label>TIPE</label><select id="bkTipe"><option value="auto" selected>⚡ Auto (Polos + Mistik)</option><option value="polos">Polos</option><option value="mistik">+Mistik</option></select></div></div>
-<div class="jj-btns" id="bkMode"><button type="button" data-m="2" class="on">2D</button><button type="button" data-m="3">3D</button><button type="button" data-m="4">4D</button></div><label class="bk-chk"><input type="checkbox" id="bkArrow" checked> Garis Panah</label><div id="bkOut"></div>
+<label class="bk-chk"><input type="checkbox" id="bkArrow" checked> Garis Panah</label><div id="bkOut"></div>
 </div>
 <div class="wlabot-header-card"><div class="wlabot-shimmer-top"></div>
 <div class="wla-pu-26"><div class="wlabot-icon-box">🤖</div><div><div class="wlabot-title-text">Wongbagus Paito</div><div class="wlabot-subtitle">✦ Analisis Pola Tarikan Otomatis ✦</div></div>
@@ -903,13 +903,16 @@ function bkRun(){ const out=Q('#bkOut'), info=Q('#bkInfo'); if(!fillMarkets()){ 
  const P=runs.reduce((a,b)=>b.allS.length>a.allS.length?b:a);
  BK={pm,full:all.map(e=>e[0]),mk,G:P.G,mis:P.mis,R:P.R,tw:P.tw,S:P.S,qi:P.qi,pats,Qs:P.Qall,aiKuat,sel:0,samp:tot,top:P.allS.filter((x,i,a)=>a.findIndex(y=>y.i===x.i)===i).slice(0,4),qcols:P.qcols,minS,cfg:runs.length};
  info.innerHTML=mk+' · Paito Blok · '+ch.length+' keluaran · <b>'+pats.length+'</b> pola ditemukan'+(aiKuat?' · AI: <b>'+aiKuat+'</b>':'')+'<br><small>'+runs.length+' kombinasi dipindai · Min '+minS+'x'+(sv==='auto'?' (auto)':'')+' · tabel: '+BKN[P.bv]+' '+(P.mis?'+Mistik':'Polos')+'</small>'; bkRender(); }
-function bkRender(){ const out=Q('#bkOut'); if(!BK) return; const {G,S,qi,R,Qs,aiKuat,mis,top:tops,qcols}=BK, pats=BK.pm[BKM].pats, sel=pats[BK.sel];
- const both=k=>BKM===2?(k[0]===k[1]?k:k+'*'+k[1]+k[0]):k; const top=pats.slice(0,4).map(x=>both(x.k)).join('*');
- let h='<div class="bk-row"><div class="bk-tile"><small>AI KUAT</small><b>'+(aiKuat||'-')+'</b></div><div class="bk-tile"><small>TOP '+BKM+'D</small><b style="font-size:14px">'+(top||'-')+'</b></div>'
- +'<div class="bk-tile t"><small>TARGET '+BKM+'D</small><b>'+(sel?(BKM===2&&sel.k[0]!==sel.k[1]?sel.k+' / '+sel.k[1]+sel.k[0]:sel.k):'-')+'</b></div><div class="bk-tile"><small>DIGIT BLOK</small><b>'+[...Qs].sort((a,b)=>a-b).join('')+'</b></div></div>';
- if(pats.length){ h+='<div class="bk-pats">'+pats.map((x,i)=>'<button type="button" data-bp="'+i+'" class="'+(i===BK.sel?'on':'')+'">#'+(i+1)+' '+x.k+' '+x.v+'x · '+x.pct+'%</button>').join('')+'</div><button type="button" class="wlabot-download-btn" id="bkCopy" style="width:100%;justify-content:center">📋 SALIN TOP '+BKM+'D</button>'; }
- { const seen=new Set(), fl=[]; BK.pm[BKM].full.forEach(k=>(BKM===2?[k,k[1]+k[0]]:[k]).forEach(x=>{ if(!seen.has(x)){ seen.add(x); fl.push(x); } })); h+=fullBox('bkFull','FULL '+BKM+'D',fl); }
- if(!pats.length) h+='<div style="margin-top:8px;color:#b45309">Belum ada pola yang muncul ≥ '+BK.minS+'x. Coba SAMPEL Auto, BLOK Auto, atau ARAH → Semua Arah.</div>';
+function bkRender(){ const out=Q('#bkOut'); if(!BK) return; const {G,S,qi,R,Qs,aiKuat,mis,top:tops,qcols}=BK; BK.sels=BK.sels||{2:0,3:0,4:0};
+ const both=(k,m)=>m===2?(k[0]===k[1]?k:k+'*'+k[1]+k[0]):k, TOPS={};
+ let h='<div class="bk-row"><div class="bk-tile"><small>AI KUAT</small><b>'+(aiKuat||'-')+'</b></div><div class="bk-tile"><small>DIGIT BLOK</small><b>'+[...Qs].sort((a,b)=>a-b).join('')+'</b></div></div>';
+ [4,3,2].forEach(m=>{ const pt=BK.pm[m].pats, sl=pt[BK.sels[m]], tp=pt.slice(0,4).map(x=>both(x.k,m)).join('*'); TOPS[m]=tp;
+  h+='<div style="margin:12px 0 4px;font-weight:900;font-size:15px;color:#1e3a8a">'+m+'D'+(BKM===m?' <span style="font-size:11px;color:#16a34a;font-weight:700">· tampil di tabel</span>':'')+'</div>'
+  +'<div class="bk-row"><div class="bk-tile"><small>TOP '+m+'D</small><b style="font-size:14px">'+(tp||'-')+'</b></div><div class="bk-tile t"><small>TARGET '+m+'D</small><b>'+(sl?(m===2&&sl.k[0]!==sl.k[1]?sl.k+' / '+sl.k[1]+sl.k[0]:sl.k):'-')+'</b></div></div>';
+  if(pt.length) h+='<div class="bk-pats">'+pt.map((x,i)=>'<button type="button" data-bp="'+m+'_'+i+'" class="'+(i===BK.sels[m]?'on':'')+'">#'+(i+1)+' '+x.k+' '+x.v+'x · '+x.pct+'%</button>').join('')+'</div><button type="button" class="wlabot-download-btn" data-bc="'+m+'" style="width:100%;justify-content:center">📋 SALIN TOP '+m+'D</button>';
+  else h+='<div style="margin-top:8px;color:#b45309">Belum ada pola '+m+'D yang muncul ≥ '+(m===2?BK.minS:2)+'x. Coba SAMPEL Auto, BLOK Auto, atau ARAH → Semua Arah.</div>';
+  const seen=new Set(), fl=[]; BK.pm[m].full.forEach(k=>(m===2?[k,k[1]+k[0]]:[k]).forEach(x=>{ if(!seen.has(x)){ seen.add(x); fl.push(x); } })); h+=fullBox('bkFull'+m,'FULL '+m+'D',fl); });
+ const pats=BK.pm[BKM].pats, sel=pats[BK.sels[BKM]];
  const W=G.W, qrows=new Set(S.slice(qi-R+1).map(c=>G.wk(c.dn))), twIdx=G.act.indexOf(BK.tw), wkFrom=Math.max(G.W0,G.R-23), bm={};
  tops.forEach((t,si)=>{ for(let r=t.i-R+1;r<=t.i;r++){ const w=G.wk(S[r].dn); t.cols.forEach(c=>{ bm[w+'_'+(twIdx*W+c)]='b'+si; }); } });
  let t='<div class="bk-wrap"><table class="bk-tbl"><tr><th>Mgg</th>'+G.act.map(d=>'<th colspan="'+W+'" class="'+(d===BK.tw?'tw':'')+'">'+HARI[d]+'</th>').join('')+'</tr><tr><th></th>'+G.act.map(()=>['A','C','K','E','J'].slice(0,W).map(x=>'<th>'+x+'</th>').join('')).join('')+'</tr>';
@@ -918,14 +921,14 @@ function bkRender(){ const out=Q('#bkOut'); if(!BK) return; const {G,S,qi,R,Qs,a
    t+='<td class="'+cls+'" data-w="'+w+'" data-c="'+c+'">'+(v===undefined?(w===G.R&&inT&&q>=4-BKM&&q<4&&sel?sel.k[q-4+BKM]:'·'):v)+'</td>'; } t+='</tr>'; }
  t+='</table></div><div style="font-size:11.5px;color:#64748b;margin-top:4px">Warna = sampel blok mirip · kotak hitam = blok saat ini · kotak target = prediksi</div>';
  out.innerHTML=h+t;
- out.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{ BK.sel=+b.dataset.bp; bkRender(); });
- const cb=Q('#bkCopy'); if(cb) cb.onclick=()=>copyTxt(BK.mk+' · BLOK\nAI: '+aiKuat+'\nTOP '+BKM+'D: '+top+'\nTARGET: '+(sel?sel.k:'-'),cb);
+ out.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{ const q2=b.dataset.bp.split('_'); BKM=+q2[0]; BK.sels[BKM]=+q2[1]; bkRender(); });
+ out.querySelectorAll('[data-bc]').forEach(cb=>cb.onclick=()=>{ const mm=+cb.dataset.bc, sl=BK.pm[mm].pats[BK.sels[mm]]; copyTxt(BK.mk+' · BLOK '+mm+'D\nAI: '+aiKuat+'\nTOP '+mm+'D: '+TOPS[mm]+'\nTARGET: '+(sl?sl.k:'-'),cb); });
  if(Q('#bkArrow').checked) setTimeout(()=>{ const wr=out.querySelector('.bk-wrap'); if(!wr) return; const wb=wr.getBoundingClientRect(), pos=el=>{ const r=el.getBoundingClientRect(); return {x:r.left-wb.left+wr.scrollLeft,y:r.top-wb.top+wr.scrollTop,w:r.width,h:r.height}; };
   const COL=['#16a34a','#2563eb','#ea580c','#0d9488']; let svg='';
   tops.forEach((tp,si)=>{ const a=wr.querySelector('[data-w="'+G.wk(S[tp.i].dn)+'"][data-c="'+(twIdx*W+tp.cols[tp.cols.length-1])+'"]'), z=wr.querySelector('[data-w="'+G.R+'"][data-c="'+(twIdx*W+3)+'"]'); if(!a||!z) return;
    const p=pos(a), q=pos(z), x=p.x+p.w-3-si*4, y1=p.y+p.h, y2=q.y+q.h/2; svg+='<path d="M'+x+' '+y1+' V'+y2+' H'+(q.x+q.w/2)+'" fill="none" stroke="'+COL[si]+'" stroke-width="2"/><polygon points="'+(q.x+q.w/2)+','+y2+' '+(q.x+q.w/2+(x>q.x+q.w/2?6:-6))+','+(y2-4)+' '+(q.x+q.w/2+(x>q.x+q.w/2?6:-6))+','+(y2+4)+'" fill="'+COL[si]+'"/>'; });
   wr.insertAdjacentHTML('beforeend','<svg class="bk-svg" width="'+wr.scrollWidth+'" height="'+wr.scrollHeight+'">'+svg+'</svg>'); },0); }
- Q('#bkArrow').onchange=()=>bkRender(); Q('#bkMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{ BKM=+b.dataset.m; if(BK) BK.sel=0; Q('#bkMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); if(BK) bkRender(); }); Q('#bkRun').onclick=bkRun;
+ Q('#bkArrow').onchange=()=>bkRender(); Q('#bkRun').onclick=bkRun;
  root.addEventListener('click',e=>{ const b=e.target.closest('[data-help]'); if(b){ const d=Q('#'+b.dataset.help); d.style.display=d.style.display==='block'?'none':'block'; } });
 
 // ===== PAITO CERMIN =====
