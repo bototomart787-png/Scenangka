@@ -369,7 +369,7 @@ const WEEKS=21, WIN=250;
 let CUR=null, PATS=[], ALLP=[], IDX=0;
 const dg=(s,a)=>{ if(a<4) return +s[a]; const t=+s[2]+ +s[3]; return t>=10?Math.floor(t/10)+t%10:t; };
 
-const SHIFT0={'Georgia Midday':-1,'Germany Plus5':-1,'Hongkong Lotto':-1,'Hongkong Pools':-1,'Maryland Midday':-1,'Michigan Midday':-1,'Morocco 03:00':-1,'Morocco 18:00':-1,'Morocco 21:00':-1,'PCSO':-1,'Taiwan':-1,'Tennessee Morning':-1,'Texas Morning':-1,'Toto Macau 19':-1,'Toto Macau 22':-1,'Toto Macau 23':-1};
+const SHIFT0={'Georgia Midday':-1,'Germany Plus5':-1,'Hongkong Lotto':-1,'Hongkong Pools':-1,'Maryland Midday':-1,'Michigan Midday':-1,'Morocco 03:00':-1,'Morocco 18:00':-1,'Morocco 21:00':-1,'PCSO':0,'Taiwan':-1,'Tennessee Morning':-1,'Texas Morning':-1,'Toto Macau 19':-1,'Toto Macau 22':-1,'Toto Macau 23':-1};
  function shiftOf(mk){ try{ const o=JSON.parse(localStorage.getItem('wbShift')||'{}'); if(mk in o) return +o[mk]||0; }catch(e){} return SHIFT0[mk]||0; }
  function shiftSet(mk,v){ let o={}; try{ o=JSON.parse(localStorage.getItem('wbShift')||'{}'); }catch(e){} o[mk]=+v; try{ localStorage.setItem('wbShift',JSON.stringify(o)); }catch(e){} }
  function chain(mk){
