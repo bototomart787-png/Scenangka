@@ -195,6 +195,7 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 #spCard .bk-wrap{position:relative}#spCard .bk-tbl th.tw{background:#bbf7d0;color:#14532d}
 #spCard .bk-tbl td.b0{background:#16a34a;color:#fff}#spCard .bk-tbl td.b1{background:#2563eb;color:#fff}#spCard .bk-tbl td.b2{background:#ea580c;color:#fff}#spCard .bk-tbl td.b3{background:#0d9488;color:#fff}
 #spCard .bk-tbl td.cur{box-shadow:inset 0 0 0 2px #0f172a}#spCard .bk-tbl td.tg{background:#fef3c7;color:#92400e;outline:2px solid #0f172a;outline-offset:-2px}
+#spCard .sp-shift{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;padding:6px 8px;border:1px dashed #b8cbe0;border-radius:8px;font-size:12px}#spCard .sp-shift select{width:auto;flex:1 1 120px;padding:5px}#spCard .sp-shift small{flex-basis:100%;color:#64748b}
 #spCard .bk-svg{position:absolute;left:0;top:0;pointer-events:none}
 
 /* ===== tema pane + Cermin ===== */
@@ -263,7 +264,7 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 <button type="button" id="spFull" class="sp-fullb" style="display:none">⛶ Layar penuh</button></div>
 <div id="spBody" style="display:none">
 <div class="wlabotai-wrap theme-light">
-<div class="sp-tabs"><button type="button" data-tab="smart" class="on">✦ Smart</button><button type="button" data-tab="cermin">◫ Cermin</button><button type="button" data-tab="jejak">▦ Jejak</button><button type="button" data-tab="blok">▤ Blok</button><button type="button" class="sp-themeb" id="spThemeB" title="Ganti tema Light / Gold">◐ Tema</button></div>
+<div class="sp-shift"><b>GESER HARI</b><select id="spShiftMk"></select><select id="spShiftV"><option value="-1">−1 hari</option><option value="0">0 (normal)</option><option value="1">+1 hari</option></select><small id="spShiftInfo">Samakan hari paito dengan Angkanet, lalu SCAN ulang.</small></div><div class="sp-tabs"><button type="button" data-tab="smart" class="on">✦ Smart</button><button type="button" data-tab="cermin">◫ Cermin</button><button type="button" data-tab="jejak">▦ Jejak</button><button type="button" data-tab="blok">▤ Blok</button><button type="button" class="sp-themeb" id="spThemeB" title="Ganti tema Light / Gold">◐ Tema</button></div>
 <div class="sp-pane" id="spPCermin">
 <div class="sp-ttl"><span>Paito Cermin</span><button type="button" class="sp-hb" data-help="spHC">? Panduan</button></div><div class="sp-help" id="spHC"><b>Cara Membaca Paito Cermin:</b><ol><li>Cari <b>poros</b> (1 atau 2 baris) di masa lalu. Baris di atas poros dan baris di bawah poros saling <b>bercermin</b>: tiap langkah punya angka/pasangan yang sama (warna sama).</li><li>Kalau semua langkah sampai hari ini cocok (<b>Full</b>), maka keluaran berikutnya adalah cermin dari <b>baris Sumber</b> (merah).</li><li><b>BARIS</b> = jumlah langkah minimal. <b>Auto</b> memindai semua kedalaman sekaligus. Centang kotak kunci silang untuk temuan lebih banyak.</li></ol></div>
 <select id="pcMk" style="width:100%"></select>
@@ -368,13 +369,16 @@ const WEEKS=21, WIN=250;
 let CUR=null, PATS=[], ALLP=[], IDX=0;
 const dg=(s,a)=>{ if(a<4) return +s[a]; const t=+s[2]+ +s[3]; return t>=10?Math.floor(t/10)+t%10:t; };
 
-function chain(mk){
+const SHIFT0={'Georgia Midday':-1,'Germany Plus5':-1,'Hongkong Lotto':-1,'Hongkong Pools':-1,'Maryland Midday':-1,'Michigan Midday':-1,'Morocco 03:00':-1,'Morocco 18:00':-1,'Morocco 21:00':-1,'PCSO':-1,'Taiwan':-1,'Tennessee Morning':-1,'Texas Morning':-1,'Toto Macau 19':-1,'Toto Macau 22':-1,'Toto Macau 23':-1};
+ function shiftOf(mk){ try{ const o=JSON.parse(localStorage.getItem('wbShift')||'{}'); if(mk in o) return +o[mk]||0; }catch(e){} return SHIFT0[mk]||0; }
+ function shiftSet(mk,v){ let o={}; try{ o=JSON.parse(localStorage.getItem('wbShift')||'{}'); }catch(e){} o[mk]=+v; try{ localStorage.setItem('wbShift',JSON.stringify(o)); }catch(e){} }
+ function chain(mk){
   const mp=new Map();
   try{ const M=(JSON.parse(localStorage.getItem('sp_manual_v1')||'{}')[mk])||{}; Object.keys(M).forEach(k=>mp.set(+k,M[k])); }catch(e){}   // result manual; data asli menimpa bila tanggalnya sama
   for(const r of series(mk)){
     const t=wbTime(r.date); const s=String(r.num==null?'':r.num).replace(/\D/g,'');
     if(!s||isNaN(t)) continue;
-    mp.set(Math.floor(t/864e5), s.padStart(4,'0').slice(-4));
+    mp.set(Math.floor(t/864e5)+shiftOf(mk), s.padStart(4,'0').slice(-4));
   }
   return [...mp.entries()].sort((a,b)=>a[0]-b[0]).map(e=>({dn:e[0],s:e[1]}));
 }
@@ -385,9 +389,7 @@ function fillMarkets(){
   const old=sel.value; sel.dataset.k=key;
   const fav=set.filter(m=>/hong|hk/i.test(m)), rest=set.filter(m=>!fav.includes(m));
   sel.innerHTML=(fav.length?'<optgroup label="⭐ PASARAN FAVORIT">'+fav.map(m=>'<option>'+m+'</option>').join('')+'</optgroup>':'')+'<optgroup label="SEMUA PASARAN">'+rest.map(m=>'<option>'+m+'</option>').join('')+'</optgroup>';
-  if(old&&set.includes(old)) sel.value=old;
-  return true;
-}
+  if(old&&set.includes(old)) sel.value=old; const sm=Q('#spShiftMk'); if(sm){ const o2=sm.value; sm.innerHTML=set.map(m=>'<option>'+m+'</option>').join(''); sm.value=o2&&set.includes(o2)?o2:(set.find(m=>/hong/i.test(m))||set[0]); const sv=Q('#spShiftV'); if(sv) sv.value=String(shiftOf(sm.value)); } return true; }
 
 function grid(ch,mis){
   const W=mis?5:4;   // POLOS = 4 kolom/hari (tanpa mistik), +MISTIK = 5 kolom/hari
@@ -862,6 +864,8 @@ function setTab(t){
   if(t==='cermin') pcFill();
 }
 root.querySelectorAll('.sp-tabs button[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+ Q('#spShiftMk').onchange=()=>{ Q('#spShiftV').value=String(shiftOf(Q('#spShiftMk').value)); };
+ Q('#spShiftV').onchange=()=>{ shiftSet(Q('#spShiftMk').value,Q('#spShiftV').value); Q('#spShiftInfo').textContent=Q('#spShiftMk').value+': geser '+Q('#spShiftV').value+' hari tersimpan — tekan SCAN ulang.'; };
 function bkFill(){ if(!fillMarkets()) return; const a=Q('#spMk'), b=Q('#bkMk'); if(b.dataset.k!==a.dataset.k){ const old=b.value; b.innerHTML=a.innerHTML; b.dataset.k=a.dataset.k; b.value=old&&[...b.options].some(o=>o.value===old)?old:a.value; } }
 
 // ===== PAITO BLOK =====
