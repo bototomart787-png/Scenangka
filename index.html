@@ -316,6 +316,7 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 <div class="sp-man-r"><button type="button" class="wlabot-download-btn" id="spManAdd" style="flex:1.6;justify-content:center">➕ TAMBAH &amp; CARI TARIKAN</button><button type="button" class="wlabot-download-btn" id="spManClr" style="flex:1;justify-content:center">🗑 Hapus manual</button></div>
 <div id="spManMsg" class="sp-man-m">Isi 4 digit result + tanggalnya: otomatis ditambahkan ke data dan dicari asal tarikannya. Dipakai juga oleh Jejak, Blok, dan Cermin.</div></div>
 <div class="sp-man"><div class="sp-man-t">🔑 KUNCI TARIKAN — belajar dari result yang sudah lewat</div>
+<label class="bk-chk" style="margin:0 0 6px;justify-content:flex-start;font-size:13px;padding:6px 8px;text-align:left"><input type="checkbox" id="spUni" checked> Kunci SERAGAM: A C K E semua pakai minggu &amp; kolom yang sama (1 tarikan = 1 kunci)</label>
 <label class="bk-chk" style="margin:0 0 6px;justify-content:flex-start;font-size:13px;padding:6px 8px"><input type="checkbox" id="spKeyAuto" checked> Simpan kunci otomatis saat input manual</label>
 <div class="sp-man-r"><select class="wlabot-select" id="spLearnN" style="flex:1"><option value="7">7 result terakhir</option><option value="14">14 result terakhir</option><option value="30" selected>30 result terakhir</option><option value="60">60 result terakhir</option></select><button type="button" class="wlabot-download-btn" id="spLearnGo" style="flex:1.3;justify-content:center">🔑 PELAJARI KUNCI</button></div>
 <div id="spLearnMsg" class="sp-man-m"></div>
@@ -398,6 +399,7 @@ function grid(ch,mis){
   const val=(w,c)=>{ if(c<0||c>=ncol) return undefined; const dn=w*7+act[Math.floor(c/W)]-3; if(dn>lastDn) return undefined; const x=byDn.get(dn); if(!x) return undefined; const q=c%W; return q<4?+x[q]:dg(x,4); };
   return {act,wd,wk,lastDn,nextDn,byDn,R,ncol,W0,W,val,Cb:b=>act.indexOf(wd(nextDn))*W+b};
 }
+const UNIF=()=>{ const e=Q('#spUni'); return !e||e.checked; };
 function genCands(G,P,K,m,mis,jv,want){
   const J=jv==='auto'?Array.from({length:15},(_,i)=>i+1):[+jv], cands=[];
   // +MISTIK: selain pola polos (digit sama), target boleh = hasil pemetaan Tabel Mod (ix, ty, ml, mb, m0..m19) dari digit sumber
@@ -421,6 +423,14 @@ function genCands(G,P,K,m,mis,jv,want){
       out.sort((x,y)=>x.dr-y.dr||x.dc-y.dc);
       return out;
     });
+    if(UNIF()&&per.length>1){   // KUNCI SERAGAM: semua posisi (A C K E) memakai minggu ke atas (dr) DAN geser kolom (dc) yang sama
+      if(per.some(x=>!x.length)) continue;
+      const maps=per.map(x=>{ const mm=new Map(); x.forEach(o=>{ const k=o.dr+'|'+o.dc; if(!mm.has(k)) mm.set(k,o); }); return mm; });
+      const common=[...maps[0].keys()].filter(k=>maps.every(mm=>mm.has(k))).map(k=>maps[0].get(k)).sort((a,b)=>a.dr-b.dr||Math.abs(a.dc)-Math.abs(b.dc)||a.dc-b.dc);
+      common.slice(0,want?30:400).forEach(c=>{ const k=c.dr+'|'+c.dc, geo=maps.map(mm=>mm.get(k));
+        cands.push({j,geo,digits:geo.map(x=>tb.t?tb.t[x.pv]:x.pv),score:(tb.t?0.999:1)/(1+geo.reduce((q,x)=>q+x.dr,0)),mt:tb.n,uni:1}); });
+      continue;
+    }
     if(want){   // satu KUNCI (jarak·key·miring·mistik sama) untuk semua posisi sekaligus
       if(per.some(x=>!x.length)) continue;
       const geo=per.map(x=>x[0]);
@@ -488,7 +498,7 @@ function originFind(term,occIdx,kIdx){
   d.style.display='';
   const L=term.length; if(L<2||L>4){ d.innerHTML='Isi angka 2, 3, atau 4 digit yang sudah keluar (mis. 7616).'; return; }
   const mk=Q('#spMk').value, mis=Q('#spTipe').value==='mistik', jv=Q('#spJarak').value, mv=Q('#spMiring').value, kv=Q('#spKey').value;
-  const sel=Q('#spMode').value, P=L===4?[0,1,2,3]:L===3?[1,2,3]:((sel==='2dt'||sel==='2dd')?MODE[sel]:[2,3]);
+  let sel=Q('#spMode').value, P=L===4?[0,1,2,3]:L===3?[1,2,3]:((sel==='2dt'||sel==='2dd')?MODE[sel]:[2,3]);
   const PN=['AS','COP','KEP','EKOR'], ch=chain(mk);
   const occ=ch.filter(c=>P.map(b=>c.s[b]).join('')===term).reverse();   // terbaru dulu
   const head='<div style="font-weight:800;margin-bottom:4px">🎯 Asal tarikan '+term+' ('+mk+(L===4?' · 4D':L===3?' · 3D':' · 2D')+')</div>';
@@ -502,23 +512,28 @@ function originFind(term,occIdx,kIdx){
   const G=grid(pre,mis);
   if(G.nextDn!==tg.dn){ d.innerHTML=h+'<div style="color:#b91c1c">Jadwal data di sekitar tanggal itu tidak berurutan, pilih tanggal lain.</div>'; rebind(); return; }
   // satu KUNCI = jarak · key · miring · mistik yang SAMA untuk semua posisi, menghasilkan seluruh angka sekaligus
-  const keysAll=genAll(G,P,kv,mv,mis,jv,term.split('').map(Number)).sort((x,y)=>y.score-x.score);
+  let keysAll=genAll(G,P,kv,mv,mis,jv,term.split('').map(Number)).sort((x,y)=>y.score-x.score), note='';
+  if(!keysAll.length&&UNIF()&&L>2){   // tidak ada kunci seragam utk semua digit -> coba 3 digit belakang, lalu 2 digit belakang
+    for(const sub of (L===4?[[1,2,3],[2,3]]:[[2,3]])){ const k2=genAll(G,sub,kv,mv,mis,jv,term.slice(L-sub.length).split('').map(Number)).sort((x,y)=>y.score-x.score);
+      if(k2.length){ P=sub; keysAll=k2; note='<div style="margin:4px 0;padding:4px 8px;border-radius:6px;background:rgba(245,158,11,.15);font-weight:700">⚠ Tidak ada 1 kunci seragam untuk '+L+'D. Kunci seragam ditemukan untuk <b>'+sub.length+' digit belakang ('+term.slice(L-sub.length)+')</b>.</div>'; break; } } }
+  const tt=term.slice(L-P.length);
   const lab=c=>'Jarak '+c.j+' · Key '+c.K+' · Miring '+(c.m>0?'+':'')+c.m+(c.mt?' · Mistik '+c.mt:'');
   if(!keysAll.length){
-    d.innerHTML=h+'<div style="color:#b91c1c">✖ Tidak ada <b>satu kunci</b> (jarak·key·miring sama) yang menghasilkan '+term+' di semua posisi sekaligus pada tanggal itu. Coba JARAK/MIRING/KEY AUTO atau +MISTIK, atau pilih tanggal lain.</div>'; rebind(); return; }
+    d.innerHTML=h+'<div style="color:#b91c1c">✖ Tidak ada <b>kunci seragam</b> (minggu &amp; kolom sama untuk semua posisi) yang menghasilkan '+term+', bahkan untuk 3D/2D belakang. Coba JARAK/MIRING/KEY AUTO atau +MISTIK, matikan centang <b>Kunci SERAGAM</b> di kotak KUNCI TARIKAN, atau pilih tanggal lain.</div>'; rebind(); return; }
   kIdx=Math.min(kIdx||0,keysAll.length-1);
   const top=keysAll.slice(0,6), kc=keysAll[kIdx];
-  h+='<div style="color:#15803d;font-weight:700">✔ '+keysAll.length+' kunci menghasilkan '+term+'. Kunci terpilih:</div>';
+  h+=note+'<div style="color:#15803d;font-weight:700">✔ '+keysAll.length+' kunci menghasilkan '+tt+'. Kunci terpilih:</div>';
   h+='<div style="font-weight:800;font-size:13.5px;margin:2px 0">'+lab(kc)+'</div>';
   const colName=cs=>HARI[G.act[Math.floor(cs/G.W)]]+' '+(['AS','COP','KEP','EKOR','MIS'][cs%G.W]);
-  P.forEach((pos,i)=>{ const g=kc.geo[i]; h+='<div><b>'+PN[pos]+' = '+term[i]+'</b> ← '+g.dr+' minggu ke atas, kolom '+colName(g.cs)+(kc.mt?' (→ '+kc.mt+')':'')+'</div>'; });
+  { const g0=kc.geo[0]; if(kc.geo.every(g=>g.dr===g0.dr&&g.dc===g0.dc)) h+='<div style="margin:4px 0;padding:4px 8px;border-radius:6px;background:rgba(22,163,74,.12);font-weight:700">✔ Kunci seragam: semua posisi ← <b>'+g0.dr+' minggu ke atas</b>, geser kolom <b>'+(g0.dc>0?'+':'')+g0.dc+'</b>'+(g0.dc===0?' (kolom yang sama)':'')+'</div>'; else h+='<div style="margin:4px 0;color:#b45309;font-weight:700">⚠ Kunci ini tidak seragam (tiap posisi beda minggu/kolom). Centang "Kunci SERAGAM" untuk 1 kunci saja.</div>'; }
+  P.forEach((pos,i)=>{ const g=kc.geo[i]; h+='<div><b>'+PN[pos]+' = '+tt[i]+'</b> ← '+g.dr+' minggu ke atas, kolom '+colName(g.cs)+(kc.mt?' (→ '+kc.mt+')':'')+'</div>'; });
   h+='<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">'+top.map((c,i)=>'<button type="button" class="wlabot-download-btn" data-kk="'+i+'" style="flex:1 1 28%;justify-content:center'+(i===kIdx?';outline:2px solid #1d4ed8':'')+'">Kunci '+(i+1)+'</button>').join('')+'</div>';
   h+='<button type="button" class="wlabot-download-btn" id="spDiagPic" style="width:100%;justify-content:center;margin-top:6px">🖼 LIHAT GAMBAR PAITO</button>';
-  const tx=mk+' · '+term+' ('+dnLabel(tg.dn)+')\nKUNCI: '+lab(kc)+'\n'+P.map((pos,i)=>PN[pos]+': '+kc.geo[i].dr+' mgg ke atas, kolom '+colName(kc.geo[i].cs)).join('\n');
+  const tx=mk+' · '+term+(tt!==term?' (kunci '+tt+')':'')+' ('+dnLabel(tg.dn)+')\nKUNCI: '+lab(kc)+'\n'+P.map((pos,i)=>PN[pos]+': '+kc.geo[i].dr+' mgg ke atas, kolom '+colName(kc.geo[i].cs)).join('\n');
   h+='<textarea readonly rows="'+(P.length+2)+'" id="spDiagTx" style="width:100%;margin-top:6px;font-family:monospace;font-size:12px;border:1px solid #b8cbe0;border-radius:3px;padding:6px;background:#fff;color:#0f172a">'+tx+'</textarea><div style="display:flex;gap:6px;margin-top:4px"><button type="button" class="wlabot-download-btn" id="spDiagCp" style="flex:1;justify-content:center">📋 SALIN</button><button type="button" class="wlabot-download-btn" id="spDiagSave" style="flex:1.4;justify-content:center">🔑 SIMPAN KUNCI TARIKAN</button></div><div id="spDiagMsg" style="margin-top:4px;color:#64748b"></div>';
   d.innerHTML=h; rebind();
   d.querySelectorAll('[data-kk]').forEach(b=>b.onclick=()=>originFind(term,occIdx,+b.dataset.kk));
-  const draw=()=>show(0,{G,j:kc.j,K:kc.K,m:kc.m,mt:kc.mt,geo:kc.geo.map((g,i)=>({dr:g.dr,cs:g.cs,pos:P[i]})),digits:term.split(''),label:dnLabel(tg.dn)+' · '+lab(kc)});
+  const draw=()=>show(0,{G,j:kc.j,K:kc.K,m:kc.m,mt:kc.mt,geo:kc.geo.map((g,i)=>({dr:g.dr,cs:g.cs,pos:P[i]})),digits:tt.split(''),label:dnLabel(tg.dn)+' · '+lab(kc)});
   Q('#spDiagPic').onclick=draw;
   Q('#spDiagCp').onclick=()=>copyTxt(Q('#spDiagTx').value,Q('#spDiagCp'));
   Q('#spDiagSave').onclick=()=>{
@@ -565,9 +580,10 @@ function keyLearnOne(mk,tg,ch){
   const mis=Q('#spTipe').value==='mistik', jv=Q('#spJarak').value, mv=Q('#spMiring').value, kv=Q('#spKey').value, P=[0,1,2,3];
   const pre=ch.filter(c=>c.dn<tg.dn); if(pre.length<30) return 'skip';
   const G=grid(pre,mis); if(G.nextDn!==tg.dn) return 'skip';
-  const keys=genAll(G,P,kv,mv,mis,jv,tg.s.split('').map(Number)).sort((x,y)=>y.score-x.score);
+  let PP=P, keys=genAll(G,PP,kv,mv,mis,jv,tg.s.split('').map(Number)).sort((x,y)=>y.score-x.score);
+  if(!keys.length&&UNIF()) for(const sub of [[1,2,3],[2,3]]){ const k2=genAll(G,sub,kv,mv,mis,jv,tg.s.slice(4-sub.length).split('').map(Number)).sort((x,y)=>y.score-x.score); if(k2.length){ PP=sub; keys=k2; break; } }
   if(!keys.length) return 'none';
-  return keyStore(mk,tg.s,tg.dn,keys[0],P);
+  return keyStore(mk,tg.s,tg.dn,keys[0],PP);
 }
 function keyStat(){ const mk=Q('#spMk').value, st=keyLoad(), n=Object.keys((st.k||{})[mk]||{}).length, d=(st.log||[]).filter(x=>x.mk===mk).length;
   Q('#spLearnMsg').innerHTML='🔑 Memori <b>'+mk+'</b>: <b>'+d+'</b> result dipelajari · <b>'+n+'</b> kunci unik'+(d?'. Dipakai otomatis oleh ANALISA (skor naik + tanda 🔑 pada pola yang cocok).':'. Belum ada. Tekan PELAJARI atau isi input manual.'); }
@@ -587,6 +603,7 @@ async function keyLearn(){
   keyStat(); Q('#spLearnMsg').innerHTML+='<br>Baru: <b>'+ok+'</b> · sudah ada: '+dup+' · dilewati: '+skip+(CUR?' · ANALISA diperbarui.':'');
 }
 Q('#spLearnGo').onclick=keyLearn;
+Q('#spUni').addEventListener('change',()=>{ try{ if(CUR) analyse(); }catch(e){} const t=(Q('#spFind').value.match(/\d+/g)||[])[0]||''; if(t.length>=2&&t.length<=4) findGo(); });
 Q('#spKeyClr').onclick=()=>{ const mk=Q('#spMk').value, st=keyLoad(); if(st.k) delete st.k[mk]; st.log=(st.log||[]).filter(x=>x.mk!==mk); keySave(st); try{ if(CUR) analyse(); }catch(e){} keyStat(); };
 Q('#spMk').addEventListener('change',keyStat); setTimeout(keyStat,1600);
 Q('#spManAdd').onclick=manAdd;
@@ -1030,10 +1047,11 @@ function jjBuild(rows,Ns,L,noGap,mk,G){
   let found=[]; Ns.forEach(n=>{ if(rows.length>=n*2+2) found=found.concat(jjCalc(rows,n,L,noGap).map(f=>({...f,rows}))); });
   found.sort((x,y)=>y.rank-x.rank||y.t-x.t);
   const seen=new Set(), top=[];
-  for(const f of found){ const key=f.t+'_'+f.n; if(seen.has(key)) continue; seen.add(key);
+  for(const f of found){ if(seen.has(f.t)) continue; seen.add(f.t);   // satu tanggal jejak hanya tampil sekali (ambil blok terbaik)
     const n=f.n, block=rows.slice(f.t-n+1,f.t+1), next=rows[f.t+1]; let hb=-1,best=-1; for(let k=n-1;k>=0;k--){ if(f.sims[k].sim>best){best=f.sims[k].sim;hb=k;} }
     top.push({...f,block,next,reason:'H-'+(n-1-hb)+': '+f.sims[hb].label}); if(top.length>=8) break; }
-  const fw=new Map(); found.forEach(f=>fw.set(f.pred,(fw.get(f.pred)||0)+f.rank));
+  const bestT=new Map(); found.forEach(f=>{ if(!bestT.has(f.t)) bestT.set(f.t,f); });   // found sudah urut rank: tiap tanggal dihitung sekali
+  const fw=new Map(); bestT.forEach(f=>fw.set(f.pred,(fw.get(f.pred)||0)+f.rank));
   const full=[...fw.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
   return {mk,top,L,Ns,G,sel:0,found:found.length,full};
 }
