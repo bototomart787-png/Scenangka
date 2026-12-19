@@ -3330,6 +3330,12 @@ const baseCode=b=>b.map(x=>LET[x]).join('');
 const bbC=(vk,b)=>(VARS[vk]&&VARS[vk].bbfs)?[0,1,2,3,4,5,6,7,8,9].filter(x=>!b.includes(x)).map(x=>LET[x]).join(''):baseCode(b);   // BBFS: huruf yang ditulis = huruf BBFS (komplemen basis buang)
 const BBCODE={bbfsac:'bbfs2dd',bbfsck:'bbfs2dt',bbfske:'bbfs2d',bbfs3d:'bbfs3d',bbfs4d:'bbfs4d'};   // nama BBFS di kode & label (2D belakang = bbfs2d)
 const vcOf=vk=>BBCODE[vk]||RH_VCODE[vk];
+const bbCV=(V,b)=>(V&&V.bbfs)?[0,1,2,3,4,5,6,7,8,9].filter(x=>!b.includes(x)).map(x=>LET[x]).join(''):baseCode(b);
+const bbDg=(V,n)=>(V&&V.bbfs)?V.mod-n:n;   // jumlah digit yang ditampilkan: BBFS = digit BBFS, bukan digit buang
+function bbOrd(V,base,set){   // BBFS berurutan menurut huruf basis (geser v dicari dari himpunan digit buang)
+  const all=[0,1,2,3,4,5,6,7,8,9],ss=[...set].map(Number).sort((a,b)=>a-b).join(',');
+  if(base&&base.length)for(let v=0;v<10;v++){if(base.map(b=>(b+v)%10).sort((a,b)=>a-b).join(',')===ss){return all.filter(x=>!base.includes(x)).map(b=>(b+v)%10);}}
+  return all.filter(x=>!set.includes(x));}
 
 // ===== Rumus Harian: antarmuka =====
 const RH_DAYS=['Harian','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
@@ -3735,10 +3741,10 @@ async function rhFindTracks(){
   }finally{rhFinding=false;btn.textContent='Cari trek otomatis';{const sw=$('rhStopWrap');if(sw)sw.style.display='none';}}
   if(r.err){box.innerHTML=`<div style="color:var(--off)">${r.err}</div>`;return;}
   const {top,count,E,N,L,P}=r,V=VARS[vk],mod=V.mod,fmt=x=>rhFmt(x,mod,V),cancelled=r.cancelled;
-  box.innerHTML=`<b>Trek ${V.name}, basis tepat ${N} digit, patah ${P}, ${L} baris:</b> ${count} hasil berbeda (yang dobel dibuang)`+(cancelled?' (dihentikan, belum semua dicek)':'')+(r.stopped?' · ⏹ berhenti otomatis setelah dapat '+r.stop+' trek':'')
+  box.innerHTML=`<b>Trek ${V.name}, basis tepat ${bbDg(V,N)} digit, patah ${P}, ${L} baris:</b> ${count} hasil berbeda (yang dobel dibuang)`+(cancelled?' (dihentikan, belum semua dicek)':'')+(r.stopped?' · ⏹ berhenti otomatis setelah dapat '+r.stop+' trek':'')
     +(E?`<br>Urut dari yang paling sedikit zonk di ${E} baris sebelum jendela uji (kolom terakhir):`:'')
     +`<div style="margin:6px 0;max-height:260px;overflow:auto">`+(top.length?top.map((f,i)=>
-      `<div style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-ck="${i}" style="width:22px;height:22px;flex:0 0 auto;margin:3px 0"><a href="#" data-trek="${i}" style="text-decoration:none;color:var(--ac)">${rhKeyName(f.sp,true)} · ${baseCode(f.base)} · ${BBFSC(V,f.pred).map(fmt).join(mod!==10?',':'')}${E?` · lama ${f.old}/${E}`:''} · ×${f.n}</a></div>`).join(''):'Tidak ada.')+'</div>'
+      `<div style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-ck="${i}" style="width:22px;height:22px;flex:0 0 auto;margin:3px 0"><a href="#" data-trek="${i}" style="text-decoration:none;color:var(--ac)">${rhKeyName(f.sp,true)} · ${bbCV(V,f.base)} · ${(V.bbfs?bbOrd(V,f.base,f.pred):f.pred).map(fmt).join(mod!==10?',':'')}${E?` · lama ${f.old}/${E}`:''} · ×${f.n}</a></div>`).join(''):'Tidak ada.')+'</div>'
     +(top.length?'<div class="row"><button id="rhGab" class="pri">Gabung (0 dipilih)</button><button id="rhGabAll">Pilih 5 teratas</button><button id="rhGabBank">💾 Simpan dicentang ke Bank</button></div><textarea id="rhGabBox" rows="14" readonly style="display:none;width:100%;font-family:monospace;font-size:13px"></textarea><button id="rhGabCopy" style="display:none;width:100%;margin:6px 0" class="pri">Salin gabungan</button>':'')
     +'<div style="color:var(--mut)">Hasil yang sama hanya ditampilkan sekali (×n = jumlah trek yang menghasilkannya). Ketuk satu baris untuk dipakai di rumus. Dicari: kunci tunggal dan pasangan dua kunci (+/−) dengan semua 24 mistik. Mistik 1, Mistik 2, atau Mistik akhir yang sudah Anda pilih di formulir dipakai tetap; yang masih "-" dicari semua. Pencarian penuh bisa makan waktu setengah menit atau lebih di HP.</div>';
   box._found=top;box._ctx={vk,L,P,mkt:r.mkt,day:r.day};
@@ -4065,12 +4071,12 @@ function shbRender0(){
     if(e&&e.alive){
       const kt=shKat(e,kk.min),rw=e.rounds||0,ulang=(e.lives||1)>1?` · kunci kembali (${e.lives}× masuk Bank)`:'';
       mem=kt==='jos'?` · <span style="color:#1a9d1a;font-weight:700">🟢 JOS</span><span style="color:#777">riwayat: tahan ${rw} putaran, 0× patah${ulang}</span>`
-         :kt==='rawan'?` · <span style="color:#b36b00;font-weight:700">🟡 RAWAN</span><span style="color:#777">riwayat baru ${rw}/${e.need>=9999?'∞':Math.max(kk.min,e.need||0)} putaran (basis ${(it.base||[]).length} digit, kena kebetulan ±${Math.round((e.p||0)*100)}%/putaran), belum pernah patah${ulang}</span>`
+         :kt==='rawan'?` · <span style="color:#b36b00;font-weight:700">🟡 RAWAN</span><span style="color:#777">riwayat baru ${rw}/${e.need>=9999?'∞':Math.max(kk.min,e.need||0)} putaran (basis ${bbDg(VARS[it.vk],(it.base||[]).length)} digit, ${VARS[it.vk].bbfs?'lolos':'kena'} kebetulan ±${Math.round((e.p||0)*100)}%/putaran), belum pernah patah${ulang}</span>`
          :` · <span style="color:#d22;font-weight:700">🔴 BAHAYA PATAH</span><span style="color:#777">riwayat: patah ${e.breaks}×, total tahan ${rw} putaran${ulang}</span>`;
     }
     const mod=VARS[it.vk].mod;
     const isOpen=shOpen.has(it.id);
-    return `<div style="border-top:1px solid #ddd;padding:6px 0;content-visibility:auto;contain-intrinsic-size:auto 74px"><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-shck="${it.id}"${shSel.has(it.id)?' checked':''} style="width:22px;height:22px;flex:0 0 auto"><a href="#" data-shopen="${it.id}" style="text-decoration:none;color:inherit;flex:1 1 auto"><b>${shEsc(rhKeyName(it.spec,true))}</b><span style="color:#777">${isOpen?'▲':'▼'}</span></a></div>${e?'<div style="display:inline-block;font-size:22px;font-weight:800;letter-spacing:'+(mod!==10?'1':'3')+'px;color:#fff;background:#10132a;border:1.5px solid #ffc933;border-radius:8px;padding:1px 10px;line-height:1.3;margin:3px 0 3px 30px;word-break:break-word">'+(VARS[it.vk].rng?RO(VARS[it.vk],e.set,x=>x,', '):e.set.map(x=>shF(x,mod,VARS[it.vk])).join(mod!==10?', ':''))+'</div>':''}<div style="font-size:12.5px;color:#777;margin-left:30px">basis ${baseCode(it.base)} · L${it.L} P${it.P}${it.day?' · '+RH_DAYS[it.day]:''} · ${st}${mem}</div><div><button data-shdel="${it.id}" style="padding:3px 10px">🗑 Hapus</button><button data-shopenb="${it.id}" style="padding:3px 10px">${isOpen?'✕ Tutup':'🔍 Lihat'}</button></div>${isOpen?shDetail(it,e):''}</div>`;};
+    return `<div style="border-top:1px solid #ddd;padding:6px 0;content-visibility:auto;contain-intrinsic-size:auto 74px"><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-shck="${it.id}"${shSel.has(it.id)?' checked':''} style="width:22px;height:22px;flex:0 0 auto"><a href="#" data-shopen="${it.id}" style="text-decoration:none;color:inherit;flex:1 1 auto"><b>${shEsc(rhKeyName(it.spec,true))}</b><span style="color:#777">${isOpen?'▲':'▼'}</span></a></div>${e?'<div style="display:inline-block;font-size:22px;font-weight:800;letter-spacing:'+(mod!==10?'1':'3')+'px;color:#fff;background:#10132a;border:1.5px solid #ffc933;border-radius:8px;padding:1px 10px;line-height:1.3;margin:3px 0 3px 30px;word-break:break-word">'+(VARS[it.vk].rng?RO(VARS[it.vk],e.set,x=>x,', '):(VARS[it.vk].bbfs?bbOrd(VARS[it.vk],it.base,e.set):e.set).map(x=>shF(x,mod,VARS[it.vk])).join(mod!==10?', ':''))+'</div>':''}<div style="font-size:12.5px;color:#777;margin-left:30px">basis ${bbCV(VARS[it.vk],it.base)} · L${it.L} P${it.P}${it.day?' · '+RH_DAYS[it.day]:''} · ${st}${mem}</div><div><button data-shdel="${it.id}" style="padding:3px 10px">🗑 Hapus</button><button data-shopenb="${it.id}" style="padding:3px 10px">${isOpen?'✕ Tutup':'🔍 Lihat'}</button></div>${isOpen?shDetail(it,e):''}</div>`;};
   el.innerHTML=list.length?shGroups(list).map(g=>shGroupHtml(g,shRow)).join(''):'<div style="color:#777;padding:6px 0">Bank Harian masih kosong. Simpan rumus dari hasil Cari trek (centang → 💾) atau tombol Simpan di atas.</div>';
 }
 
@@ -4261,8 +4267,8 @@ function trkByPos(arr,gname,c,rowFn){   // satu jenis: kelompok per posisi (depa
   arr.forEach(x=>{if(!m.has(x.it.vk))m.set(x.it.vk,[]);m.get(x.it.vk).push(x);});
   const ks=[...m.keys()].sort((a,b)=>{const ia=gl.indexOf(a),ib=gl.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});
   const pk=x=>x.e?x.e.set.map(d=>String(d).padStart(2,'0')).join(''):'~';
-  const nn=x=>x.e?x.e.set.length:-1;
-  return ks.map(vk=>{const l=m.get(vk).slice().sort((x,y)=>nn(y)-nn(x)||(pk(x)<pk(y)?-1:pk(x)>pk(y)?1:0)||((y.e?y.e.streak:0)-(x.e?x.e.streak:0)));
+  const nn=x=>x.e?bbDg(VARS[x.it.vk],x.e.set.length):-1;
+  return ks.map(vk=>{const l=m.get(vk).slice().sort((x,y)=>(VARS[vk].bbfs&&nn(x)>=0&&nn(y)>=0?nn(x)-nn(y):nn(y)-nn(x))||(pk(x)<pk(y)?-1:pk(x)>pk(y)?1:0)||((y.e?y.e.streak:0)-(x.e?x.e.streak:0)));
     let last=null;
     return `<div style="margin:12px 0 2px;padding:6px 10px;background:${c};color:#fff;border-radius:6px;font-weight:800;font-size:15px">${shEsc(SH_NAME[vk]||vk)} <span style="font-weight:400;font-size:12px">· ${l.length} trek</span></div>`
       +(()=>{const gr=[];l.forEach(x=>{const n=nn(x),g=gr[gr.length-1];if(g&&g.n===n)g.a.push(x);else gr.push({n,a:[x]});});   // satu lipatan per jumlah digit; ketuk judulnya untuk buka/tutup
@@ -4396,8 +4402,8 @@ function mlRender(){
     const r=x.r,V=VARS[x.vk],mod=V.mod,fmt=v=>rhFmt(v,mod,V);
     const head=`<div style="font-weight:700;margin-top:10px">${shEsc(x.mkt)} · ${V.name}</div>`;
     if(r.err)return `<div class="mlb">${head}<div style="color:var(--off);font-size:13px">${shEsc(r.err)}</div></div>`;
-    return `<div class="mlb" data-bi="${bi}">${head}<div style="font-size:12.5px;color:var(--mut)">${r.count} hasil · basis ${r.N} digit · patah ${r.P} · ${r.L} baris${r.cancelled?' (belum selesai)':''}${r.stopped?' · ⏹ stop otomatis ('+r.stop+' trek)':''}</div><div style="margin:4px 0;max-height:220px;overflow:auto">`
-      +(r.top.length?r.top.map((f,i)=>`<div><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-ck="${i}"${keep.has(bi+':'+i)?' checked':''} style="width:22px;height:22px;flex:0 0 auto;margin:3px 0"><span data-mlview="${bi}:${i}" style="font-size:13px;flex:1 1 auto;cursor:pointer">${rhKeyName(f.sp,true)} · ${baseCode(f.base)} · ${BBFSC(V,f.pred).map(fmt).join(mod!==10?',':'')}${r.E?` · lama ${f.old}/${r.E}`:''} · ×${f.n}</span><button data-mlview="${bi}:${i}" style="padding:3px 10px;flex:0 0 auto">🔍 Lihat</button></div><div data-mlpv="${bi}:${i}"></div></div>`).join(''):'<div style="color:var(--mut)">Tidak ada.</div>')
+    return `<div class="mlb" data-bi="${bi}">${head}<div style="font-size:12.5px;color:var(--mut)">${r.count} hasil · basis ${bbDg(V,r.N)} digit · patah ${r.P} · ${r.L} baris${r.cancelled?' (belum selesai)':''}${r.stopped?' · ⏹ stop otomatis ('+r.stop+' trek)':''}</div><div style="margin:4px 0;max-height:220px;overflow:auto">`
+      +(r.top.length?r.top.map((f,i)=>`<div><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-ck="${i}"${keep.has(bi+':'+i)?' checked':''} style="width:22px;height:22px;flex:0 0 auto;margin:3px 0"><span data-mlview="${bi}:${i}" style="font-size:13px;flex:1 1 auto;cursor:pointer">${rhKeyName(f.sp,true)} · ${bbCV(V,f.base)} · ${(V.bbfs?bbOrd(V,f.base,f.pred):f.pred).map(fmt).join(mod!==10?',':'')}${r.E?` · lama ${f.old}/${r.E}`:''} · ×${f.n}</span><button data-mlview="${bi}:${i}" style="padding:3px 10px;flex:0 0 auto">🔍 Lihat</button></div><div data-mlpv="${bi}:${i}"></div></div>`).join(''):'<div style="color:var(--mut)">Tidak ada.</div>')
       +`</div>`+(r.top.length?`<div class="row"><button data-mlpick="${bi}">Pilih 5 teratas</button><button class="pri" data-mlgab="${bi}">Gabung (dicentang)</button></div><textarea data-mlbox rows="12" readonly style="display:none;width:100%;font-family:monospace;font-size:13px"></textarea><button class="pri" data-mlcopy style="display:none;width:100%;margin:4px 0">Salin gabungan</button>`:'')+`</div>`;
   }).join('');
   out.querySelectorAll('.mlb[data-bi]').forEach(el=>{const x=MLRES[+el.dataset.bi];el._found=x.r.top;el._ctx={vk:x.vk,L:x.r.L,P:x.r.P,mkt:x.mkt,day:x.r.day};});
