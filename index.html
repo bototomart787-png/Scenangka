@@ -3274,9 +3274,10 @@ const VARS={
  offsh:{name:'off shio belakang',lab:'oske',mod:12,cap:4,off:1,mark:d=>[[shio(D2(d,2,3)),'g']]},
 };
 const rhHit=(row,S,V)=>{const h=row.marks.some(([x])=>S.includes(x));return V&&V.off?!h:h;};   // trek off: sukses bila TIDAK kena
-const FW=V=>V.rng?'patah':(V.off?'kena':'zonk');
+const FW=V=>V.rng||V.bbfs?'patah':(V.off?'kena':'zonk');   // BBFS: gagal = patah (ada digit hasil di luar BBFS)
 const rhMissVals=(row,S)=>[...new Set((row.marks||[]).map(m=>m[0]).filter(x=>S.includes(x)))];
 const rhMissTxt=(row,S,V)=>{if(!V)return '';
+  if(V.bbfs){const v=rhMissVals(row,S);return v.length?' di luar BBFS '+v.join(','):'';}
   if(V.off){const v=rhMissVals(row,S);return v.length?' masuk '+(/selisih/.test(V.name)?'selisih ':'')+v.join(','):'';}
   if(/selisih/.test(V.name)){const v=[...new Set((row.marks||[]).map(m=>m[0]))];return v.length?' keluar selisih '+v.join(','):'';}   // trek selisih ON zonk: tulis selisih yang sebenarnya keluar
   return '';};   // trek off patah: tulis angka yang masuk
@@ -3465,7 +3466,7 @@ function rhShow(r){
     const S=setOfD(base,row.v,mod),cm={};
     if(!row.last)row.marks.forEach(([x,c])=>{cm[x]=c;});
     const isMiss=!row.last&&!rhHit(row,S,V);
-    const els=V.rng?(isMiss?`<span class="r">${RO(V,S,fmt,', ')}</span>`:RO(V,S,fmt,', ')):S.map(x=>{const t=fmt(x);return cm[x]?`<span class="h${cm[x]}">${t}</span>`:t;}).join((mod!==10||V.rng)?', ':'');
+    const els=V.rng?(isMiss?`<span class="r">${RO(V,S,fmt,', ')}</span>`:RO(V,S,fmt,', ')):(V.bbfs?BBFSC(V,S):S).map(x=>{const t=fmt(x);return cm[x]?`<span class="h${cm[x]}">${t}</span>`:t;}).join((mod!==10||V.rng)?', ':'');
     const tag=row.last?'??':(rhHit(row,S,V)?(V.bbfs?vcOf(vk):V.lab):`${V.bbfs?vcOf(vk):V.lab} <span class="r">${FW(V)}${rhMissTxt(row,S,V)}</span>`);
     return `${row.res} : ${els} ${tag}`;
   });
@@ -3812,7 +3813,7 @@ function rhGabText(box){
     let miss='';
     if(!last&&!hit&&!V.off&&/selisih/.test(V.name)){const v=[...new Set((items[0].rows[r].marks||[]).map(m=>m[0]))];if(v.length)miss=' keluar selisih '+v.join(',');}
     if(!last&&!hit&&V.off){const bad=sets.map((x,k)=>x.mv.length?k+1:0).filter(Boolean),vals=[...new Set(sets.flatMap(x=>x.mv))];
-      if(vals.length)miss=' masuk '+(/selisih/.test(V.name)?'selisih ':'')+vals.join(',')+(items.length>1?' (Code '+bad.join(',')+')':'');}
+      if(vals.length)miss=(V.bbfs?' di luar BBFS ':' masuk ')+(/selisih/.test(V.name)?'selisih ':'')+vals.join(',')+(items.length>1?' (Code '+bad.join(',')+')':'');}
     if(!last)hits.push(hit);
     lines.push(`${items[0].rows[r].res} : ${sets.map(x=>x.t).join(' vs ')} ${last?'?':(hit?'':'✗'+miss)}`.trimEnd());
   }
