@@ -278,7 +278,7 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 <div class="sp-pane" id="spPJejak">
 <div class="sp-ttl"><span>Paito Jejak</span><button type="button" class="sp-hb" data-help="spHJ">? Panduan</button></div><div class="sp-help" id="spHJ"><b>Cara Membaca Paito Jejak:</b><ol><li><b>Kotak gelap (ACUAN SEKARANG)</b> adalah 3–10 putaran terakhir saat ini dengan target <b>X</b> di bawah.</li><li><b>Jejak #1 s/d #8</b> adalah kejadian masa lalu paling mirip. Sel berwarna sama menandakan kecocokan angka &amp; posisi, sedangkan <b>baris merah paling bawah</b> adalah keluaran berikutnya.</li><li>Klik kartu Jejak atau tombol ‹ › untuk mendekatkannya di samping Acuan Sekarang.</li></ol></div>
 <select id="jjMk" style="width:100%"></select>
-<div class="jj-btns" id="jjMode"><button type="button" data-m="2">2D</button><button type="button" data-m="3">3D</button><button type="button" data-m="4">4D</button><button type="button" data-m="0" class="on m">⚡ 2D+3D+4D</button></div>
+<div class="jj-btns" id="jjMode"><button type="button" data-m="d">2D Depan</button><button type="button" data-m="t">2D Tengah</button><button type="button" data-m="2">2D Belakang</button><button type="button" data-m="3">3D</button><button type="button" data-m="4">4D</button><button type="button" data-m="0" class="on m">⚡ Semua</button></div>
 <div class="bk-row"><div><label>HARI</label><select id="jjHari"><option value="all">HARIAN</option></select></div>
 <div style="display:flex;align-items:flex-end"><label class="bk-chk" style="width:100%;margin:0"><input type="checkbox" id="jjGap"> Tanpa baris bolong</label></div></div>
 <div style="font-size:11px;font-weight:800;color:#64748b">BLOK (hari)</div>
@@ -973,23 +973,23 @@ function pcRun(){
   if(dv==='auto'){ list=cands.filter(c=>c.d>=4).sort((x,y)=>y.d-x.d||x.typ-y.typ).slice(0,30); }
   else { const N=+dv, pri=cands.filter(c=>c.d>=N).sort((x,y)=>x.d-y.d||x.typ-y.typ), fb=cands.filter(c=>c.d<N&&c.d>=3).sort((x,y)=>y.d-x.d||x.typ-y.typ); fb.forEach(c=>c.fb=true); list=pri.concat(fb).slice(0,30); }
   if(!list.length){ PC=null; info.innerHTML=mk+' · tidak ada pola cermin Full. Coba BARIS → Auto atau centang kunci silang.'; out.innerHTML=''; return; }
-  const vote=new Array(10).fill(0), v2=new Map();
-  list.slice(0,12).forEach(c=>{ [...new Set(c.pred.split(''))].forEach(x=>vote[+x]+=c.d); const k=c.pred.slice(2); v2.set(k,(v2.get(k)||0)+c.d); });
+  const vote=new Array(10).fill(0), v2=new Map(), vD=new Map(), vT=new Map();
+  list.slice(0,12).forEach(c=>{ [...new Set(c.pred.split(''))].forEach(x=>vote[+x]+=c.d); const k=c.pred.slice(2); v2.set(k,(v2.get(k)||0)+c.d); const kd=c.pred.slice(0,2), kt=c.pred.slice(1,3); vD.set(kd,(vD.get(kd)||0)+c.d); vT.set(kt,(vT.get(kt)||0)+c.d); });
   const ai=vote.map((v,d)=>({d,v})).sort((x,y)=>y.v-x.v||x.d-y.d).slice(0,4).sort((x,y)=>x.d-y.d).map(x=>x.d).join('');
-  const t2=[...v2.entries()].sort((x,y)=>y[1]-x[1]).slice(0,5).map(e=>e[0]);
-  const fp=[], f2=new Map(); cands.filter(c=>c.d>=3).sort((x,y)=>y.d-x.d||x.typ-y.typ).forEach(c=>{ if(!fp.includes(c.pred)) fp.push(c.pred); const k=c.pred.slice(2); f2.set(k,(f2.get(k)||0)+c.d); });
-  const full2=[]; [...f2.entries()].sort((x,y)=>y[1]-x[1]).forEach(e=>[e[0],e[0][1]+e[0][0]].forEach(x=>{ if(!full2.includes(x)) full2.push(x); }));
-  PC={mk,rows,n,list,sel:0,ai,t2,hari,dv,fp,full2};
+  const t2=[...v2.entries()].sort((x,y)=>y[1]-x[1]).slice(0,5).map(e=>e[0]), t2d=[...vD.entries()].sort((x,y)=>y[1]-x[1]).slice(0,5).map(e=>e[0]), t2t=[...vT.entries()].sort((x,y)=>y[1]-x[1]).slice(0,5).map(e=>e[0]);
+  const fp=[], f2=new Map(), fD=new Map(), fT=new Map(); cands.filter(c=>c.d>=3).sort((x,y)=>y.d-x.d||x.typ-y.typ).forEach(c=>{ if(!fp.includes(c.pred)) fp.push(c.pred); const k=c.pred.slice(2); f2.set(k,(f2.get(k)||0)+c.d); const kd=c.pred.slice(0,2), kt=c.pred.slice(1,3); fD.set(kd,(fD.get(kd)||0)+c.d); fT.set(kt,(fT.get(kt)||0)+c.d); });
+  const fl2=m=>{ const a=[]; [...m.entries()].sort((x,y)=>y[1]-x[1]).forEach(e=>[e[0],e[0][1]+e[0][0]].forEach(x=>{ if(!a.includes(x)) a.push(x); })); return a; }, full2=fl2(f2), full2d=fl2(fD), full2t=fl2(fT);
+  PC={mk,rows,n,list,sel:0,ai,t2,t2d,t2t,hari,dv,fp,full2,full2d,full2t};
   info.innerHTML=mk+' · Paito Cermin · '+n+' keluaran · <b>'+list.length+'</b> pola Full'+(dv==='auto'?' (auto)':' · BARIS '+dv)+' · AI: <b>'+ai+'</b>'; pcRender();
 }
 const pcDate=dn=>{ const x=dnLabel(dn); return x.slice(8,10)+'-'+x.slice(5,7)+'-'+x.slice(0,4); };
 function pcLines(p){ const u=[...new Set(p.split(''))], kuat=p.slice(2), rev=kuat[1]+kuat[0], all=[]; u.forEach(a=>u.forEach(b=>all.push(a+b))); const rest=all.filter(x=>x!==kuat&&x!==rev); return [kuat,rev,...rest].filter((x,i,A)=>A.indexOf(x)===i); }
 function pcRender(){
   const out=Q('#pcOut'); if(!PC) return; const {rows,n,list,sel}=PC, c=list[sel], axis=c.typ===1?[c.a]:[c.a,c.a+1];
-  let h='<div class="bk-row"><div class="bk-tile"><small>AI CERMIN</small><b>'+PC.ai+'</b></div><div class="bk-tile"><small>TOP 2D (vote)</small><b style="font-size:14px">'+PC.t2.join('*')+'</b></div></div>';
+  let h='<div class="bk-row"><div class="bk-tile"><small>AI CERMIN</small><b>'+PC.ai+'</b></div><div class="bk-tile"><small>TOP 2D BELAKANG</small><b style="font-size:14px">'+PC.t2.join('*')+'</b></div></div><div class="bk-row"><div class="bk-tile"><small>TOP 2D DEPAN</small><b style="font-size:14px">'+PC.t2d.join('*')+'</b></div><div class="bk-tile"><small>TOP 2D TENGAH</small><b style="font-size:14px">'+PC.t2t.join('*')+'</b></div></div>'+(()=>{ const g=rangkai(PC.t2d,PC.t2t,PC.t2); return '<div class="bk-row"><div class="bk-tile"><small>RANGKAI 3D (Tengah+Belakang)</small><b style="font-size:14px">'+(g.d3.join('*')||'-')+'</b></div><div class="bk-tile"><small>RANGKAI 4D (Depan+Tengah+Belakang)</small><b style="font-size:14px">'+(g.d4.join('*')||'-')+'</b></div></div>'; })();
   h+='<div class="pc-cands"><span style="font-size:11.5px;font-weight:800;align-self:center">Pilih Pola Cermin:</span>'+list.map((x,i)=>'<button type="button" data-pc="'+i+'" class="'+(i===sel?'on ':'')+(x.fb?'fb':'')+'">#'+(i+1)+' '+x.typ+' Baris · '+x.d+'/'+x.d+' Full → '+x.pred+'</button>').join('')+'</div>';
   const lines=pcLines(c.pred), srcDn=rows[c.src].dn;
-  h+='<div class="pc-pills"><span class="pc-pill r">Sumber '+pcDate(srcDn)+': '+c.pred+'</span><span class="pc-pill g">2D Kuat: '+c.pred.slice(2)+'</span><span class="pc-pill">BBFS: '+c.pred+'</span></div><div class="pc-lines">'+lines.join('*')+'</div>';
+  h+='<div class="pc-pills"><span class="pc-pill r">Sumber '+pcDate(srcDn)+': '+c.pred+'</span><span class="pc-pill g">2D Belakang: '+c.pred.slice(2)+'</span><span class="pc-pill g">2D Depan: '+c.pred.slice(0,2)+'</span><span class="pc-pill g">2D Tengah: '+c.pred.slice(1,3)+'</span><span class="pc-pill">BBFS: '+c.pred+'</span></div><div class="pc-lines">'+lines.join('*')+'</div>';
   h+='<div class="pc-pills"><button type="button" class="wlabot-download-btn" id="pcCopy">Salin 2D</button><button type="button" class="wlabot-download-btn" id="pcPng">Download PNG</button></div>';
   const cm=new Map(); // "idx_col" -> color
   const mark=(idx,cols,col)=>cols.forEach(cc=>cm.set(idx+'_'+cc,col));
@@ -1003,9 +1003,9 @@ function pcRender(){
   t+='<tr><td class="dt">x</td>'+[0,1,2,3].map(q=>'<td class="tg">'+c.pred[q]+'</td>').join('')+'<td></td></tr></tbody></table></div>';
   let st='<div class="pc-steps"><div class="pc-st"><span class="pc-dot" style="background:#f59e0b"></span><div><b>Poros ('+c.typ+' Baris)</b><br>'+axis.map(i=>pcDate(rows[i].dn).slice(0,5)).join(' + ')+'</div></div>';
   c.steps.forEach(s=>{ st+='<div class="pc-st"><span class="pc-dot" style="background:'+PCC[(s.k-1)%PCC.length]+'"></span><div><b>Langkah '+s.k+'</b> ('+pcDate(rows[s.ti].dn).slice(0,5)+' ↔ '+pcDate(rows[s.bi].dn).slice(0,5)+')<br>'+s.m.d+'</div></div>'; });
-  out.innerHTML=h+t+st+'</div>'+fullBox('pcFull4','FULL 4D (semua pola)',PC.fp)+fullBox('pcFull2','FULL 2D (vote semua pola)',PC.full2);
+  out.innerHTML=h+t+st+'</div>'+fullBox('pcFull4','FULL 4D (semua pola)',PC.fp)+fullBox('pcFull2','FULL 2D BELAKANG (vote semua pola)',PC.full2)+fullBox('pcFull2d','FULL 2D DEPAN (vote semua pola)',PC.full2d)+fullBox('pcFull2t','FULL 2D TENGAH (vote semua pola)',PC.full2t)+(()=>{ const g=rangkai(PC.full2d,PC.full2t,PC.full2); return fullBox('pcRg3','RANGKAI 3D (dari FULL 2D)',g.d3)+fullBox('pcRg4','RANGKAI 4D (dari FULL 2D)',g.d4); })();
   out.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{ PC.sel=+b.dataset.pc; pcRender(); });
-  Q('#pcCopy').onclick=e=>copyTxt(PC.mk+' · CERMIN '+c.d+' langkah\nSumber: '+c.pred+'\n2D: '+lines.join('*'),e.currentTarget);
+  Q('#pcCopy').onclick=e=>copyTxt(PC.mk+' · CERMIN '+c.d+' langkah\nSumber: '+c.pred+'\n2D Depan: '+c.pred.slice(0,2)+'\n2D Tengah: '+c.pred.slice(1,3)+'\n2D Belakang: '+c.pred.slice(2)+'\n2D: '+lines.join('*'),e.currentTarget);
   Q('#pcPng').onclick=()=>pcPng(c,axis,cm);
 }
 function pcPng(c,axis,cm){
@@ -1025,8 +1025,9 @@ Q('#pcRun').onclick=pcRun;
 // Acuan = N hasil terakhir. Cari blok N hasil di masa lalu yang barisnya mirip (posisi sama / BB = digit sama beda urutan),
 // hasil SESUDAH blok itu = jejak (tebakan 2D/3D/4D). Skor = rata-rata kemiripan baris.
 const JJ={mode:0,n:0,all:null};
-function jjSim(a,b,L){
-  a=a.slice(-L); b=b.slice(-L);
+const jjSl=(s,L,P)=>P==='d'?s.slice(0,2):P==='t'?s.slice(1,3):s.slice(-L);
+function jjSim(a,b,L,P){
+  a=jjSl(a,L,P); b=jjSl(b,L,P);
   let p=0; for(let i=0;i<L;i++) if(a[i]===b[i]) p++;
   const ca={},cb={}; for(const x of a) ca[x]=(ca[x]||0)+1; for(const x of b) cb[x]=(cb[x]||0)+1;
   let ov=0; for(const k in ca) ov+=Math.min(ca[k],cb[k]||0);
@@ -1037,19 +1038,20 @@ function jjSim(a,b,L){
 }
 function jjFill(){ if(!fillMarkets()) return; const a=Q('#spMk'), b=Q('#jjMk'); if(b.dataset.k!==a.dataset.k){ const old=b.value; b.innerHTML=a.innerHTML; b.dataset.k=a.dataset.k; b.value=old&&[...b.options].some(o=>o.value===old)?old:a.value; } }
 const dShort=dn=>{ const x=dnLabel(dn); return x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(2,4); };
-function jjCalc(rows,n,L,noGap){
+function jjCalc(rows,n,L,noGap,P){
   const ac=rows.slice(-n), found=[];
   for(let t=n-1;t<=rows.length-n-1;t++){
     const sims=[]; let tot=0, bad=false;
-    for(let k=0;k<n;k++){ const r=jjSim(rows[t-n+1+k].s,ac[k].s,L); sims.push(r); tot+=r.sim; if(r.sim===0&&noGap){bad=true;break;} }
+    for(let k=0;k<n;k++){ const r=jjSim(rows[t-n+1+k].s,ac[k].s,L,P); sims.push(r); tot+=r.sim; if(r.sim===0&&noGap){bad=true;break;} }
     if(bad) continue;
     const score=tot/n; if(score<0.25) continue;
-    found.push({t,score,sims,n,ac,rank:score*Math.sqrt(n),pred:rows[t+1].s.slice(-L)});
+    found.push({t,score,sims,n,ac,rank:score*Math.sqrt(n),pred:jjSl(rows[t+1].s,L,P)});
   }
   return found;
 }
-function jjBuild(rows,Ns,L,noGap,mk,G){
-  let found=[]; Ns.forEach(n=>{ if(rows.length>=n*2+2) found=found.concat(jjCalc(rows,n,L,noGap).map(f=>({...f,rows}))); });
+function jjBuild(rows,Ns,L,noGap,mk,G,P){
+  P=P||'';
+  let found=[]; Ns.forEach(n=>{ if(rows.length>=n*2+2) found=found.concat(jjCalc(rows,n,L,noGap,P).map(f=>({...f,rows}))); });
   found.sort((x,y)=>y.rank-x.rank||y.t-x.t);
   const seen=new Set(), top=[];
   for(const f of found){ if(seen.has(f.t)) continue; seen.add(f.t);   // satu tanggal jejak hanya tampil sekali (ambil blok terbaik)
@@ -1058,11 +1060,16 @@ function jjBuild(rows,Ns,L,noGap,mk,G){
   const bestT=new Map(); found.forEach(f=>{ if(!bestT.has(f.t)) bestT.set(f.t,f); });   // found sudah urut rank: tiap tanggal dihitung sekali
   const fw=new Map(); bestT.forEach(f=>fw.set(f.pred,(fw.get(f.pred)||0)+f.rank));
   const full=[...fw.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
-  return {mk,top,L,Ns,G,sel:0,found:found.length,full};
+  return {mk,top,L,P,tag:L+'D'+(P==='d'?' DEPAN':P==='t'?' TENGAH':L===2?' BELAKANG':''),id:L+P,Ns,G,sel:0,found:found.length,full};
 }
 function jjSum(R){ const cnt=new Map(), dc=new Array(10).fill(0); R.top.forEach(f=>{ cnt.set(f.pred,(cnt.get(f.pred)||0)+f.score); [...f.pred].forEach(c=>dc[+c]+=f.score); });
   const nums=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]); const ai=dc.map((v,d)=>({d,v})).sort((a,b)=>b.v-a.v||a.d-b.d).slice(0,4).filter(x=>x.v>0).map(x=>x.d).sort((a,b)=>a-b).join(''); return {nums,ai}; }
 const FCAP=3000;
+// Rangkai 2D Depan (ab) + Tengah (bc) + Belakang (cd): 4D = abcd, 3D = Tengah+Belakang = bcd (sama dengan Rekap Depan·Tengah·Belakang)
+function rangkai(D,T,B){ const s3=new Set(), s4=new Set();
+  T.forEach(t=>B.forEach(b=>{ if(t[1]===b[0]) s3.add(t+b[1]); }));
+  D.forEach(d=>T.forEach(t=>{ if(d[1]!==t[0]) return; B.forEach(b=>{ if(t[1]===b[0]) s4.add(d+t[1]+b[1]); }); }));
+  return {d3:[...s3], d4:[...s4]}; }
 const fullBox=(id,label,arr)=>'<div class="fl"><small>'+label+' ('+arr.length+(arr.length>FCAP?', tampil '+FCAP:'')+')</small><textarea id="'+id+'" readonly rows="3">'+arr.slice(0,FCAP).join('*')+'</textarea><button type="button" class="wlabot-download-btn" data-cp="'+id+'" style="width:100%;justify-content:center">📋 SALIN '+label+'</button></div>';
 root.addEventListener('click',e=>{ const b=e.target.closest('[data-cp]'); if(b){ const t=Q('#'+b.dataset.cp); if(t) copyTxt(t.value,b); } });
 function jjRun(){
@@ -1075,40 +1082,44 @@ function jjRun(){
   const hs=Q('#jjHari'); if(hs.options.length<2){ G.act.forEach(d=>hs.add(new Option(HARI[d],String(d)))); }
   const rows=hari==='all'?ch:ch.filter(c=>G.wd(c.dn)===+hari);
   if(rows.length<Ns[0]*2+2){ info.textContent=mk+' · data hari itu terlalu sedikit'; out.innerHTML=''; return; }
-  const Ls=JJ.mode===0?[4,3,2]:[JJ.mode], nl=JJ.n===0?'blok 3–10 hari':'blok '+JJ.n+' hari';
-  JJ.all=Ls.map(L=>jjBuild(rows,Ns,L,noGap,mk,G));
-  info.innerHTML=mk+' · Memindai <b>'+ch.length+'</b> keluaran · '+JJ.all.map(R=>R.L+'D: <b>'+R.found+'</b> jejak').join(' · ')+' · '+nl;
+  const Ls=JJ.mode===0?[[4,''],[3,''],[2,''],[2,'d'],[2,'t']]:JJ.mode==='d'?[[2,'d']]:JJ.mode==='t'?[[2,'t']]:[[JJ.mode,'']], nl=JJ.n===0?'blok 3–10 hari':'blok '+JJ.n+' hari';
+  JJ.all=Ls.map(x=>jjBuild(rows,Ns,x[0],noGap,mk,G,x[1]));
+  info.innerHTML=mk+' · Memindai <b>'+ch.length+'</b> keluaran · '+JJ.all.map(R=>R.tag+': <b>'+R.found+'</b> jejak').join(' · ')+' · '+nl;
   let h='';
   if(JJ.all.length>1){
-    h+='<div class="jj-sum">'+JJ.all.map(R=>{ const m=jjSum(R); return '<div class="bk-tile t"><small>TOP '+R.L+'D · AI '+(m.ai||'-')+'</small><b style="font-size:13px">'+(m.nums.join('*')||'-')+'</b></div>'; }).join('')+'</div><button type="button" class="wlabot-download-btn" id="jjCopyAll" style="width:100%;justify-content:center;margin-bottom:6px">📋 SALIN TOP (4D · 3D · 2D)</button><button type="button" class="wlabot-download-btn" id="jjCopyFull" style="width:100%;justify-content:center;margin-bottom:8px">📋 SALIN FULL (4D · 3D · 2D)</button>';
-    h+=JJ.all.map(R=>'<details class="jj-sec"'+(R.L===4?' open':'')+'><summary>Jejak '+R.L+'D · '+R.top.length+' teratas · full '+R.full.length+'</summary><div id="jjBox'+R.L+'"></div></details>').join('');
-  } else h+='<div id="jjBox'+JJ.all[0].L+'"></div>';
+    h+='<div class="jj-sum">'+JJ.all.map(R=>{ const m=jjSum(R); return '<div class="bk-tile t"><small>TOP '+R.tag+' · AI '+(m.ai||'-')+'</small><b style="font-size:13px">'+(m.nums.join('*')||'-')+'</b></div>'; }).join('')+'</div><button type="button" class="wlabot-download-btn" id="jjCopyAll" style="width:100%;justify-content:center;margin-bottom:6px">📋 SALIN TOP (semua)</button><button type="button" class="wlabot-download-btn" id="jjCopyFull" style="width:100%;justify-content:center;margin-bottom:8px">📋 SALIN FULL (semua)</button>';
+    h+=JJ.all.map(R=>'<details class="jj-sec"'+(R.L===4?' open':'')+'><summary>Jejak '+R.tag+' · '+R.top.length+' teratas · full '+R.full.length+'</summary><div id="jjBox'+R.id+'"></div></details>').join('');
+    const gd=JJ.all.find(R=>R.id==='2d'), gt=JJ.all.find(R=>R.id==='2t'), gb=JJ.all.find(R=>R.id==='2');
+    if(gd&&gt&&gb){ const tp=rangkai(jjSum(gd).nums,jjSum(gt).nums,jjSum(gb).nums), fl=rangkai(gd.full,gt.full,gb.full); JJ.rg={tp,fl};
+      h+='<div class="jj-sec" style="margin-top:8px"><div class="jj-sum"><div class="bk-tile t"><small>RANGKAI 3D · TOP</small><b style="font-size:13px">'+(tp.d3.join('*')||'-')+'</b></div><div class="bk-tile t"><small>RANGKAI 4D · TOP</small><b style="font-size:13px">'+(tp.d4.join('*')||'-')+'</b></div></div>'+fullBox('jjRg3','RANGKAI 3D (Tengah+Belakang)',fl.d3)+fullBox('jjRg4','RANGKAI 4D (Depan+Tengah+Belakang)',fl.d4)+'</div>'; }
+  } else h+='<div id="jjBox'+JJ.all[0].id+'"></div>';
   out.innerHTML=h;
-  JJ.all.forEach(R=>jjRender(R,Q('#jjBox'+R.L)));
-  const ca=Q('#jjCopyAll'); if(ca) ca.onclick=()=>copyTxt(mk+' · JEJAK '+nl+'\n'+JJ.all.map(R=>{ const m=jjSum(R); return R.L+'D (AI '+m.ai+'): '+m.nums.join('*'); }).join('\n'),ca);
-  const cf=Q('#jjCopyFull'); if(cf) cf.onclick=()=>copyTxt(mk+' · JEJAK FULL '+nl+'\n'+JJ.all.map(R=>R.L+'D ('+R.full.length+'): '+R.full.slice(0,FCAP).join('*')).join('\n'),cf);
+  JJ.all.forEach(R=>jjRender(R,Q('#jjBox'+R.id)));
+  const ca=Q('#jjCopyAll'); if(ca) ca.onclick=()=>copyTxt(mk+' · JEJAK '+nl+'\n'+JJ.all.map(R=>{ const m=jjSum(R); return R.tag+' (AI '+m.ai+'): '+m.nums.join('*'); }).join('\n'),ca);
+  const cf=Q('#jjCopyFull'); if(cf) cf.onclick=()=>copyTxt(mk+' · JEJAK FULL '+nl+'\n'+JJ.all.map(R=>R.tag+' ('+R.full.length+'): '+R.full.slice(0,FCAP).join('*')).join('\n'),cf);
 }
-function jjRender(R,out){ if(!R) return; const {top,L}=R, sel=top[R.sel];
- if(!top.length){ out.innerHTML='<div style="color:#b45309">Tidak ada jejak '+L+'D yang cukup mirip. Coba matikan “tanpa baris bolong”.</div>'; return; }
+function jjRender(R,out){ if(!R) return; const {top,L,P}=R, TG=R.tag, ID=R.id, hl=i=>P==='d'?i<2:P==='t'?(i===1||i===2):i>=4-L, sel=top[R.sel];
+ if(!top.length){ out.innerHTML='<div style="color:#b45309">Tidak ada jejak '+TG+' yang cukup mirip. Coba matikan “tanpa baris bolong”.</div>'; return; }
  const hbOf=f=>{ let hb=-1,bs=-1; for(let k=f.n-1;k>=0;k--) if(f.sims[k].sim>bs){bs=f.sims[k].sim;hb=k;} return hb; };
  const isBB=(f,k)=>k===hbOf(f)&&/BB|digit/.test(f.sims[k].label);
- const mark=(a,b,bb)=>{ const m=[0,0,0,0]; if(!bb){ for(let i=0;i<4;i++) m[i]=a[i]===b[i]?1:0; return m; } const cb={}; for(const x of b) cb[x]=(cb[x]||0)+1; for(let i=0;i<4;i++) if(cb[a[i]]>0){ cb[a[i]]--; m[i]=1; } return m; };
- const cells=(s,m,k,red)=>[...s].map((c,i)=>'<td class="'+(red?(i>=4-L?'r':''):(m&&m[i]?'c'+(k%6):''))+'">'+c+'</td>').join('');
+ const mark1=(a,b,bb)=>{ const m=[0,0,0,0]; if(!bb){ for(let i=0;i<4;i++) m[i]=a[i]===b[i]?1:0; return m; } const cb={}; for(const x of b) cb[x]=(cb[x]||0)+1; for(let i=0;i<4;i++) if(cb[a[i]]>0){ cb[a[i]]--; m[i]=1; } return m; };
+ const mark=(a,b,bb)=>{ const m=mark1(a,b,bb); if(P==='d'){m[2]=0;m[3]=0;} else if(P==='t'){m[0]=0;m[3]=0;} return m; };
+ const cells=(s,m,k,red)=>[...s].map((c,i)=>'<td class="'+(red?(hl(i)?'r':''):(m&&m[i]?'c'+(k%6):''))+'">'+c+'</td>').join('');
  const hdr='<tr><th>Tgl</th><th>AS</th><th>KOP</th><th>KEP</th><th>EKO</th></tr>';
  let h='<div class="jj-grid"><div class="jj-card ac"><div class="jj-h"><span>ACUAN · '+sel.n+' hr</span><span class="jj-nav"><button type="button" data-jn="-1">‹</button><b>#'+(R.sel+1)+'/'+top.length+'</b><button type="button" data-jn="1">›</button></span></div><table class="jj-t">'+hdr
  +sel.ac.map((r,k)=>'<tr><td class="d">'+dShort(r.dn)+'</td>'+cells(r.s,mark(r.s,sel.block[k].s,isBB(sel,k)),k)+'</tr>').join('')
- +'<tr><td class="d">X</td>'+[0,1,2,3].map(i=>'<td class="'+(i>=4-L?'r':'')+'">&nbsp;</td>').join('')+'</tr></table><div class="jj-f">Klik kartu Jejak atau pakai ‹ ›</div></div>';
- top.forEach((f,i)=>{ h+='<div class="jj-card'+(i===R.sel?' sel':'')+'" data-jj="'+i+'"><div class="jj-h"><span>'+(i===R.sel?'<u class="dot"></u>':'')+'Jejak #'+(i+1)+' · '+Math.round(f.score*100)+'% · '+f.n+'hr</span><i>'+L+'D: '+f.pred+'</i></div><table class="jj-t">'+hdr
+ +'<tr><td class="d">X</td>'+[0,1,2,3].map(i=>'<td class="'+(hl(i)?'r':'')+'">&nbsp;</td>').join('')+'</tr></table><div class="jj-f">Klik kartu Jejak atau pakai ‹ ›</div></div>';
+ top.forEach((f,i)=>{ h+='<div class="jj-card'+(i===R.sel?' sel':'')+'" data-jj="'+i+'"><div class="jj-h"><span>'+(i===R.sel?'<u class="dot"></u>':'')+'Jejak #'+(i+1)+' · '+Math.round(f.score*100)+'% · '+f.n+'hr</span><i>'+TG+': '+f.pred+'</i></div><table class="jj-t">'+hdr
   +f.block.map((r,k)=>'<tr><td class="d">'+dShort(r.dn)+'</td>'+cells(r.s,mark(r.s,f.ac[k].s,isBB(f,k)),k)+'</tr>').join('')
-  +'<tr><td class="d lst">'+dShort(f.next.dn)+'</td>'+cells(f.next.s,null,0,true)+'</tr></table><div class="jj-f">'+f.reason+' · '+L+'D '+f.pred+'</div></div>'; });
+  +'<tr><td class="d lst">'+dShort(f.next.dn)+'</td>'+cells(f.next.s,null,0,true)+'</tr></table><div class="jj-f">'+f.reason+' · '+TG+' '+f.pred+'</div></div>'; });
  h+='</div>';
  const {nums,ai}=jjSum(R);
- h+='<div class="bk-row" style="margin-top:10px"><div class="bk-tile"><small>AI JEJAK '+L+'D</small><b>'+ai+'</b></div><div class="bk-tile t"><small>TOP '+L+'D</small><b style="font-size:14px">'+nums.join('*')+'</b></div></div><button type="button" class="wlabot-download-btn" id="jjCopy'+L+'" style="width:100%;justify-content:center">📋 SALIN TOP '+L+'D</button>'+fullBox('jjFull'+L,'FULL '+L+'D',R.full);
+ h+='<div class="bk-row" style="margin-top:10px"><div class="bk-tile"><small>AI JEJAK '+TG+'</small><b>'+ai+'</b></div><div class="bk-tile t"><small>TOP '+TG+'</small><b style="font-size:14px">'+nums.join('*')+'</b></div></div><button type="button" class="wlabot-download-btn" id="jjCopy'+ID+'" style="width:100%;justify-content:center">📋 SALIN TOP '+TG+'</button>'+fullBox('jjFull'+ID,'FULL '+TG,R.full);
  out.innerHTML=h;
  out.querySelectorAll('[data-jj]').forEach(c=>c.onclick=()=>{ R.sel=+c.dataset.jj; jjRender(R,out); });
  out.querySelectorAll('[data-jn]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); R.sel=(R.sel+ +b.dataset.jn+top.length)%top.length; jjRender(R,out); });
- const cb=out.querySelector('#jjCopy'+L); cb.onclick=()=>copyTxt(R.mk+' · JEJAK\nAI: '+ai+'\n'+L+'D: '+nums.join('*'),cb); }
- Q('#jjMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{ JJ.mode=+b.dataset.m; Q('#jjMode').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.classList.toggle('m',x===b);}); });
+ const cb=out.querySelector('#jjCopy'+ID); cb.onclick=()=>copyTxt(R.mk+' · JEJAK\nAI: '+ai+'\n'+TG+': '+nums.join('*'),cb); }
+ Q('#jjMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{ JJ.mode=isNaN(+b.dataset.m)?b.dataset.m:+b.dataset.m; Q('#jjMode').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.classList.toggle('m',x===b);}); });
 Q('#jjBlok').querySelectorAll('button').forEach(b=>b.onclick=()=>{ JJ.n=+b.dataset.n; Q('#jjBlok').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); });
 Q('#jjRun').onclick=jjRun;
 
