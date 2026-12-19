@@ -345,6 +345,16 @@ html[data-skin="excel2007"][data-theme="dark"] .wlabot-digit-box { background: r
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="wlabot-download-btn" id="spR3Jadi" style="flex:1 1 140px;justify-content:center">▶ REKAP ANGKA JADI</button><button type="button" class="wlabot-download-btn" id="spR3Ai" style="flex:1 1 140px;justify-content:center">▶ REKAP AI</button></div>
 <div id="spR3Body" style="font-size:12.5px;line-height:1.7;margin-top:10px;color:var(--text-main,#0f172a)"></div>
 </div>
+<div class="wlabot-list-card" id="spBBF" style="padding:12px;margin-top:12px">
+<div style="font-weight:900;font-size:13px;color:var(--text-title-fallback,#1e3a8a);margin-bottom:6px">🎯 BBFS FINAL — tarik Cermin · Jejak · Blok · Rekap</div>
+<div style="font-size:12px;color:#64748b;margin-bottom:8px">Jalankan Cermin, Jejak, Blok, dan/atau rekap di atas. Tiap sumber memberi suara per digit (AC · CK · KE · 3D · 4D); suara digabung rata, lalu diambil digit terkuat sebagai <b>BBFS final</b>. Angka dalam kurung = berapa sumber yang juga memilih digit itu.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+<div class="wlabot-input-wrap" style="flex:1 1 120px"><label class="wlabot-input-label">UKURAN BBFS</label><select class="wlabot-input-plain bbN"><option value="auto">Otomatis (2D 5 · 3D 6 · 4D 7)</option><option value="5">5 digit</option><option value="6">6 digit</option><option value="7">7 digit</option><option value="8">8 digit</option></select></div></div>
+<button type="button" class="wlabot-download-btn" id="spBBFGo" style="width:100%;justify-content:center">🔄 TARIK PAITO → BBFS FINAL</button>
+<div id="spBBFBody" style="font-size:13px;line-height:1.8;margin-top:10px;color:var(--text-main,#0f172a)"></div>
+<textarea id="spBBFOut" readonly rows="6" style="display:none;width:100%;margin-top:8px;font-family:monospace;font-size:13px;border:1px solid var(--sk-border,#b8cbe0);border-radius:3px;padding:6px;background:#fff;color:#0f172a"></textarea>
+<button type="button" class="wlabot-download-btn" data-cp="spBBFOut" id="spBBFCp" style="display:none;width:100%;justify-content:center;margin-top:6px">📋 SALIN BBFS FINAL</button>
+</div>
 <div id="spMat" style="display:none">
 <div class="wla-pu-59"><div class="wlabotai-table-scroll"><div class="wlabotai-matrix-inner" id="spInner"></div></div></div>
 <div id="spNav" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;margin-bottom:4px;padding:8px 12px;border-radius:10px;background:var(--bg-card,#fff);border:1px solid var(--border-card,#e2e8f0)">
@@ -831,6 +841,7 @@ function r3Html(ai,R){
     D.forEach(d=>T.forEach(t=>{ if(d[1]!==t[0]) return; B.forEach(b=>{ if(t[1]===b[0]) s4.add(d+t[1]+b[1]); }); }));
     d3=[...s3].sort(); d4=[...s4].sort();
   }
+  R3LAST[ai?'ai':'jadi']={mk:R.mk,D:D.slice(),T:T.slice(),B:B.slice(),d3:d3.slice(0,600),d4:d4.slice(0,600)}; try{bbRefresh();}catch(_){}
   const lbl=ai?'digit':'angka';
   let h='<div style="font-weight:800;margin-top:6px;padding-top:6px;border-top:1px solid #b8cbe0">'+R.mk+' · '+(ai?'AI':'Angka jadi')+' · rengking '+(kr==='all'?'SEMUA':kr)+'</div>';
   S.forEach((x,i)=>{ h+='<div><b>'+names[i]+'</b> <span style="color:#64748b">('+x.n+' pola, '+x.keys.length+' '+lbl+')</span>: <span style="font-family:ui-monospace,monospace;font-weight:700">'+(x.keys.join(' ')||'—')+'</span></div>'; });
@@ -879,12 +890,12 @@ function bkCalc(ch,mis,bv,dir){
   if(dir==='semua'||dir==='datar'){ at(row.dn-1); at(row.dn+1); }
   if(dir==='semua'||dir==='diagonal'){ [6,8,-6,-8].forEach(o=>at(row.dn+o)); }
   return r; };
- const qi=S.length-1, Qall=new Set(), dc=new Array(10).fill(0), pc=new Map(), pc3=new Map(), pc4=new Map(), allS=[];
+ const qi=S.length-1, Qall=new Set(), dc=new Array(10).fill(0), pc=new Map(), pc3=new Map(), pc4=new Map(), pcD=new Map(), pcT=new Map(), allS=[];
  VAR.cs.forEach(cols=>{ const Qs=bset(qi,cols); Qs.forEach(d=>Qall.add(d)); const sims=[];
   for(let i=R-1;i<=qi-1;i++){ const B=bset(i,cols); let inter=0; B.forEach(d=>{ if(Qs.has(d)) inter++; }); const sim=inter/(B.size+Qs.size-inter); if(sim>=0.5) sims.push({i,sim,cols}); }
-  sims.sort((a,b)=>b.sim-a.sim); sims.slice(0,80).forEach(x=>{ allS.push(x); neigh(x.i).forEach(n=>{ digs(n,[0,1,2,3]).forEach(d=>dc[d]++); const a=+n.s[2], b=+n.s[3], k=Math.min(a,b)+''+Math.max(a,b); pc.set(k,(pc.get(k)||0)+1); const t3=n.s.slice(1); pc3.set(t3,(pc3.get(t3)||0)+1); pc4.set(n.s,(pc4.get(n.s)||0)+1); }); }); });
+  sims.sort((a,b)=>b.sim-a.sim); sims.slice(0,80).forEach(x=>{ allS.push(x); neigh(x.i).forEach(n=>{ digs(n,[0,1,2,3]).forEach(d=>dc[d]++); const a=+n.s[2], b=+n.s[3], k=Math.min(a,b)+''+Math.max(a,b); pc.set(k,(pc.get(k)||0)+1); const t3=n.s.slice(1); pc3.set(t3,(pc3.get(t3)||0)+1); pc4.set(n.s,(pc4.get(n.s)||0)+1); const kD=n.s.slice(0,2), kT=n.s.slice(1,3); pcD.set(kD,(pcD.get(kD)||0)+1); pcT.set(kT,(pcT.get(kT)||0)+1); }); }); });
  allS.sort((a,b)=>b.sim-a.sim);
- return {G,tw,S,qi,R,mis,bv,Qall,dc,pc,pc3,pc4,allS,qcols:[...new Set(VAR.cs.flat())]};
+ return {G,tw,S,qi,R,mis,bv,Qall,dc,pc,pc3,pc4,pcD,pcT,allS,qcols:[...new Set(VAR.cs.flat())]};
 }
 const BKN={'2':'2x4','22':'2x2','33':'3x3','1':'1x4'};
 function bkRun(){ const out=Q('#bkOut'), info=Q('#bkInfo'); if(!fillMarkets()){ info.textContent='Data result belum termuat, coba lagi sebentar…'; return; } bkFill();
@@ -902,7 +913,7 @@ function bkRun(){ const out=Q('#bkOut'), info=Q('#bkInfo'); if(!fillMarkets()){ 
  const aiKuat=dc.map((v,d)=>({d,v})).sort((a,b)=>b.v-a.v||a.d-b.d).slice(0,4).filter(x=>x.v>0).map(x=>x.d).sort((a,b)=>a-b).join('');
  const mergeM=g=>{ const m=new Map(); runs.forEach(r=>r[g].forEach((v,k)=>m.set(k,(m.get(k)||0)+v))); return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])); }, mkp=(arr,ms)=>arr.filter(([k,v])=>v>=ms).slice(0,cap).map(([k,v])=>({k,v,pct:Math.min(99,Math.round(100*v/Math.max(1,tot)))})), a3=mergeM('pc3'), a4=mergeM('pc4'), pm={2:{pats,full:all.map(e=>e[0])},3:{pats:mkp(a3,2),full:a3.map(e=>e[0])},4:{pats:mkp(a4,2),full:a4.map(e=>e[0])}};
  const P=runs.reduce((a,b)=>b.allS.length>a.allS.length?b:a);
- BK={pm,full:all.map(e=>e[0]),mk,G:P.G,mis:P.mis,R:P.R,tw:P.tw,S:P.S,qi:P.qi,pats,Qs:P.Qall,aiKuat,sel:0,samp:tot,top:P.allS.filter((x,i,a)=>a.findIndex(y=>y.i===x.i)===i).slice(0,4),qcols:P.qcols,minS,cfg:runs.length};
+ BK={pm,bb:{ac:mergeM('pcD'),ck:mergeM('pcT'),ke:all,d3:a3,d4:a4},full:all.map(e=>e[0]),mk,G:P.G,mis:P.mis,R:P.R,tw:P.tw,S:P.S,qi:P.qi,pats,Qs:P.Qall,aiKuat,sel:0,samp:tot,top:P.allS.filter((x,i,a)=>a.findIndex(y=>y.i===x.i)===i).slice(0,4),qcols:P.qcols,minS,cfg:runs.length};
  info.innerHTML=mk+' · Paito Blok · '+ch.length+' keluaran · <b>'+pats.length+'</b> pola ditemukan'+(aiKuat?' · AI: <b>'+aiKuat+'</b>':'')+'<br><small>'+runs.length+' kombinasi dipindai · Min '+minS+'x'+(sv==='auto'?' (auto)':'')+' · tabel: '+BKN[P.bv]+' '+(P.mis?'+Mistik':'Polos')+'</small>'; bkRender(); }
 function bkRender(){ const out=Q('#bkOut'); if(!BK) return; const {G,S,qi,R,Qs,aiKuat,mis,top:tops,qcols}=BK; BK.sels=BK.sels||{2:0,3:0,4:0};
  const both=(k,m)=>m===2?(k[0]===k[1]?k:k+'*'+k[1]+k[0]):k, TOPS={};
@@ -922,6 +933,7 @@ function bkRender(){ const out=Q('#bkOut'); if(!BK) return; const {G,S,qi,R,Qs,a
    t+='<td class="'+cls+'" data-w="'+w+'" data-c="'+c+'">'+(v===undefined?(w===G.R&&inT&&q>=4-BKM&&q<4&&sel?sel.k[q-4+BKM]:'·'):v)+'</td>'; } t+='</tr>'; }
  t+='</table></div><div style="font-size:11.5px;color:#64748b;margin-top:4px">Warna = sampel blok mirip · kotak hitam = blok saat ini · kotak target = prediksi</div>';
  out.innerHTML=h+t;
+ bbAttach('bk',out);
  out.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{ const q2=b.dataset.bp.split('_'); BKM=+q2[0]; BK.sels[BKM]=+q2[1]; bkRender(); });
  out.querySelectorAll('[data-bc]').forEach(cb=>cb.onclick=()=>{ const mm=+cb.dataset.bc, sl=BK.pm[mm].pats[BK.sels[mm]]; copyTxt(BK.mk+' · BLOK '+mm+'D\nAI: '+aiKuat+'\nTOP '+mm+'D: '+TOPS[mm]+'\nTARGET: '+(sl?sl.k:'-'),cb); });
  if(Q('#bkArrow').checked) setTimeout(()=>{ const wr=out.querySelector('.bk-wrap'); if(!wr) return; const wb=wr.getBoundingClientRect(), pos=el=>{ const r=el.getBoundingClientRect(); return {x:r.left-wb.left+wr.scrollLeft,y:r.top-wb.top+wr.scrollTop,w:r.width,h:r.height}; };
@@ -1007,6 +1019,7 @@ function pcRender(){
   out.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{ PC.sel=+b.dataset.pc; pcRender(); });
   Q('#pcCopy').onclick=e=>copyTxt(PC.mk+' · CERMIN '+c.d+' langkah\nSumber: '+c.pred+'\n2D Depan: '+c.pred.slice(0,2)+'\n2D Tengah: '+c.pred.slice(1,3)+'\n2D Belakang: '+c.pred.slice(2)+'\n2D: '+lines.join('*'),e.currentTarget);
   Q('#pcPng').onclick=()=>pcPng(c,axis,cm);
+  bbAttach('pc',out);
 }
 function pcPng(c,axis,cm){
   const {rows,n}=PC, cw=46, ch=32, dw=120, hh=44, R=n-c.src+1, W=dw+cw*5, H=hh+ch*R+8, cv=document.createElement('canvas'); cv.width=W*2; cv.height=H*2; const g=cv.getContext('2d'); g.scale(2,2);
@@ -1072,6 +1085,57 @@ function rangkai(D,T,B){ const s3=new Set(), s4=new Set();
   return {d3:[...s3], d4:[...s4]}; }
 const fullBox=(id,label,arr)=>'<div class="fl"><small>'+label+' ('+arr.length+(arr.length>FCAP?', tampil '+FCAP:'')+')</small><textarea id="'+id+'" readonly rows="3">'+arr.slice(0,FCAP).join('*')+'</textarea><button type="button" class="wlabot-download-btn" data-cp="'+id+'" style="width:100%;justify-content:center">📋 SALIN '+label+'</button></div>';
 root.addEventListener('click',e=>{ const b=e.target.closest('[data-cp]'); if(b){ const t=Q('#'+b.dataset.cp); if(t) copyTxt(t.value,b); } });
+
+// ===== BBFS LENGKAP (AC · CK · KE · 3D · 4D) di Cermin · Jejak · Blok + BBFS FINAL =====
+let BBN='auto', R3LAST={};
+const BBT=[['ac','AC'],['ck','CK'],['ke','KE'],['d3','3D'],['d4','4D']];
+const bbSize=t=>BBN==='auto'?({ac:5,ck:5,ke:5,d3:6,d4:7})[t]:(+BBN||6);
+const bbSl={ac:s=>s.slice(0,2),ck:s=>s.slice(1,3),ke:s=>s.slice(2,4),d3:s=>s.slice(1,4),d4:s=>s};
+function bbFromPreds(arr){ const o={}; BBT.forEach(([t])=>{ o[t]=arr.filter(x=>String(x[0]).length>=4).map(x=>[bbSl[t](String(x[0])),x[1]]); }); return o; }
+function bbRek(w){ const r=R3LAST[w]; if(!r) return null; const m=k=>(r[k]||[]).map(x=>[x,1]);
+  const e=w==='ai'?{ac:m('D'),ck:m('T'),ke:m('B'),d3:m('T').concat(m('B')),d4:m('D').concat(m('T'),m('B'))}
+                  :{ac:m('D'),ck:m('T'),ke:m('B'),d3:m('d3'),d4:m('d4')};
+  return {mk:r.mk,name:w==='ai'?'Rekap AI':'Rekap Angka jadi',e}; }
+const BBSRC={
+  cermin:()=>{ if(!PC||!PC.list||!PC.list.length) return null; return {mk:PC.mk,name:'Cermin',e:bbFromPreds(PC.list.slice(0,30).map(c=>[c.pred,c.d]))}; },
+  jejak:()=>{ if(!JJ||!JJ.all||!JJ.all.length) return null; const by={}; JJ.all.forEach(R=>by[R.id]=R);
+    const E=id=>by[id]&&by[id].top&&by[id].top.length?by[id].top.map(f=>[f.pred,+f.score||1]):null, sl=(a,f)=>a&&a.map(([s,w])=>[f(s),w]);
+    const e4=E('4'),e3=E('3'),eb=E('2'),ed=E('2d'),et=E('2t');
+    const e={ac:ed||sl(e4,bbSl.ac),ck:et||sl(e4,bbSl.ck),ke:eb||sl(e3,s=>s.slice(-2))||sl(e4,bbSl.ke),d3:e3||sl(e4,bbSl.d3),d4:e4};
+    return {mk:by[Object.keys(by)[0]].mk,name:'Jejak',e}; },
+  blok:()=>{ if(!BK||!BK.bb) return null; return {mk:BK.mk,name:'Blok',e:BK.bb}; },
+  rekapA:()=>bbRek('ai'),
+  rekapJ:()=>bbRek('jadi')
+};
+function bbVote(ent){ if(!ent||!ent.length) return null; const v=new Array(10).fill(0); let tot=0;
+  ent.forEach(([s,w])=>{ w=+w||1; for(const ch of String(s)) if(ch>='0'&&ch<='9'){ v[+ch]+=w; tot+=w; } });
+  return tot?v.map(x=>x/tot):null; }
+const bbPick=(v,n)=>v.map((x,d)=>({d,x})).sort((a,b)=>b.x-a.x||a.d-b.d).slice(0,n);
+const bbSel=()=>'<select class="bbN" style="font:inherit;font-size:12px;padding:2px 4px;border-radius:6px">'+[['auto','Otomatis'],['5','5 digit'],['6','6 digit'],['7','7 digit'],['8','8 digit']].map(o=>'<option value="'+o[0]+'"'+(BBN===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
+function bbSrcHtml(k,tid){ const S=BBSRC[k](); if(!S) return ''; const lines=[]; let rows='';
+  BBT.forEach(([t,lb])=>{ const v=bbVote(S.e[t]); if(!v) return; const n=bbSize(t), p=bbPick(v,n), set=p.map(x=>x.d).sort((a,b)=>a-b).join('');
+    lines.push('BBFS '+lb+' ('+n+'): '+set);
+    rows+='<div style="padding:2px 0"><b style="display:inline-block;min-width:34px">'+lb+'</b> <span style="font-family:ui-monospace,monospace;font-weight:800;letter-spacing:1px">'+set+'</span> <small style="color:#64748b">· '+n+' digit · urut '+p.map(x=>x.d).join(' ')+'</small></div>'; });
+  if(!lines.length) return '';
+  return '<div class="fl" style="margin-top:10px"><small>🎯 BBFS LENGKAP · '+S.name+' · '+S.mk+'</small> '+bbSel()+rows+'<textarea id="'+tid+'" readonly rows="'+(lines.length+1)+'">'+S.mk+' · '+S.name+' · BBFS\n'+lines.join('\n')+'</textarea><button type="button" class="wlabot-download-btn" data-cp="'+tid+'" style="width:100%;justify-content:center">📋 SALIN BBFS '+S.name.toUpperCase()+'</button></div>'; }
+function bbAttach(k,out){ const old=out.querySelector('#'+k+'BB'); if(old) old.remove(); out.insertAdjacentHTML('beforeend','<div id="'+k+'BB"></div>'); bbRefresh(); }
+function bbFinal(){ const srcs=Object.keys(BBSRC).map(k=>BBSRC[k]()).filter(Boolean);
+  if(!srcs.length) return {html:'<div style="color:#64748b">Belum ada sumber. Jalankan Cermin, Jejak, Blok, atau rekap (ANGKA JADI / AI) dulu.</div>',txt:''};
+  const lines=[]; let rows='';
+  BBT.forEach(([t,lb])=>{ const n=bbSize(t), vs=srcs.map(S=>bbVote(S.e[t])).filter(Boolean); if(!vs.length) return;
+    const sum=new Array(10).fill(0); vs.forEach(v=>v.forEach((a,d)=>sum[d]+=a)); const p=bbPick(sum,n), tops=vs.map(v=>new Set(bbPick(v,n).map(x=>x.d))), set=p.map(x=>x.d).sort((a,b)=>a-b).join('');
+    lines.push('BBFS '+lb+' ('+n+'): '+set);
+    rows+='<div style="padding:3px 0;border-top:1px solid rgba(100,116,139,.25)"><b style="display:inline-block;min-width:34px">'+lb+'</b> <span style="font-family:ui-monospace,monospace;font-weight:900;font-size:16px;letter-spacing:1px">'+set+'</span> <small style="color:#64748b">· '+n+' digit · '+vs.length+' sumber</small><br><small style="color:#64748b">urut: '+p.map(x=>x.d+'('+tops.filter(z=>z.has(x.d)).length+'/'+vs.length+')').join(' ')+'</small></div>'; });
+  const mks=[...new Set(srcs.map(S=>S.mk))], names=srcs.map(S=>S.name+(mks.length>1?' ('+S.mk+')':''));
+  const head='<div style="font-weight:800">Sumber: '+names.join(' · ')+'</div>'+(mks.length>1?'<div style="color:#b45309">⚠ Pasaran tiap sumber berbeda: '+mks.join(', ')+'</div>':'');
+  return {html:head+rows,txt:'🎯 BBFS FINAL · '+mks.join(' / ')+'\n'+lines.join('\n')+'\nSumber: '+names.join(', ')}; }
+function bbRefresh(){
+  [['pc','pcBB','cermin'],['jj','jjBB','jejak'],['bk','bkBB','blok']].forEach(([k,id,src])=>{ const el=document.getElementById(id); if(el) el.innerHTML=bbSrcHtml(src,'bbT_'+k); });
+  const b=document.getElementById('spBBFBody'); if(!b) return; const f=bbFinal(); b.innerHTML=f.html;
+  const o=document.getElementById('spBBFOut'), c=document.getElementById('spBBFCp'); if(o){ o.value=f.txt; o.style.display=f.txt?'':'none'; } if(c) c.style.display=f.txt?'':'none';
+  document.querySelectorAll('.bbN').forEach(x=>{ if(x.value!==BBN&&[...x.options].some(op=>op.value===BBN)) x.value=BBN; }); }
+root.addEventListener('change',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('bbN')){ BBN=t.value; bbRefresh(); } });
+root.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#spBBFGo')) bbRefresh(); });
 function jjRun(){
   const info=Q('#jjInfo'), out=Q('#jjOut');
   if(!fillMarkets()){ info.textContent='Data result belum termuat, coba lagi sebentar…'; return; }
@@ -1095,6 +1159,7 @@ function jjRun(){
   } else h+='<div id="jjBox'+JJ.all[0].id+'"></div>';
   out.innerHTML=h;
   JJ.all.forEach(R=>jjRender(R,Q('#jjBox'+R.id)));
+  bbAttach('jj',out);
   const ca=Q('#jjCopyAll'); if(ca) ca.onclick=()=>copyTxt(mk+' · JEJAK '+nl+'\n'+JJ.all.map(R=>{ const m=jjSum(R); return R.tag+' (AI '+m.ai+'): '+m.nums.join('*'); }).join('\n'),ca);
   const cf=Q('#jjCopyFull'); if(cf) cf.onclick=()=>copyTxt(mk+' · JEJAK FULL '+nl+'\n'+JJ.all.map(R=>R.tag+' ('+R.full.length+'): '+R.full.slice(0,FCAP).join('*')).join('\n'),cf);
 }
@@ -3191,6 +3256,12 @@ const VARS={
  jbk4d:{name:'jumlah besar kecil 4d',lab:'jb4',mod:2,cap:1,fixN:1,mark:d=>[[red(d[0]+d[1]+d[2]+d[3])>=5?2:1,'g']]},
  off3d:{name:'off 3d',lab:'o3d',mod:10,cap:3,off:1,mark:d=>[[d[1],'y'],[d[2],'r'],[d[3],'g']]},
  off4d:{name:'off 4d',lab:'o4d',mod:10,cap:3,off:1,mark:d=>[[d[0],'b'],[d[1],'y'],[d[2],'r'],[d[3],'g']]},
+ // ===== BBFS: sukses bila SEMUA digit posisi itu jatuh di himpunan BBFS (= trek off dengan digit buang = komplemen BBFS; tampilan menunjukkan BBFS-nya) =====
+ bbfsac:{name:'bbfs 2d depan',lab:'bfac',mod:10,cap:5,off:1,bbfs:1,mark:d=>[[d[0],'b'],[d[1],'y']]},
+ bbfsck:{name:'bbfs 2d tengah',lab:'bfck',mod:10,cap:5,off:1,bbfs:1,mark:d=>[[d[1],'y'],[d[2],'r']]},
+ bbfske:{name:'bbfs 2d belakang',lab:'bfke',mod:10,cap:5,off:1,bbfs:1,mark:d=>[[d[2],'r'],[d[3],'g']]},
+ bbfs3d:{name:'bbfs 3d',lab:'bf3',mod:10,cap:4,off:1,bbfs:1,mark:d=>[[d[1],'y'],[d[2],'r'],[d[3],'g']]},
+ bbfs4d:{name:'bbfs 4d',lab:'bf4',mod:10,cap:3,off:1,bbfs:1,mark:d=>[[d[0],'b'],[d[1],'y'],[d[2],'r'],[d[3],'g']]},
  offai2db:{name:'off ai 2d belakang',lab:'oke',mod:10,cap:3,off:1,mark:d=>[[d[2],'r'],[d[3],'g']]},
  offj2dd:{name:'off jumlah depan',lab:'ojac',mod:10,cap:3,off:1,mark:d=>[[red(d[0]+d[1]),'r']]},
  offj2dt:{name:'off jumlah tengah',lab:'ojck',mod:10,cap:3,off:1,mark:d=>[[red(d[1]+d[2]),'r']]},
@@ -3257,7 +3328,7 @@ const baseCode=b=>b.map(x=>LET[x]).join('');
 // ===== Rumus Harian: antarmuka =====
 const RH_DAYS=['Harian','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 const RH_DOW=[null,1,2,3,4,5,6,0];               // indeks hari -> getUTCDay
-const RH_VCODE={cb:'cb',ai3d:'ai3d',ai2db:'ai',ai2dt:'ait',ai2dd:'aid',sh:'s',sht:'st',shd:'sd',jl:'jl',jlt:'jlt',jld:'jld',as:'a',cop:'c',kep:'k',eko:'e',j2d:'j',jt:'jt',jd:'jd',sel2db:'sl',sel2dt:'slt',sel2dd:'sld',jlke:'jlke',jlck:'jlck',jlac:'jlac',offas:'oas',offcop:'ocp',offkep:'okp',offeko:'oek',offsl2db:'osl',offsl2dt:'oslt',offsl2dd:'osld',bkas:'bka',bkcop:'bkc',bkkep:'bkk',bkeko:'bke',gjas:'gas',gjcop:'gcp',gjkep:'gkp',gjeko:'gek',offai2db:'oai',offai2dt:'oait',offai2dd:'oaid',offj2db:'oj',offj2dt:'ojt',offj2dd:'ojd',offjl:'ojl',offjlt:'ojlt',offjld:'ojld',offsh:'os',offsht:'ost',offshd:'osd',off3d:'o3d',off4d:'o4d',j3d:'j3',j4d:'j4',offj3d:'oj3',offj4d:'oj4',jbkac:'jbac',jbkck:'jbck',jbke:'jbke',jbk3d:'jb3',jbk4d:'jb4',bk2dd:'bbac',bk2dt:'bbck',bk2db:'bbke',gj2dd:'ggac',gj2dt:'ggck',gj2db:'ggke'};
+const RH_VCODE={cb:'cb',ai3d:'ai3d',ai2db:'ai',ai2dt:'ait',ai2dd:'aid',sh:'s',sht:'st',shd:'sd',jl:'jl',jlt:'jlt',jld:'jld',as:'a',cop:'c',kep:'k',eko:'e',j2d:'j',jt:'jt',jd:'jd',sel2db:'sl',sel2dt:'slt',sel2dd:'sld',jlke:'jlke',jlck:'jlck',jlac:'jlac',offas:'oas',offcop:'ocp',offkep:'okp',offeko:'oek',offsl2db:'osl',offsl2dt:'oslt',offsl2dd:'osld',bkas:'bka',bkcop:'bkc',bkkep:'bkk',bkeko:'bke',gjas:'gas',gjcop:'gcp',gjkep:'gkp',gjeko:'gek',offai2db:'oai',offai2dt:'oait',offai2dd:'oaid',offj2db:'oj',offj2dt:'ojt',offj2dd:'ojd',offjl:'ojl',offjlt:'ojlt',offjld:'ojld',offsh:'os',offsht:'ost',offshd:'osd',off3d:'o3d',off4d:'o4d',bbfsac:'bfac',bbfsck:'bfck',bbfske:'bfke',bbfs3d:'bf3',bbfs4d:'bf4',j3d:'j3',j4d:'j4',offj3d:'oj3',offj4d:'oj4',jbkac:'jbac',jbkck:'jbck',jbke:'jbke',jbk3d:'jb3',jbk4d:'jb4',bk2dd:'bbac',bk2dt:'bbck',bk2db:'bbke',gj2dd:'ggac',gj2dt:'ggck',gj2db:'ggke'};
 const RH_OPT=(arr,first)=>(first!==undefined?`<option value="">${first}</option>`:'')+arr.map(x=>`<option>${x}</option>`).join('');
 function rhInit(){
   $('rhVar').innerHTML=Object.entries(VARS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
@@ -3405,7 +3476,7 @@ function rhShow(r){
 let rhLast=null;
 const RH_LINK='https://angkahoky187-crypto.github.io/MASTER';
 // ---- format teks yang dibaca blog: baris "⭐ WONGBAGUS PREDICTION", "Code :", "Rumus :", dan "N putaran" ----
-const WBR_MAP={sh:'Shio KE',sht:'Shio CK',shd:'Shio AC',jl:'Jalur KE',jlt:'Jalur CK',jld:'Jalur AC',ai2db:'AI Belakang',ai2dt:'AI Tengah',ai2dd:'AI Depan',as:'Pos AS',cop:'Pos CP',kep:'Pos KP',eko:'Pos EK',offas:'Off AS',offcop:'Off CP',offkep:'Off KP',offeko:'Off EK',offsl2db:'Off Selisih KE',offsl2dt:'Off Selisih CK',offsl2dd:'Off Selisih AC',bkas:'Besar Kecil AS',bkcop:'Besar Kecil CP',bkkep:'Besar Kecil KP',bkeko:'Besar Kecil EK',sel2db:'Selisih KE',sel2dt:'Selisih CK',sel2dd:'Selisih AC',jlke:'Jarak Lemah KE',jlck:'Jarak Lemah CK',jlac:'Jarak Lemah AC',j2d:'Jumlah KE',jt:'Jumlah CK',jd:'Jumlah AC',cb:'Colok Bebas',ai3d:'AI 3D',gjas:'Ganjil Genap AS',gjcop:'Ganjil Genap CP',gjkep:'Ganjil Genap KP',gjeko:'Ganjil Genap EK',offai2db:'Off Ai KE',offai2dt:'Off Ai CK',offai2dd:'Off Ai AC',offj2db:'Off Jumlah KE',offj2dt:'Off Jumlah CK',offj2dd:'Off Jumlah AC',offjl:'Off Jalur KE',offjlt:'Off Jalur CK',offjld:'Off Jalur AC',offsh:'Off Shio KE',offsht:'Off Shio CK',offshd:'Off Shio AC',off3d:'Off 3D',off4d:'Off 4D',j3d:'Jumlah 3D',j4d:'Jumlah 4D',offj3d:'Off Jumlah 3D',offj4d:'Off Jumlah 4D',jbkac:'Jumlah B/K AC',jbkck:'Jumlah B/K CK',jbke:'Jumlah B/K KE',jbk3d:'Jumlah B/K 3D',jbk4d:'Jumlah B/K 4D',bk2dd:'Besar Kecil AC',bk2dt:'Besar Kecil CK',bk2db:'Besar Kecil KE',gj2dd:'Ganjil Genap AC',gj2dt:'Ganjil Genap CK',gj2db:'Ganjil Genap KE'};
+const WBR_MAP={sh:'Shio KE',sht:'Shio CK',shd:'Shio AC',jl:'Jalur KE',jlt:'Jalur CK',jld:'Jalur AC',ai2db:'AI Belakang',ai2dt:'AI Tengah',ai2dd:'AI Depan',as:'Pos AS',cop:'Pos CP',kep:'Pos KP',eko:'Pos EK',offas:'Off AS',offcop:'Off CP',offkep:'Off KP',offeko:'Off EK',offsl2db:'Off Selisih KE',offsl2dt:'Off Selisih CK',offsl2dd:'Off Selisih AC',bkas:'Besar Kecil AS',bkcop:'Besar Kecil CP',bkkep:'Besar Kecil KP',bkeko:'Besar Kecil EK',sel2db:'Selisih KE',sel2dt:'Selisih CK',sel2dd:'Selisih AC',jlke:'Jarak Lemah KE',jlck:'Jarak Lemah CK',jlac:'Jarak Lemah AC',j2d:'Jumlah KE',jt:'Jumlah CK',jd:'Jumlah AC',cb:'Colok Bebas',ai3d:'AI 3D',gjas:'Ganjil Genap AS',gjcop:'Ganjil Genap CP',gjkep:'Ganjil Genap KP',gjeko:'Ganjil Genap EK',offai2db:'Off Ai KE',offai2dt:'Off Ai CK',offai2dd:'Off Ai AC',offj2db:'Off Jumlah KE',offj2dt:'Off Jumlah CK',offj2dd:'Off Jumlah AC',offjl:'Off Jalur KE',offjlt:'Off Jalur CK',offjld:'Off Jalur AC',offsh:'Off Shio KE',offsht:'Off Shio CK',offshd:'Off Shio AC',off3d:'Off 3D',off4d:'Off 4D',bbfsac:'BBFS AC',bbfsck:'BBFS CK',bbfske:'BBFS KE',bbfs3d:'BBFS 3D',bbfs4d:'BBFS 4D',j3d:'Jumlah 3D',j4d:'Jumlah 4D',offj3d:'Off Jumlah 3D',offj4d:'Off Jumlah 4D',jbkac:'Jumlah B/K AC',jbkck:'Jumlah B/K CK',jbke:'Jumlah B/K KE',jbk3d:'Jumlah B/K 3D',jbk4d:'Jumlah B/K 4D',bk2dd:'Besar Kecil AC',bk2dt:'Besar Kecil CK',bk2db:'Besar Kecil KE',gj2dd:'Ganjil Genap AC',gj2dt:'Ganjil Genap CK',gj2db:'Ganjil Genap KE'};
 const wbrFlag=m=>{const w=String(m||'').trim().split(/\s+/)[0].toLowerCase();return RH_FLAG[w]?RH_FLAG[w]+' ':'';};
 function rhResultText(){
   const r=rhLast; if(!r)return '';
@@ -3633,7 +3704,9 @@ function RJ(V,arr,fmt,sep){
   if(r.length>1&&r[0][0]===0&&r[r.length-1][1]===9){const f=r.shift(),l=r.pop();r.unshift([l[0],f[1]]);}   // sambung melingkar: 90-09
   return r.map(([x,y])=>x+'0-'+y+'9').join(', ');
 }
+const BBFSC=(V,A)=>(V&&V.bbfs)?[0,1,2,3,4,5,6,7,8,9].filter(x=>!A.includes(x)):A;   // BBFS: tampilkan himpunan BBFS = komplemen digit buang
 function RO(V,S,fmt,sep){      // rumus rentang: tampilkan rentang yang DIBUANG (komplemen dari yang terpilih)
+  if(V&&V.bbfs){const c=BBFSC(V,S);return c.length?c.map(fmt).join(sep):'-';}
   if(!V||!V.rng)return S.map(fmt).join(sep);
   const off=[0,1,2,3,4,5,6,7,8,9].filter(b=>!S.includes(b));
   return off.length?RJ(V,off,fmt,sep):'-';
@@ -3655,7 +3728,7 @@ async function rhFindTracks(){
   box.innerHTML=`<b>Trek ${V.name}, basis tepat ${N} digit, patah ${P}, ${L} baris:</b> ${count} hasil berbeda (yang dobel dibuang)`+(cancelled?' (dihentikan, belum semua dicek)':'')+(r.stopped?' · ⏹ berhenti otomatis setelah dapat '+r.stop+' trek':'')
     +(E?`<br>Urut dari yang paling sedikit zonk di ${E} baris sebelum jendela uji (kolom terakhir):`:'')
     +`<div style="margin:6px 0;max-height:260px;overflow:auto">`+(top.length?top.map((f,i)=>
-      `<div style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-ck="${i}" style="width:22px;height:22px;flex:0 0 auto;margin:3px 0"><a href="#" data-trek="${i}" style="text-decoration:none;color:var(--ac)">${rhKeyName(f.sp,true)} · ${baseCode(f.base)} · ${f.pred.map(fmt).join(mod!==10?',':'')}${E?` · lama ${f.old}/${E}`:''} · ×${f.n}</a></div>`).join(''):'Tidak ada.')+'</div>'
+      `<div style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-ck="${i}" style="width:22px;height:22px;flex:0 0 auto;margin:3px 0"><a href="#" data-trek="${i}" style="text-decoration:none;color:var(--ac)">${rhKeyName(f.sp,true)} · ${baseCode(f.base)} · ${BBFSC(V,f.pred).map(fmt).join(mod!==10?',':'')}${E?` · lama ${f.old}/${E}`:''} · ×${f.n}</a></div>`).join(''):'Tidak ada.')+'</div>'
     +(top.length?'<div class="row"><button id="rhGab" class="pri">Gabung (0 dipilih)</button><button id="rhGabAll">Pilih 5 teratas</button><button id="rhGabBank">💾 Simpan dicentang ke Bank</button></div><textarea id="rhGabBox" rows="14" readonly style="display:none;width:100%;font-family:monospace;font-size:13px"></textarea><button id="rhGabCopy" style="display:none;width:100%;margin:6px 0" class="pri">Salin gabungan</button>':'')
     +'<div style="color:var(--mut)">Hasil yang sama hanya ditampilkan sekali (×n = jumlah trek yang menghasilkannya). Ketuk satu baris untuk dipakai di rumus. Dicari: kunci tunggal dan pasangan dua kunci (+/−) dengan semua 24 mistik. Mistik 1, Mistik 2, atau Mistik akhir yang sudah Anda pilih di formulir dipakai tetap; yang masih "-" dicari semua. Pencarian penuh bisa makan waktu setengah menit atau lebih di HP.</div>';
   box._found=top;box._ctx={vk,L,P,mkt:r.mkt,day:r.day};
@@ -4092,7 +4165,7 @@ function shbGabText(ids,extra){
   for(let r=0;r<n;r++){
     const last=R[0][r].last;
     const sets=items.map((x,k)=>{const V=VARS[x.it.vk],row=R[k][r],S=setOf(x.it.base,row.v,V.mod);
-      return {t:V.rng?RO(V,S,x=>x,','):S.map(v=>shF(v,V.mod,V)).join(V.mod!==10?',':''),hit:!last&&rhHit(row,S,V)};});
+      return {t:V.rng?RO(V,S,x=>x,','):BBFSC(V,S).map(v=>shF(v,V.mod,V)).join(V.mod!==10?',':''),hit:!last&&rhHit(row,S,V)};});
     const hit=sets.every(z=>z.hit);          // gabungan HIT hanya bila SEMUA rumus hit (sama seperti bank lain)
     if(!last)hits.push(hit);
     lines.push(`${R[0][r].res} : ${sets.map(z=>z.t).join(' vs ')}${last?' ?':(hit?'':' ✗')}`);
@@ -4102,7 +4175,7 @@ function shbGabText(ids,extra){
   const out=['⭐ WONGBAGUS PREDICTION — GABUNG TREK','📍 '+flag+mk0];if(rl)out.push('📝 Rumus : '+rl);out.push('');
   items.forEach((x,k)=>out.push(` Code ${k+1} : ${rhKeyName(x.it.spec,false)}.${RH_VCODE[x.it.vk]}`));
   out.push('');lines.forEach(l=>out.push(l));out.push('');
-  out.push(lbAll+' : '+items.map((x,k)=>{const V=VARS[x.it.vk];const SS=setOf(x.it.base,R[k][n-1].v,V.mod);return V.rng?RO(V,SS,x=>x,','):SS.map(v=>shF(v,V.mod,V)).join(V.mod!==10?',':'');}).join(' vs '));
+  out.push(lbAll+' : '+items.map((x,k)=>{const V=VARS[x.it.vk];const SS=setOf(x.it.base,R[k][n-1].v,V.mod);return V.rng?RO(V,SS,x=>x,','):BBFSC(V,SS).map(v=>shF(v,V.mod,V)).join(V.mod!==10?',':'');}).join(' vs '));
   out.push('===============');out.push(`${hits.length} putaran | patah ${patah}x`);out.push('');out.push(RH_LINK);
   return {txt:out.join('\n')};
 }
@@ -4284,9 +4357,9 @@ const mlMarkets=()=>[...new Set(DATA.map(d=>d.market))];
 const MV_KEY='wb_harian_mvars_v1';let MVSEL=new Set();
 try{const a=JSON.parse(localStorage.getItem(MV_KEY)||'[]');if(Array.isArray(a))MVSEL=new Set(a.filter(k=>VARS[k]));}catch(e){}
 const mvSave=()=>{try{localStorage.setItem(MV_KEY,JSON.stringify([...MVSEL]));}catch(e){}};
-const MV_GROUPS=[['Ai',['ai2dd','ai2dt','ai2db']],['Jarak Lemah',['jlac','jlck','jlke']],['Selisih',['sel2dd','sel2dt','sel2db']],['Jumlah',['jd','jt','j2d','j3d','j4d']],['Jumlah Besar Kecil',['jbkac','jbkck','jbke','jbk3d','jbk4d']],['Jalur',['jld','jlt','jl']],['Shio',['shd','sht','sh']],['Pos',['as','cop','kep','eko']],['Besar Kecil Pos',['bkas','bkcop','bkkep','bkeko']],['Ganjil Genap Pos',['gjas','gjcop','gjkep','gjeko']],['Besar Kecil Ai',['bk2dd','bk2dt','bk2db']],['Ganjil Genap Ai',['gj2dd','gj2dt','gj2db']],['Off Ai',['offai2dd','offai2dt','offai2db']],['Off Jumlah',['offj2dd','offj2dt','offj2db','offj3d','offj4d']],['Off Jalur',['offjld','offjlt','offjl']],['Off Shio',['offshd','offsht','offsh']],['Off 3D · 4D',['off3d','off4d']],['Off Pos',['offas','offcop','offkep','offeko']],['Off Selisih',['offsl2dd','offsl2dt','offsl2db']]];
+const MV_GROUPS=[['Ai',['ai2dd','ai2dt','ai2db']],['BBFS',['bbfsac','bbfsck','bbfske','bbfs3d','bbfs4d']],['Jarak Lemah',['jlac','jlck','jlke']],['Selisih',['sel2dd','sel2dt','sel2db']],['Jumlah',['jd','jt','j2d','j3d','j4d']],['Jumlah Besar Kecil',['jbkac','jbkck','jbke','jbk3d','jbk4d']],['Jalur',['jld','jlt','jl']],['Shio',['shd','sht','sh']],['Pos',['as','cop','kep','eko']],['Besar Kecil Pos',['bkas','bkcop','bkkep','bkeko']],['Ganjil Genap Pos',['gjas','gjcop','gjkep','gjeko']],['Besar Kecil Ai',['bk2dd','bk2dt','bk2db']],['Ganjil Genap Ai',['gj2dd','gj2dt','gj2db']],['Off Ai',['offai2dd','offai2dt','offai2db']],['Off Jumlah',['offj2dd','offj2dt','offj2db','offj3d','offj4d']],['Off Jalur',['offjld','offjlt','offjl']],['Off Shio',['offshd','offsht','offsh']],['Off 3D · 4D',['off3d','off4d']],['Off Pos',['offas','offcop','offkep','offeko']],['Off Selisih',['offsl2dd','offsl2dt','offsl2db']]];
 const MV_GROUPED=new Set(MV_GROUPS.flatMap(g=>g[1]));
-const MV_SHORT={ai2dd:'AC',ai2dt:'CK',ai2db:'KE',jlac:'AC',jlck:'CK',jlke:'KE',sel2dd:'AC',sel2dt:'CK',sel2db:'KE',jd:'AC',jt:'CK',j2d:'KE',jld:'AC',jlt:'CK',jl:'KE',as:'AS',cop:'CP',kep:'KP',eko:'EK',offas:'AS',offcop:'CP',offkep:'KP',offeko:'EK',offsl2dd:'AC',offsl2dt:'CK',offsl2db:'KE',bkas:'AS',bkcop:'CP',bkkep:'KP',bkeko:'EK',gjas:'AS',gjcop:'CP',gjkep:'KP',gjeko:'EK',offai2dd:'AC',offai2dt:'CK',offai2db:'KE',offj2dd:'AC',offj2dt:'CK',offj2db:'KE',offjld:'AC',offjlt:'CK',offjl:'KE',offshd:'AC',offsht:'CK',offsh:'KE',off3d:'3D',off4d:'4D',j3d:'3D',j4d:'4D',offj3d:'3D',offj4d:'4D',jbkac:'AC',jbkck:'CK',jbke:'KE',jbk3d:'3D',jbk4d:'4D',shd:'AC',sht:'CK',sh:'KE',bk2dd:'AC',bk2dt:'CK',bk2db:'KE',gj2dd:'AC',gj2dt:'CK',gj2db:'KE'};
+const MV_SHORT={ai2dd:'AC',ai2dt:'CK',ai2db:'KE',jlac:'AC',jlck:'CK',jlke:'KE',sel2dd:'AC',sel2dt:'CK',sel2db:'KE',jd:'AC',jt:'CK',j2d:'KE',jld:'AC',jlt:'CK',jl:'KE',as:'AS',cop:'CP',kep:'KP',eko:'EK',offas:'AS',offcop:'CP',offkep:'KP',offeko:'EK',offsl2dd:'AC',offsl2dt:'CK',offsl2db:'KE',bkas:'AS',bkcop:'CP',bkkep:'KP',bkeko:'EK',gjas:'AS',gjcop:'CP',gjkep:'KP',gjeko:'EK',offai2dd:'AC',offai2dt:'CK',offai2db:'KE',offj2dd:'AC',offj2dt:'CK',offj2db:'KE',offjld:'AC',offjlt:'CK',offjl:'KE',offshd:'AC',offsht:'CK',offsh:'KE',off3d:'3D',off4d:'4D',bbfsac:'AC',bbfsck:'CK',bbfske:'KE',bbfs3d:'3D',bbfs4d:'4D',j3d:'3D',j4d:'4D',offj3d:'3D',offj4d:'4D',jbkac:'AC',jbkck:'CK',jbke:'KE',jbk3d:'3D',jbk4d:'4D',shd:'AC',sht:'CK',sh:'KE',bk2dd:'AC',bk2dt:'CK',bk2db:'KE',gj2dd:'AC',gj2dt:'CK',gj2db:'KE'};
 function mvSanitize(){   // semua kelompok (Ai, Jarak Lemah, Selisih, Jumlah, Jalur, Shio, Pos, Besar Kecil, Ganjil Genap, Off ...) boleh bareng; rumus lain (cb, ai3d) hanya sendiri
   const all=[...MVSEL],g=all.filter(k=>MV_GROUPED.has(k)),s=all.filter(k=>!MV_GROUPED.has(k));
   if(g.length)s.forEach(k=>MVSEL.delete(k));else s.slice(1).forEach(k=>MVSEL.delete(k));
@@ -4313,7 +4386,7 @@ function mlRender(){
     const head=`<div style="font-weight:700;margin-top:10px">${shEsc(x.mkt)} · ${V.name}</div>`;
     if(r.err)return `<div class="mlb">${head}<div style="color:var(--off);font-size:13px">${shEsc(r.err)}</div></div>`;
     return `<div class="mlb" data-bi="${bi}">${head}<div style="font-size:12.5px;color:var(--mut)">${r.count} hasil · basis ${r.N} digit · patah ${r.P} · ${r.L} baris${r.cancelled?' (belum selesai)':''}${r.stopped?' · ⏹ stop otomatis ('+r.stop+' trek)':''}</div><div style="margin:4px 0;max-height:220px;overflow:auto">`
-      +(r.top.length?r.top.map((f,i)=>`<div><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-ck="${i}"${keep.has(bi+':'+i)?' checked':''} style="width:22px;height:22px;flex:0 0 auto;margin:3px 0"><span data-mlview="${bi}:${i}" style="font-size:13px;flex:1 1 auto;cursor:pointer">${rhKeyName(f.sp,true)} · ${baseCode(f.base)} · ${f.pred.map(fmt).join(mod!==10?',':'')}${r.E?` · lama ${f.old}/${r.E}`:''} · ×${f.n}</span><button data-mlview="${bi}:${i}" style="padding:3px 10px;flex:0 0 auto">🔍 Lihat</button></div><div data-mlpv="${bi}:${i}"></div></div>`).join(''):'<div style="color:var(--mut)">Tidak ada.</div>')
+      +(r.top.length?r.top.map((f,i)=>`<div><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-ck="${i}"${keep.has(bi+':'+i)?' checked':''} style="width:22px;height:22px;flex:0 0 auto;margin:3px 0"><span data-mlview="${bi}:${i}" style="font-size:13px;flex:1 1 auto;cursor:pointer">${rhKeyName(f.sp,true)} · ${baseCode(f.base)} · ${BBFSC(V,f.pred).map(fmt).join(mod!==10?',':'')}${r.E?` · lama ${f.old}/${r.E}`:''} · ×${f.n}</span><button data-mlview="${bi}:${i}" style="padding:3px 10px;flex:0 0 auto">🔍 Lihat</button></div><div data-mlpv="${bi}:${i}"></div></div>`).join(''):'<div style="color:var(--mut)">Tidak ada.</div>')
       +`</div>`+(r.top.length?`<div class="row"><button data-mlpick="${bi}">Pilih 5 teratas</button><button class="pri" data-mlgab="${bi}">Gabung (dicentang)</button></div><textarea data-mlbox rows="12" readonly style="display:none;width:100%;font-family:monospace;font-size:13px"></textarea><button class="pri" data-mlcopy style="display:none;width:100%;margin:4px 0">Salin gabungan</button>`:'')+`</div>`;
   }).join('');
   out.querySelectorAll('.mlb[data-bi]').forEach(el=>{const x=MLRES[+el.dataset.bi];el._found=x.r.top;el._ctx={vk:x.vk,L:x.r.L,P:x.r.P,mkt:x.mkt,day:x.r.day};});
@@ -5439,7 +5512,7 @@ const OLB={as:'AS',cop:'KOP',kep:'Kepala',eko:'Ekor',j2d:'Jumlah KE',jt:'Jumlah 
 const OFFX={offas:'as',offcop:'cop',offkep:'kep',offeko:'eko',offsl2db:'sel2db',offsl2dt:'sel2dt',offsl2dd:'sel2dd',offj2db:'j2d',offj2dt:'jt',offj2dd:'jd',offj3d:'j3d',offj4d:'j4d'};   // trek OFF di Bank: s = digit off langsung
 const GJX={gjas:0,gjcop:1,gjkep:2,gjeko:3};
 const JBX={jbke:'KE',jbkck:'CK',jbkac:'AC',jbk3d:'3D',jbk4d:'4D'},JBPOS={KE:[2,3],CK:[1,2],AC:[0,1],'3D':[1,2,3],'4D':[0,1,2,3]},jbCls=(d,pp)=>dr(pp.map(i=>d[i]))>=5?2:1;   // jumlah besar/kecil (kelas 2 = besar)
-const OFFAI={offai2db:['ai2db',['kep','eko']],offai2dt:['ai2dt',['cop','kep']],offai2dd:['ai2dd',['as','cop']],off3d:['ai3d',['cop','kep','eko'],3],off4d:['cb',['as','cop','kep','eko'],4]};   // [trek dasar, posisi, tab minimal]   // off ai: digit off berlaku di 2 posisi pasangannya
+const OFFAI={offai2db:['ai2db',['kep','eko']],offai2dt:['ai2dt',['cop','kep']],offai2dd:['ai2dd',['as','cop']],off3d:['ai3d',['cop','kep','eko'],3],off4d:['cb',['as','cop','kep','eko'],4],bbfsac:['ai2dd',['as','cop']],bbfsck:['ai2dt',['cop','kep']],bbfske:['ai2db',['kep','eko']],bbfs3d:['ai3d',['cop','kep','eko'],3],bbfs4d:['cb',['as','cop','kep','eko'],4]};   // [trek dasar, posisi, tab minimal]   // off ai: digit off berlaku di 2 posisi pasangannya
 const OFFJ={offjl:'jl',offjlt:'jlt',offjld:'jld'},OFFS={offsh:'sh',offsht:'sht',offshd:'shd'};   // off jalur (1-3) & off shio (1-12) digabung dengan off turunan
 // kelas terpilih dari SEMUA trek di Bank: hanya bila semua trek sepakat; ada yang bentrok -> 0 (kosong, tidak dikunci)
 const clsPick=it=>{const w={1:0,2:0},st={1:0,2:0};it.forEach(i=>i.s.forEach(v=>{if(w[v]!==undefined){w[v]++;st[v]+=(i.t||0);}}));return (w[1]&&!w[2])?1:((w[2]&&!w[1])?2:0);};   // semua trek harus sepakat; ada yang beda = bentrok = 0 (kosong)
@@ -5484,7 +5557,7 @@ function bkTrekNotice(x,off){   // notif isi trek: ON -> tab On, OFF -> tab Off
   const cont=(vk,i)=>{const V=VARS[vk];try{
     if(BKX[vk]!==undefined||JBX[vk]!==undefined||/^bk2d/.test(vk))return [...new Set(i.s)].map(v=>cl[v]||v).join(' + ');
     if(GJX[vk]!==undefined||/^gj2d/.test(vk))return [...new Set(i.s)].map(v=>gl[v]||v).join(' + ');
-    const a=i.s.slice().sort((p,q)=>p-q);return a.map(v=>shF(v,V.mod,V)).join(V.mod!==10?', ':' ');}catch(e){return (i.s||[]).join(' ');}};
+    const a=BBFSC(V,i.s.slice()).sort((p,q)=>p-q);return a.map(v=>shF(v,V.mod,V)).join(V.mod!==10?', ':' ');}catch(e){return (i.s||[]).join(' ');}};
   let n=0;const body=vks.map(vk=>{const it=(x.M.pos[vk].items||[]).filter(i=>Array.isArray(i.s)&&i.s.length);if(!it.length)return '';
     const c=TRK_COL[trkGrp(vk)]||'#888',key=(off?'off:':'on:')+vk;n+=it.length;
     return `<details data-tk="${key}" ${trkOpen.has(key)?'open':''} style="border-left:4px solid ${c};margin:3px 0;padding-left:6px"><summary style="cursor:pointer;font-size:13.5px"><b style="color:${c}">${shEsc(SH_NAME[vk]||vk)}</b><span style="color:var(--mut)">· ${it.length} trek</span></summary>`
@@ -5572,11 +5645,12 @@ function fillIds(x,grp){   // kolom "Isi data": satu baris per trek AI di Bank (
   return L.length;
 }
 // ===== ringkasan: semua trek di Bank, mana yang masuk rekap tab/kelompok ini dan apa fungsinya =====
-const VKPOS={ai2db:[2,3],ai2dt:[1,2],ai2dd:[0,1],ai3d:[1,2,3],cb:[0,1,2,3],sh:[2,3],sht:[1,2],shd:[0,1],jl:[2,3],jlt:[1,2],jld:[0,1],as:[0],cop:[1],kep:[2],eko:[3],j2d:[2,3],jt:[1,2],jd:[0,1],sel2db:[2,3],sel2dt:[1,2],sel2dd:[0,1],jlke:[2,3],jlck:[1,2],jlac:[0,1],bkas:[0],bkcop:[1],bkkep:[2],bkeko:[3],gjas:[0],gjcop:[1],gjkep:[2],gjeko:[3],offas:[0],offcop:[1],offkep:[2],offeko:[3],offsl2db:[2,3],offsl2dt:[1,2],offsl2dd:[0,1],offai2db:[2,3],offai2dt:[1,2],offai2dd:[0,1],offj2db:[2,3],offj2dt:[1,2],offj2dd:[0,1],offjl:[2,3],offjlt:[1,2],offjld:[0,1],offsh:[2,3],offsht:[1,2],offshd:[0,1],off3d:[1,2,3],off4d:[0,1,2,3],j3d:[1,2,3],j4d:[0,1,2,3],offj3d:[1,2,3],offj4d:[0,1,2,3],jbke:[2,3],jbkck:[1,2],jbkac:[0,1],jbk3d:[1,2,3],jbk4d:[0,1,2,3],bk2dd:[0,1],bk2dt:[1,2],bk2db:[2,3],gj2dd:[0,1],gj2dt:[1,2],gj2db:[2,3]};
+const VKPOS={ai2db:[2,3],ai2dt:[1,2],ai2dd:[0,1],ai3d:[1,2,3],cb:[0,1,2,3],sh:[2,3],sht:[1,2],shd:[0,1],jl:[2,3],jlt:[1,2],jld:[0,1],as:[0],cop:[1],kep:[2],eko:[3],j2d:[2,3],jt:[1,2],jd:[0,1],sel2db:[2,3],sel2dt:[1,2],sel2dd:[0,1],jlke:[2,3],jlck:[1,2],jlac:[0,1],bkas:[0],bkcop:[1],bkkep:[2],bkeko:[3],gjas:[0],gjcop:[1],gjkep:[2],gjeko:[3],offas:[0],offcop:[1],offkep:[2],offeko:[3],offsl2db:[2,3],offsl2dt:[1,2],offsl2dd:[0,1],offai2db:[2,3],offai2dt:[1,2],offai2dd:[0,1],offj2db:[2,3],offj2dt:[1,2],offj2dd:[0,1],offjl:[2,3],offjlt:[1,2],offjld:[0,1],offsh:[2,3],offsht:[1,2],offshd:[0,1],off3d:[1,2,3],off4d:[0,1,2,3],bbfsac:[0,1],bbfsck:[1,2],bbfske:[2,3],bbfs3d:[1,2,3],bbfs4d:[0,1,2,3],j3d:[1,2,3],j4d:[0,1,2,3],offj3d:[1,2,3],offj4d:[0,1,2,3],jbke:[2,3],jbkck:[1,2],jbkac:[0,1],jbk3d:[1,2,3],jbk4d:[0,1,2,3],bk2dd:[0,1],bk2dt:[1,2],bk2db:[2,3],gj2dd:[0,1],gj2dt:[1,2],gj2db:[2,3]};
 // ===== kelompok rumus (centang = ikut rekap): otomatis menyesuaikan mode, bisa diubah manual =====
 const SUMCATS=[['AI',[['ai2db','AI KE'],['ai2dt','AI CK'],['ai2dd','AI AC'],['ai3d','AI 3D']]],
  ['Posisi',[['as','Pos A'],['cop','Pos C'],['kep','Pos K'],['eko','Pos E']]],
  ['Off',[['offai2db','Off KE'],['offai2dt','Off CK'],['offai2dd','Off AC'],['off3d','Off 3D'],['off4d','Off 4D'],['offas','Off Pos A'],['offcop','Off Pos C'],['offkep','Off Pos K'],['offeko','Off Pos E']]],
+ ['BBFS',[['bbfske','BBFS KE'],['bbfsck','BBFS CK'],['bbfsac','BBFS AC'],['bbfs3d','BBFS 3D'],['bbfs4d','BBFS 4D']]],
  ['Besar Kecil',[['bkas','BK A'],['bkcop','BK C'],['bkkep','BK K'],['bkeko','BK E']]],
  ['Ganjil Genap',[['gjas','GG A'],['gjcop','GG C'],['gjkep','GG K'],['gjeko','GG E']]],
  ['BK Ai',[['bk2dd','BK Ai AC'],['bk2dt','BK Ai CK'],['bk2db','BK Ai KE']]],
@@ -5671,7 +5745,7 @@ $('bkSum').addEventListener('click',e=>{const b=e.target.closest&&e.target.close
   sumSel=a==='none'?new Set():sumAuto();sumSeen=sumAuto();bkSumRefresh();});
 function jlVis(){const IDX=sumIdx();[['jlKeBox',[2,3]],['jlCkBox',[1,2]],['jlAcBox',[0,1]]].forEach(([id,pp])=>{const b=$(id);if(!b)return;const show=pp.every(i=>IDX.includes(i));b.style.display=show?'':'none';const nx=b.nextElementSibling;if(nx&&nx.querySelector&&nx.querySelector('[data-jladd]'))nx.style.display=show?'':'none';});}   // tempat JL hanya muncul untuk mode yang butuh
 function bkSumRefresh(){try{jlVis();bkFill();const x=bkRead().find(y=>y.v===$('bkSrc').value);if(!$('bkSum'))return;if(!x){$('bkSum').innerHTML='<div class="hint">Bank Harian masih kosong — simpan rumus lewat 💾 Simpan.</div>';return;}bkSumRender(x,$('bkGrp').value||'KE');}catch(e){}}
-const NDONLY=new Set(['ai3d','cb','off3d','off4d','j3d','j4d','offj3d','offj4d','jbk3d','jbk4d']),PAIRLAB={KE:'2D belakang',CK:'2D tengah',AC:'2D depan'};
+const NDONLY=new Set(['ai3d','cb','off3d','off4d','bbfs3d','bbfs4d','j3d','j4d','offj3d','offj4d','jbk3d','jbk4d']),PAIRLAB={KE:'2D belakang',CK:'2D tengah',AC:'2D depan'};
 function bkCore(x,grp,mode){x=bkDigX(x,grp);
   const cs=a=>Math.min(a,10-a),shi=v=>v===0?4:((v-1)%12)+1,jal=v=>((shi(v)-1)%3)+1,sv=(d,i,j)=>d[i]*10+d[j];
   const IDX=bkIdx(grp)||[2,3];   // 2D: hanya trek untuk pasangan kelompok itu (belakang / tengah / depan); 3D & 4D: trek untuk posisinya.  [dulu: semua trek ikut] — angka 2 digit dipasang ke pasangan tiap trek
@@ -5713,7 +5787,7 @@ function bkCore(x,grp,mode){x=bkDigX(x,grp);
       {const c=clsPick(it);if(c)off.push({f:(d,S)=>S.has(jbCls(d,pp)),S:new Set([c===2?1:2]),name:'Jumlah besar/kecil '+JBX[vk]+' '+(c===2?'besar':'kecil')});}}
     else if(OFFAI[vk]){if((OFFAI[vk][2]||2)>N)return;const bv=OFFAI[vk][0];if(!ok(P[bv])){skip+=it.length;return;}
       const set=new Set();it.forEach(i=>i.s.forEach(v=>{if(v>=0&&v<=9)set.add(v);}));
-      if(set.size)off.push({f:P[bv].f,S:set,name:'Off '+(vk==='off3d'?'3D':vk==='off4d'?'4D':'Ai '+{ai2db:'KE',ai2dt:'CK',ai2dd:'AC'}[bv])+' '+[...set].sort().join('')});}
+      if(set.size)off.push({f:P[bv].f,S:set,name:(/^bbfs/.test(vk)?'BBFS ':'Off ')+(vk==='off3d'||vk==='bbfs3d'?'3D':vk==='off4d'||vk==='bbfs4d'?'4D':'Ai '+{ai2db:'KE',ai2dt:'CK',ai2dd:'AC'}[bv])+' '+(/^bbfs/.test(vk)?[0,1,2,3,4,5,6,7,8,9].filter(x=>!set.has(x)):[...set].sort()).join('')});}
     else if(OFFJ[vk]||OFFS[vk]){return;}   // ditangani bersama jalur/shio di bawah
     else skip+=it.length;
   });
