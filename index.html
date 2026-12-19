@@ -3257,11 +3257,11 @@ const VARS={
  off3d:{name:'off 3d',lab:'o3d',mod:10,cap:3,off:1,mark:d=>[[d[1],'y'],[d[2],'r'],[d[3],'g']]},
  off4d:{name:'off 4d',lab:'o4d',mod:10,cap:3,off:1,mark:d=>[[d[0],'b'],[d[1],'y'],[d[2],'r'],[d[3],'g']]},
  // ===== BBFS: sukses bila SEMUA digit posisi itu jatuh di himpunan BBFS (= trek off dengan digit buang = komplemen BBFS; tampilan menunjukkan BBFS-nya) =====
- bbfsac:{name:'bbfs 2d depan',lab:'bfac',mod:10,cap:5,off:1,bbfs:1,mark:d=>[[d[0],'b'],[d[1],'y']]},
- bbfsck:{name:'bbfs 2d tengah',lab:'bfck',mod:10,cap:5,off:1,bbfs:1,mark:d=>[[d[1],'y'],[d[2],'r']]},
- bbfske:{name:'bbfs 2d belakang',lab:'bfke',mod:10,cap:5,off:1,bbfs:1,mark:d=>[[d[2],'r'],[d[3],'g']]},
- bbfs3d:{name:'bbfs 3d',lab:'bf3',mod:10,cap:4,off:1,bbfs:1,mark:d=>[[d[1],'y'],[d[2],'r'],[d[3],'g']]},
- bbfs4d:{name:'bbfs 4d',lab:'bf4',mod:10,cap:3,off:1,bbfs:1,mark:d=>[[d[0],'b'],[d[1],'y'],[d[2],'r'],[d[3],'g']]},
+ bbfsac:{name:'bbfs 2d depan',lab:'bfac',mod:10,cap:6,off:1,bbfs:1,mark:d=>[[d[0],'b'],[d[1],'y']]},
+ bbfsck:{name:'bbfs 2d tengah',lab:'bfck',mod:10,cap:6,off:1,bbfs:1,mark:d=>[[d[1],'y'],[d[2],'r']]},
+ bbfske:{name:'bbfs 2d belakang',lab:'bfke',mod:10,cap:6,off:1,bbfs:1,mark:d=>[[d[2],'r'],[d[3],'g']]},
+ bbfs3d:{name:'bbfs 3d',lab:'bf3',mod:10,cap:7,off:1,bbfs:1,mark:d=>[[d[1],'y'],[d[2],'r'],[d[3],'g']]},
+ bbfs4d:{name:'bbfs 4d',lab:'bf4',mod:10,cap:7,off:1,bbfs:1,mark:d=>[[d[0],'b'],[d[1],'y'],[d[2],'r'],[d[3],'g']]},
  offai2db:{name:'off ai 2d belakang',lab:'oke',mod:10,cap:3,off:1,mark:d=>[[d[2],'r'],[d[3],'g']]},
  offj2dd:{name:'off jumlah depan',lab:'ojac',mod:10,cap:3,off:1,mark:d=>[[red(d[0]+d[1]),'r']]},
  offj2dt:{name:'off jumlah tengah',lab:'ojck',mod:10,cap:3,off:1,mark:d=>[[red(d[1]+d[2]),'r']]},
@@ -3302,6 +3302,7 @@ function rhRowAt(ch,spec,vk,i){   // satu baris saja (untuk hitung beruntun mund
   return row;
 }
 const setOf=(base,v,mod)=>base.map(b=>mapEl(b,v,mod));
+const setOfD=(base,v,mod)=>{const r=base.map(b=>mapEl(b,v,mod));r.bs=base;r.bv=v;return r;};   // versi tampilan: ingat basis & geseran agar BBFS bisa ditulis berurutan
 function evalBase(rows,base,mod,V){
   let miss=0;
   for(const r of rows){if(r.last)continue;
@@ -3316,6 +3317,7 @@ function* combos(m,n,start=0,cur=[]){
 }
 function autoBase(rows,vk,P,maxd){
   const mod=VARS[vk].mod;if(VARS[vk].rng)maxd=8;if(VARS[vk].fixN)maxd=VARS[vk].fixN;if(VARS[vk].n1)maxd=1;   // jarak lemah: selalu basis tetap 8, tidak ikut 'Maks digit'
+  if(VARS[vk].bbfs){for(let n=mod-1;n>=Math.max(1,mod-maxd);n--)for(const b of combos(mod,n))if(evalBase(rows,b,mod,VARS[vk])<=P)return b;return null;}   // BBFS: Maks digit = jumlah digit BBFS (bukan digit buang); cari BBFS terkecil
   if(VARS[vk].off){for(let n=Math.min(maxd,mod);n>=1;n--)for(const b of combos(mod,n))if(evalBase(rows,b,mod,VARS[vk])<=P)return b;return null;}   // trek off: himpunan off terbesar
   for(let n=1;n<=Math.min(maxd,mod);n++)
     for(const b of (VARS[vk].rng?arcs(mod,n):combos(mod,n)))
@@ -3324,6 +3326,9 @@ function autoBase(rows,vk,P,maxd){
 }
 const LET='ABCDEFGHIJKL';
 const baseCode=b=>b.map(x=>LET[x]).join('');
+const bbC=(vk,b)=>(VARS[vk]&&VARS[vk].bbfs)?[0,1,2,3,4,5,6,7,8,9].filter(x=>!b.includes(x)).map(x=>LET[x]).join(''):baseCode(b);   // BBFS: huruf yang ditulis = huruf BBFS (komplemen basis buang)
+const BBCODE={bbfsac:'bbfs2dd',bbfsck:'bbfs2dt',bbfske:'bbfs2d',bbfs3d:'bbfs3d',bbfs4d:'bbfs4d'};   // nama BBFS di kode & label (2D belakang = bbfs2d)
+const vcOf=vk=>BBCODE[vk]||RH_VCODE[vk];
 
 // ===== Rumus Harian: antarmuka =====
 const RH_DAYS=['Harian','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
@@ -3457,20 +3462,20 @@ function rhShow(r){
   if(manual&&rhHidRows.size){const rv=rows.filter((_,i)=>!rhHidRows.has(i));missShow=evalBase(rv,base,mod,V);nTest=rv.filter(x=>!x.last).length;}
   const fmt=x=>mod===2?m2(x,V):mod===12?String(x).padStart(2,'0'):(V.rng?x+'x':String(x));
   const lines=rows.map(row=>{
-    const S=setOf(base,row.v,mod),cm={};
+    const S=setOfD(base,row.v,mod),cm={};
     if(!row.last)row.marks.forEach(([x,c])=>{cm[x]=c;});
     const isMiss=!row.last&&!rhHit(row,S,V);
     const els=V.rng?(isMiss?`<span class="r">${RO(V,S,fmt,', ')}</span>`:RO(V,S,fmt,', ')):S.map(x=>{const t=fmt(x);return cm[x]?`<span class="h${cm[x]}">${t}</span>`:t;}).join((mod!==10||V.rng)?', ':'');
-    const tag=row.last?'??':(rhHit(row,S,V)?V.lab:`${V.lab} <span class="r">${FW(V)}${rhMissTxt(row,S,V)}</span>`);
+    const tag=row.last?'??':(rhHit(row,S,V)?(V.bbfs?vcOf(vk):V.lab):`${V.bbfs?vcOf(vk):V.lab} <span class="r">${FW(V)}${rhMissTxt(row,S,V)}</span>`);
     return `${row.res} : ${els} ${tag}`;
   });
   const refLines=showRef?refs.map(x=>`${x} :`):[];
-  const lastSet=RO(V,setOf(base,rows[rows.length-1].v,mod),fmt,(mod!==10||V.rng)?', ':'');
-  const code=`#${rhMkt($('market').value)}_${RH_VCODE[vk]}_${rhKeyName(spec,false)}_L${L}-P${P}-D${$('rhDay').value}_${baseCode(base)}`;
-  out.innerHTML=`<b>Rumus ${V.name} ${base.length} Digit</b><br>KEY : <b style="color:var(--ac)">${rhKeyName(spec,true)}</b>`
+  const lastSet=RO(V,setOfD(base,rows[rows.length-1].v,mod),fmt,(mod!==10||V.rng)?', ':'');
+  const code=`#${rhMkt($('market').value)}_${vcOf(vk)}_${rhKeyName(spec,false)}_L${L}-P${P}-D${$('rhDay').value}_${bbC(vk,base)}`;
+  out.innerHTML=`<b>Rumus ${V.bbfs?vcOf(vk).toUpperCase():V.name} ${V.bbfs?mod-base.length:base.length} Digit</b><br>KEY : <b style="color:var(--ac)">${rhKeyName(spec,true)}</b>`
     +(manual?`<div style="color:var(--mut);margin:4px 0">Ketuk huruf atau “No” di atas untuk menghapus (kolom No hilang = tampilan seperti versi otomatis); ketuk huruf/“no” abu-abu di bawah untuk mengembalikan. Merah muda = bukan basis.</div>${rhGrid(r)}`
-            :`<pre style="max-height:none">${refLines.concat(lines).join('\n')}</pre><b>${V.lab} : ${lastSet}</b>`)
-    +`<div style="color:var(--mut);margin-top:4px">Basis ${baseCode(base)} · ${FW(V)} ${missShow}/${nTest} baris</div>`;
+            :`<pre style="max-height:none">${refLines.concat(lines).join('\n')}</pre><b>${V.bbfs?vcOf(vk).toUpperCase():V.lab} : ${lastSet}</b>`)
+    +`<div style="color:var(--mut);margin-top:4px">Basis ${bbC(vk,base)} · ${FW(V)} ${missShow}/${nTest} baris</div>`;
   $('rhCode').value=code;
 }
 let rhLast=null;
@@ -3489,14 +3494,14 @@ function rhResultText(){
   if(showRef)refs.forEach(x=>out.push(`${x} :`));
   const hits=[];
   rows.forEach(row=>{
-    const S=setOf(base,row.v,mod);
+    const S=setOfD(base,row.v,mod);
     if(row.last){out.push(`${row.res} : ${RO(V,S,fmt,sep)}   ??`);return;}
     const h=rhHit(row,S,V);hits.push(h);
     out.push(`${row.res} : ${RO(V,S,fmt,sep)}${h?'':'   ✗'+rhMissTxt(row,S,V)}`);   // baris kena: tanpa label di belakang (kopipasta bersih)
   });
   let streak=0;for(let i=hits.length-1;i>=0&&hits[i];i--)streak++;
   const patah=hits.filter(h=>!h).length;
-  out.push('─────────────────────',`${lb} : ${RO(V,setOf(base,rows[rows.length-1].v,mod),fmt,sep)}`,'',`${streak} putaran | patah ${patah}x`);
+  out.push('─────────────────────',`${lb} : ${RO(V,setOfD(base,rows[rows.length-1].v,mod),fmt,sep)}`,'',`${streak} putaran | patah ${patah}x`);
   out.push(RH_LINK);                                   // link selalu dibawa
   return out.join('\n');
 }
@@ -3529,7 +3534,7 @@ function rhGrid(r){
     if(!row.last)row.marks.forEach(([x,c])=>{cm[x]=c;});
     const tds=vis.map(b=>{const x=mapEl(b,row.v,mod);const c=(sel.has(b)&&cm[x])?' g'+cm[x]:'';return `<td class="c${c}">${fmt(x)}</td>`;}).join('');
     let tag=V.lab;
-    if(!row.last&&base.length){const S=setOf(base,row.v,mod);if(!rhHit(row,S,V))tag='<span class="r">'+(FW(V))+'</span>';}
+    if(!row.last&&base.length){const S=setOfD(base,row.v,mod);if(!rhHit(row,S,V))tag='<span class="r">'+(FW(V))+'</span>';}
     return `<tr>${rhNoHide?'':`<td class="no" data-nohide="1">${n-i}</td>`}<td class="dt">${row.res}:</td>${tds}<td class="tg">${tag}</td></tr>`;
   }).join('');
   const blank='<tr>'+(rhNoHide?'':'<td class="no">&nbsp;</td>')+'<td></td>'+vis.map(()=>'<td></td>').join('')+'<td></td></tr>';
@@ -3554,6 +3559,7 @@ function rhFastBase(rows,vk,P,maxd){
   const mod=VARS[vk].mod,T=rows.filter(r=>!r.last),masks=Array(mod).fill(0n);
   T.forEach((r,i)=>{const tg=new Set(r.marks.map(m=>m[0]));for(let b=0;b<mod;b++)if(tg.has(mapEl(b,r.v,mod)))masks[b]|=1n<<BigInt(i);});
   const all=(1n<<BigInt(T.length))-1n,pc=x=>{let c=0;while(x){x&=x-1n;c++;}return c;};
+  if(VARS[vk].bbfs){for(let n=mod-1;n>=Math.max(1,mod-maxd);n--)for(const b of combos(mod,n)){let m=0n;for(const x of b)m|=masks[x];if(pc(m)<=P)return b;}return null;}
   if(VARS[vk].off){for(let n=Math.min(maxd,mod);n>=1;n--)for(const b of combos(mod,n)){let m=0n;for(const x of b)m|=masks[x];if(pc(m)<=P)return b;}return null;}
   for(let n=1;n<=Math.min(maxd,mod);n++)for(const b of (VARS[vk].rng?arcs(mod,n):combos(mod,n))){
     let m=0n;for(const x of b)m|=masks[x];
@@ -3571,7 +3577,7 @@ const rhStopN=()=>{if(ML_OVR)return ML_OVR.stop;const e=document.getElementById(
 async function rhSearch(mkt,vk,onProg){
   const V=VARS[vk],mod=V.mod;
   const L=Math.max(3,Math.min(300,parseInt(ML_OVR?ML_OVR.L:$('rhL').value)||10)),P=+(ML_OVR?ML_OVR.P:$('rhP').value);
-  const N=V.rng?8:(V.fixN||(V.n1?1:0)||Math.max(1,Math.min(mod,parseInt(ML_OVR?ML_OVR.max:$('rhMax').value)||V.cap)));   // Maks digit basis berlaku untuk SEMUA rumus (juga di scan multi)
+  const N=V.rng?8:(V.fixN||(V.n1?1:0)||(V.bbfs?Math.max(1,Math.min(mod-1,mod-Math.max(1,parseInt(ML_OVR?ML_OVR.max:$('rhMax').value)||V.cap))):Math.max(1,Math.min(mod,parseInt(ML_OVR?ML_OVR.max:$('rhMax').value)||V.cap))));   // Maks digit basis berlaku untuk SEMUA rumus (juga di scan multi)
   const day=ML_OVR?ML_OVR.day:$('rhDay').value,STOP=rhStopN();
   const ch=rhChain(mkt,day),n=ch.length,base0=n-1-L;
   const E=Math.max(0,Math.min(30,base0-8));                       // baris lama (di luar jendela) untuk menguji ketahanan
@@ -3704,7 +3710,10 @@ function RJ(V,arr,fmt,sep){
   if(r.length>1&&r[0][0]===0&&r[r.length-1][1]===9){const f=r.shift(),l=r.pop();r.unshift([l[0],f[1]]);}   // sambung melingkar: 90-09
   return r.map(([x,y])=>x+'0-'+y+'9').join(', ');
 }
-const BBFSC=(V,A)=>(V&&V.bbfs)?[0,1,2,3,4,5,6,7,8,9].filter(x=>!A.includes(x)):A;   // BBFS: tampilkan himpunan BBFS = komplemen digit buang
+const BBFSC=(V,A)=>{   // BBFS = komplemen digit buang; urutan = huruf basis BBFS (A,B,C..) digeser oleh kunci, bukan diurutkan naik
+  if(!(V&&V.bbfs))return A;
+  if(A.bs&&V.mod===10){const cb=[0,1,2,3,4,5,6,7,8,9].filter(x=>!A.bs.includes(x));return cb.map(b=>(b+A.bv)%10);}
+  return [0,1,2,3,4,5,6,7,8,9].filter(x=>!A.includes(x));};   // BBFS: tampilkan himpunan BBFS = komplemen digit buang
 function RO(V,S,fmt,sep){      // rumus rentang: tampilkan rentang yang DIBUANG (komplemen dari yang terpilih)
   if(V&&V.bbfs){const c=BBFSC(V,S);return c.length?c.map(fmt).join(sep):'-';}
   if(!V||!V.rng)return S.map(fmt).join(sep);
@@ -3764,7 +3773,8 @@ function rhDecode(){
   const m=/#?[A-Za-z0-9]+_([A-Za-z0-9]+)_([^_\s]+)_L(\d+)-P(\d)-D(\d)_([A-La-l]*)/i.exec(raw);
   const msg=t=>{$('rhOut').innerHTML=`<div style="color:var(--off)">${t}</div>`;};
   if(!m)return msg('Format kode tidak dikenal. Contoh: #SDLT_ai_A1_L10-P0-D0_BCGI');
-  const vk=m[1].toLowerCase()==='ke'?'ai2db':Object.keys(RH_VCODE).find(k=>RH_VCODE[k]===m[1].toLowerCase()); if(!vk)return msg('Kode rumus tidak dikenal: '+m[1]);
+  const mv=m[1].toLowerCase(),bbv=Object.keys(BBCODE).find(k=>BBCODE[k]===mv)||((VARS[mv]&&VARS[mv].bbfs)?mv:null);   // kode baru: bbfs4d + huruf BBFS; kode lama (bf4) + huruf buang tetap jalan
+  const vk=bbv||(mv==='ke'?'ai2db':Object.keys(RH_VCODE).find(k=>RH_VCODE[k]===mv)); if(!vk)return msg('Kode rumus tidak dikenal: '+m[1]);
   let key=m[2],fin='';const dot=key.lastIndexOf('.'); if(dot>0){fin=key.slice(dot+1).toLowerCase();key=key.slice(0,dot);}
   const parts=key.split(/([+-])/),terms=[],ops=[];
   for(let i=0;i<parts.length;i+=2){
@@ -3773,10 +3783,10 @@ function rhDecode(){
   }
   if(terms.length>3||(fin&&!RH_MBS.includes(fin)))return msg('Kunci tidak didukung.');
   $('rhVar').value=vk;$('rhL').value=m[3];$('rhP').value=Math.min(3,+m[4]);$('rhDay').value=+m[5]<8?m[5]:'0';
-  $('rhMax').value=VARS[vk].cap;
+  $('rhMax').value=bbv&&m[6]?m[6].length:VARS[vk].cap;
   ['A1','A2','A3'].forEach((_,i)=>{const T=terms[i];$('rhA'+(i+1)).value=T?T.tok:'';if(i<3)$('rhM'+(i+1)).value=T?T.mb:'';});
   $('rhO1').value=ops[0]||'+';$('rhO2').value=ops[1]||'+';$('rhM4').value=fin;
-  if(m[6]){$('rhMode').value='man';$('rhBase').value=m[6].toUpperCase();rhManUI();}
+  if(m[6]){$('rhMode').value='man';$('rhBase').value=bbv?'ABCDEFGHIJ'.split('').filter(c=>!m[6].toUpperCase().includes(c)).join(''):m[6].toUpperCase();rhManUI();}
   else{$('rhMode').value='auto';rhManUI();}
   rhRun();
 }
@@ -3797,7 +3807,7 @@ function rhGabText(box){
   const n=items[0].rows.length,lines=[],hits=[];
   for(let r=0;r<n;r++){
     const last=items[0].rows[r].last;
-    const sets=items.map(it=>{const row=it.rows[r],S=setOf(it.f.base,row.v,mod);const ok=rhHit(row,S,V);return {t:RO(V,S,fmt,sep),hit:!last&&ok,mv:(!last&&!ok)?rhMissVals(row,S):[]};});
+    const sets=items.map(it=>{const row=it.rows[r],S=setOfD(it.f.base,row.v,mod);const ok=rhHit(row,S,V);return {t:RO(V,S,fmt,sep),hit:!last&&ok,mv:(!last&&!ok)?rhMissVals(row,S):[]};});
     const hit=V.off?sets.every(x=>x.hit):sets.some(x=>x.hit);   // trek off: satu kode saja kena = putaran itu patah
     let miss='';
     if(!last&&!hit&&!V.off&&/selisih/.test(V.name)){const v=[...new Set((items[0].rows[r].marks||[]).map(m=>m[0]))];if(v.length)miss=' keluar selisih '+v.join(',');}
@@ -3816,7 +3826,7 @@ function rhGabText(box){
   out.push('');
   lines.forEach(l=>out.push(l));
   out.push('');
-  out.push(lb+' : '+items.map(it=>RO(V,setOf(it.f.base,it.rows[n-1].v,mod),fmt,sep)).join(' vs '));
+  out.push(lb+' : '+items.map(it=>RO(V,setOfD(it.f.base,it.rows[n-1].v,mod),fmt,sep)).join(' vs '));
   out.push('===============');
   out.push(`${hits.length} putaran | patah ${patah}x`);
   out.push('');
@@ -4164,7 +4174,7 @@ function shbGabText(ids,extra){
   const vks=[...new Set(items.map(x=>x.it.vk))],lbOf=v=>WBR_MAP[v]||SH_NAME[v]||String(VARS[v].lab).toUpperCase(),lbAll=vks.map(lbOf).join(' + '),rl=vks.length===1?(WBR_MAP[vks[0]]||''):'';
   for(let r=0;r<n;r++){
     const last=R[0][r].last;
-    const sets=items.map((x,k)=>{const V=VARS[x.it.vk],row=R[k][r],S=setOf(x.it.base,row.v,V.mod);
+    const sets=items.map((x,k)=>{const V=VARS[x.it.vk],row=R[k][r],S=setOfD(x.it.base,row.v,V.mod);
       return {t:V.rng?RO(V,S,x=>x,','):BBFSC(V,S).map(v=>shF(v,V.mod,V)).join(V.mod!==10?',':''),hit:!last&&rhHit(row,S,V)};});
     const hit=sets.every(z=>z.hit);          // gabungan HIT hanya bila SEMUA rumus hit (sama seperti bank lain)
     if(!last)hits.push(hit);
@@ -4173,9 +4183,9 @@ function shbGabText(ids,extra){
   let patah=0,streak=0,cur=0;hits.forEach(h=>{if(h)cur=0;else{patah++;cur++;streak=Math.max(streak,cur);}});
   const w=mk0.trim().split(/\s+/)[0].toLowerCase(),flag=RH_FLAG[w]?RH_FLAG[w]+' ':'';
   const out=['⭐ WONGBAGUS PREDICTION — GABUNG TREK','📍 '+flag+mk0];if(rl)out.push('📝 Rumus : '+rl);out.push('');
-  items.forEach((x,k)=>out.push(` Code ${k+1} : ${rhKeyName(x.it.spec,false)}.${RH_VCODE[x.it.vk]}`));
+  items.forEach((x,k)=>out.push(VARS[x.it.vk].bbfs?` Code ${k+1} : ${rhKeyName(x.it.spec,false)} (${shCodeOf(x.it)})`:` Code ${k+1} : ${rhKeyName(x.it.spec,false)}.${RH_VCODE[x.it.vk]}`));
   out.push('');lines.forEach(l=>out.push(l));out.push('');
-  out.push(lbAll+' : '+items.map((x,k)=>{const V=VARS[x.it.vk];const SS=setOf(x.it.base,R[k][n-1].v,V.mod);return V.rng?RO(V,SS,x=>x,','):BBFSC(V,SS).map(v=>shF(v,V.mod,V)).join(V.mod!==10?',':'');}).join(' vs '));
+  out.push(lbAll+' : '+items.map((x,k)=>{const V=VARS[x.it.vk];const SS=setOfD(x.it.base,R[k][n-1].v,V.mod);return V.rng?RO(V,SS,x=>x,','):BBFSC(V,SS).map(v=>shF(v,V.mod,V)).join(V.mod!==10?',':'');}).join(' vs '));
   out.push('===============');out.push(`${hits.length} putaran | patah ${patah}x`);out.push('');out.push(RH_LINK);
   return {txt:out.join('\n')};
 }
@@ -4203,7 +4213,7 @@ function shbGabText(ids,extra){
 
 
 
-const shCodeOf=it=>`#${rhMkt(it.mkt)}_${RH_VCODE[it.vk]}_${rhKeyName(it.spec,false)}_L${it.L}-P${it.P}-D${it.day||0}_${baseCode(it.base)}`;
+const shCodeOf=it=>`#${rhMkt(it.mkt)}_${vcOf(it.vk)}_${rhKeyName(it.spec,false)}_L${it.L}-P${it.P}-D${it.day||0}_${bbC(it.vk,it.base)}`;
 function shDetail(it,e){
   const g=shbGabText([it.id]),txt=g.txt||'',code=shCodeOf(it);
   return `<div data-shdet="${it.id}" style="margin:8px 0;padding:8px;border:1px solid #888;border-radius:10px;background:rgba(128,128,128,.08)">`
