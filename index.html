@@ -3360,7 +3360,7 @@ function rhInit(){
     if(e.target.id==='rhVar'){$('rhMax').value=VARS[$('rhVar').value].cap;rhManUI();}
     if(e.target.id==='rhMode'){
       const man=$('rhMode').value==='man';rhManUI();
-      if(man&&!$('rhBase').value.trim()){$('rhMode').value='auto';const c=rhCompute();$('rhMode').value='man';if(c.ok)$('rhBase').value=baseCode(c.base);}   // mulai dari basis otomatis
+      if(man&&!$('rhBase').value.trim()){$('rhMode').value='auto';const c=rhCompute();$('rhMode').value='man';if(c.ok)$('rhBase').value=bbC($('rhVar').value,c.base);}   // mulai dari basis otomatis
     }
     rhRun();
   };
@@ -3449,6 +3449,7 @@ function rhCompute(){
   let base,miss;
   if($('rhMode').value==='man'&&!V.fixN){
     base=rhParseBase($('rhBase').value,V.mod)||[];
+    if(V.bbfs&&base.length)base=[...Array(V.mod).keys()].filter(b=>!base.includes(b));   // Manual BBFS: huruf yang diisi = huruf BBFS, basis buang = komplemennya
   }else{
     base=autoBase(rows,vk,P,maxd);
     if(!base)return {ok:false,msg:`Tidak ada basis ≤ ${maxd} digit untuk kunci ${rhKeyName(spec,true)} dengan patah ${P}.`};
@@ -3488,7 +3489,7 @@ function rhShow(r){
 let rhLast=null;
 const RH_LINK='https://angkahoky187-crypto.github.io/MASTER';
 // ---- format teks yang dibaca blog: baris "⭐ WONGBAGUS PREDICTION", "Code :", "Rumus :", dan "N putaran" ----
-const WBR_MAP={sh:'Shio KE',sht:'Shio CK',shd:'Shio AC',jl:'Jalur KE',jlt:'Jalur CK',jld:'Jalur AC',ai2db:'AI Belakang',ai2dt:'AI Tengah',ai2dd:'AI Depan',as:'Pos AS',cop:'Pos CP',kep:'Pos KP',eko:'Pos EK',offas:'Off AS',offcop:'Off CP',offkep:'Off KP',offeko:'Off EK',offsl2db:'Off Selisih KE',offsl2dt:'Off Selisih CK',offsl2dd:'Off Selisih AC',bkas:'Besar Kecil AS',bkcop:'Besar Kecil CP',bkkep:'Besar Kecil KP',bkeko:'Besar Kecil EK',sel2db:'Selisih KE',sel2dt:'Selisih CK',sel2dd:'Selisih AC',jlke:'Jarak Lemah KE',jlck:'Jarak Lemah CK',jlac:'Jarak Lemah AC',j2d:'Jumlah KE',jt:'Jumlah CK',jd:'Jumlah AC',cb:'Colok Bebas',ai3d:'AI 3D',gjas:'Ganjil Genap AS',gjcop:'Ganjil Genap CP',gjkep:'Ganjil Genap KP',gjeko:'Ganjil Genap EK',offai2db:'Off Ai KE',offai2dt:'Off Ai CK',offai2dd:'Off Ai AC',offj2db:'Off Jumlah KE',offj2dt:'Off Jumlah CK',offj2dd:'Off Jumlah AC',offjl:'Off Jalur KE',offjlt:'Off Jalur CK',offjld:'Off Jalur AC',offsh:'Off Shio KE',offsht:'Off Shio CK',offshd:'Off Shio AC',off3d:'Off 3D',off4d:'Off 4D',bbfsac:'BBFS AC',bbfsck:'BBFS CK',bbfske:'BBFS KE',bbfs3d:'BBFS 3D',bbfs4d:'BBFS 4D',j3d:'Jumlah 3D',j4d:'Jumlah 4D',offj3d:'Off Jumlah 3D',offj4d:'Off Jumlah 4D',jbkac:'Jumlah B/K AC',jbkck:'Jumlah B/K CK',jbke:'Jumlah B/K KE',jbk3d:'Jumlah B/K 3D',jbk4d:'Jumlah B/K 4D',bk2dd:'Besar Kecil AC',bk2dt:'Besar Kecil CK',bk2db:'Besar Kecil KE',gj2dd:'Ganjil Genap AC',gj2dt:'Ganjil Genap CK',gj2db:'Ganjil Genap KE'};
+const WBR_MAP={sh:'Shio KE',sht:'Shio CK',shd:'Shio AC',jl:'Jalur KE',jlt:'Jalur CK',jld:'Jalur AC',ai2db:'AI Belakang',ai2dt:'AI Tengah',ai2dd:'AI Depan',as:'Pos AS',cop:'Pos CP',kep:'Pos KP',eko:'Pos EK',offas:'Off AS',offcop:'Off CP',offkep:'Off KP',offeko:'Off EK',offsl2db:'Off Selisih KE',offsl2dt:'Off Selisih CK',offsl2dd:'Off Selisih AC',bkas:'Besar Kecil AS',bkcop:'Besar Kecil CP',bkkep:'Besar Kecil KP',bkeko:'Besar Kecil EK',sel2db:'Selisih KE',sel2dt:'Selisih CK',sel2dd:'Selisih AC',jlke:'Jarak Lemah KE',jlck:'Jarak Lemah CK',jlac:'Jarak Lemah AC',j2d:'Jumlah KE',jt:'Jumlah CK',jd:'Jumlah AC',cb:'Colok Bebas',ai3d:'AI 3D',gjas:'Ganjil Genap AS',gjcop:'Ganjil Genap CP',gjkep:'Ganjil Genap KP',gjeko:'Ganjil Genap EK',offai2db:'Off Ai KE',offai2dt:'Off Ai CK',offai2dd:'Off Ai AC',offj2db:'Off Jumlah KE',offj2dt:'Off Jumlah CK',offj2dd:'Off Jumlah AC',offjl:'Off Jalur KE',offjlt:'Off Jalur CK',offjld:'Off Jalur AC',offsh:'Off Shio KE',offsht:'Off Shio CK',offshd:'Off Shio AC',off3d:'Off 3D',off4d:'Off 4D',bbfsac:'BBFS2DD',bbfsck:'BBFS2DT',bbfske:'BBFS2D',bbfs3d:'BBFS3D',bbfs4d:'BBFS4D',j3d:'Jumlah 3D',j4d:'Jumlah 4D',offj3d:'Off Jumlah 3D',offj4d:'Off Jumlah 4D',jbkac:'Jumlah B/K AC',jbkck:'Jumlah B/K CK',jbke:'Jumlah B/K KE',jbk3d:'Jumlah B/K 3D',jbk4d:'Jumlah B/K 4D',bk2dd:'Besar Kecil AC',bk2dt:'Besar Kecil CK',bk2db:'Besar Kecil KE',gj2dd:'Ganjil Genap AC',gj2dt:'Ganjil Genap CK',gj2db:'Ganjil Genap KE'};
 const wbrFlag=m=>{const w=String(m||'').trim().split(/\s+/)[0].toLowerCase();return RH_FLAG[w]?RH_FLAG[w]+' ':'';};
 function rhResultText(){
   const r=rhLast; if(!r)return '';
@@ -3530,7 +3531,7 @@ const rhSort0Last=a=>a.slice().sort((x,y)=>(x||10)-(y||10));
 const RH_PRED=new Set(['cb','ai3d','ai2db','ai2dt','ai2dd','sh','sht','shd','jl','jlt','jld']);
 let rhNoHide=false,rhLastN=0,rhHid={},rhHidRows=new Set();   // kolom yang dihapus: {indeks: apakah tadinya termasuk basis}
 function rhGrid(r){
-  const {vk,V,rows,base}=r,mod=V.mod,sel=new Set(base),n=rows.length;rhLastN=n;
+  const {vk,V,rows,base}=r,mod=V.mod,sel=new Set(V.bbfs?[...Array(mod).keys()].filter(b=>!base.includes(b)):base),n=rows.length;rhLastN=n;   // BBFS: kolom aktif/berwarna = huruf BBFS (komplemen basis buang)
   const fmt=x=>mod===2?m2(x,V):mod===12?String(x).padStart(2,'0'):(V.rng?x+'x':String(x));
   const cols=[...Array(mod).keys()],vis=cols.filter(b=>!(b in rhHid));
   const head='<tr>'+(rhNoHide?'':'<th class="no" data-nohide="1">No</th>')+'<th>Data</th>'+vis.map(b=>`<th class="${sel.has(b)?'on':'off'}" data-del="${b}">${LET[b]}</th>`).join('')+'<th></th></tr>';
@@ -3540,7 +3541,7 @@ function rhGrid(r){
     const cm={};
     if(!row.last)row.marks.forEach(([x,c])=>{cm[x]=c;});
     const tds=vis.map(b=>{const x=mapEl(b,row.v,mod);const c=(sel.has(b)&&cm[x])?' g'+cm[x]:'';return `<td class="c${c}">${fmt(x)}</td>`;}).join('');
-    let tag=V.lab;
+    let tag=V.bbfs?vcOf(vk):V.lab;
     if(!row.last&&base.length){const S=setOfD(base,row.v,mod);if(!rhHit(row,S,V))tag='<span class="r">'+(FW(V))+'</span>';}
     return `<tr>${rhNoHide?'':`<td class="no" data-nohide="1">${n-i}</td>`}<td class="dt">${row.res}:</td>${tds}<td class="tg">${tag}</td></tr>`;
   }).join('');
@@ -3548,7 +3549,8 @@ function rhGrid(r){
   const lastV=rows[rows.length-1].v;
   const predSel=base.map(b=>mapEl(b,lastV,mod)),predOff=cols.filter(b=>!sel.has(b)).map(b=>mapEl(b,lastV,mod));
   let cap;
-  if(RH_PRED.has(vk))cap=`${V.lab.toUpperCase()} : ${rhSort0First(predSel).join('.')||'-'}`;
+  if(V.bbfs)cap=`${vcOf(vk).toUpperCase()} : ${cols.filter(b=>sel.has(b)).map(b=>mapEl(b,lastV,mod)).join('')||'-'}`;
+  else if(RH_PRED.has(vk))cap=`${V.lab.toUpperCase()} : ${rhSort0First(predSel).join('.')||'-'}`;
   else cap=`Lemah ${V.lab.toUpperCase()} ${RJ(V,(predOff.length?rhSort0Last(predOff):[]),fmt,', ')||'-'}`;
   const gone=[...rhHidRows].sort((x,y)=>x-y).map(i=>`<span class="chip" data-resrow="${i}">${n-i}</span>`).join('');
   return `<div class="gw"><table class="gt">${head}${body}${blank}${foot}</table></div>`+(gone?`<div style="margin:4px 0"><span style="color:var(--mut)">Nomor dihapus (ketuk untuk kembalikan):</span> ${gone}</div>`:'')+`<div>${cap}</div>`;
@@ -3793,7 +3795,7 @@ function rhDecode(){
   $('rhMax').value=bbv&&m[6]?m[6].length:VARS[vk].cap;
   ['A1','A2','A3'].forEach((_,i)=>{const T=terms[i];$('rhA'+(i+1)).value=T?T.tok:'';if(i<3)$('rhM'+(i+1)).value=T?T.mb:'';});
   $('rhO1').value=ops[0]||'+';$('rhO2').value=ops[1]||'+';$('rhM4').value=fin;
-  if(m[6]){$('rhMode').value='man';$('rhBase').value=bbv?'ABCDEFGHIJ'.split('').filter(c=>!m[6].toUpperCase().includes(c)).join(''):m[6].toUpperCase();rhManUI();}
+  if(m[6]){$('rhMode').value='man';$('rhBase').value=(VARS[vk].bbfs&&!bbv)?'ABCDEFGHIJ'.split('').filter(c=>!m[6].toUpperCase().includes(c)).join(''):m[6].toUpperCase();rhManUI();}
   else{$('rhMode').value='auto';rhManUI();}
   rhRun();
 }
@@ -3903,7 +3905,7 @@ function kdSave(){clearTimeout(_kdT);_kdT=setTimeout(()=>{try{const K=kdLoad(),k
   if(ks.length>4000)ks.filter(k=>!K[k].curStart).sort((a,b)=>(K[a].last||0)-(K[b].last||0)).slice(0,ks.length-4000).forEach(k=>{delete K[k];});
   localStorage.setItem(KD_KEY,JSON.stringify(K));}catch(_){}},400);}
 function kdEnsure(it){const K=kdLoad(),k=shKey(it),now=Date.now(),ts=parseInt(it.id,10),st=ts>1e12?ts:now;let r=K[k];
-  if(!r){r=K[k]={nm:rhKeyName(it.spec,true)+' '+baseCode(it.base),mkt:it.mkt,vk:it.vk,first:st,curStart:st,n:1,brk:0,tot:0,lives:[],last:now};kdVer++;kdSave();}
+  if(!r){r=K[k]={nm:rhKeyName(it.spec,true)+' '+bbCV(VARS[it.vk],it.base),mkt:it.mkt,vk:it.vk,first:st,curStart:st,n:1,brk:0,tot:0,lives:[],last:now};kdVer++;kdSave();}
   else if(!r.curStart){r.curStart=now;r.n++;r.last=now;kdVer++;kdSave();}   // kunci lama kembali ke Bank → masa hidup baru, riwayat lama tetap dipakai
   return r;}
 function kdEnd(it){const K=kdLoad(),r=K[shKey(it)];if(!r||!r.curStart)return;let e=null;try{e=shEval(it);}catch(_){}
@@ -4018,8 +4020,8 @@ function shbSummary0(){
     {const kt=shKat(e,kc.min);if(kt)(M.kat||(M.kat={jos:0,rawan:0,bahaya:0}))[kt]++;}   // hitungan kategori per pasaran (untuk pesan saat saringan membuat rekap kosong)
     if(!kc[shKat(e,kc.min)])return;   // hanya kategori yang dicentang (Jos / Rawan / Bahaya patah) yang ikut rekap
     const P=M.pos[it.vk]||(M.pos[it.vk]={mod:V.mod,n:0,votes:{},items:[]});
-    P.n++;e.set.forEach(x=>P.votes[x]=(P.votes[x]||0)+1);
-    P.items.push({c:rhKeyName(it.spec,true),s:e.set,t:e.streak,d:(it.base||[]).length});
+    P.n++;(V.bbfs?[0,1,2,3,4,5,6,7,8,9].filter(x=>!e.set.includes(x)):e.set).forEach(x=>P.votes[x]=(P.votes[x]||0)+1);   // BBFS: suara untuk digit BBFS, bukan digit buang
+    P.items.push({c:rhKeyName(it.spec,true),s:e.set,t:e.streak,d:bbDg(V,(it.base||[]).length)});
   });
   Object.values(out.mk).forEach(M=>Object.values(M.pos).forEach(P=>{
     const mx=Math.max(...Object.values(P.votes),0);P.top=mx?Object.keys(P.votes).filter(x=>P.votes[x]===mx).map(Number).sort((a,b)=>a-b):[];
@@ -4350,7 +4352,7 @@ async function shCopyText(txt,btn,label,ta){
 (function(){
   const d=document.createElement('details');d.id='rhLegend';
   d.style.cssText='margin:8px 0;border:1px solid #6b5a22;border-radius:10px;padding:6px 10px';
-  const rows=Object.keys(VARS).map(k=>`<tr><td style="padding:2px 8px 2px 0"><b>${String(VARS[k].lab).toUpperCase()}</b></td><td style="padding:2px 8px 2px 0">${VARS[k].name}</td><td>${RH_PRED.has(k)?'prediksi (main)':'lemah (dibuang)'}</td></tr>`).join('');
+  const rows=Object.keys(VARS).map(k=>`<tr><td style="padding:2px 8px 2px 0"><b>${String(VARS[k].bbfs?vcOf(k):VARS[k].lab).toUpperCase()}</b></td><td style="padding:2px 8px 2px 0">${VARS[k].name}</td><td>${RH_PRED.has(k)?'prediksi (main)':'lemah (dibuang)'}</td></tr>`).join('');
   d.innerHTML=`<summary style="cursor:pointer;color:var(--ac)">📖 Catatan label</summary><div style="font-size:12.5px;margin-top:6px;line-height:1.5"><b>Posisi</b>: KE = belakang (2 digit belakang) · CK = tengah (2 digit tengah) · AC = depan (2 digit depan).<br><b>Jenis</b>: AI = angka ikut · S = shio · JR = jalur shio (1: 1,4,7,10 · 2: 2,5,8,11 · 3: 3,6,9,12) · J = jumlah · SL = selisih biasa |a−b| (0–9) · JL = jarak lemah (trek pangkas): tanpa basis digit, tiap trek menghasilkan satu rentang buang 20 angka, mis. 30-49 · CB = colok bebas · AS/CP/KP/EK = as/kop/kepala/ekor.<br><b>Di hasil</b>: label = kena · label + zonk = meleset · ?? = baris target (belum keluar) · patah = jumlah meleset yang diizinkan (untuk JL: hasil jatuh di rentang off = patah) · "Lemah …" = angka/rentang yang dibuang.</div><table style="font-size:12.5px;margin-top:6px;border-collapse:collapse">${rows}</table>`;
   const o=$('rhOut');if(o&&o.parentNode)o.parentNode.insertBefore(d,o);
 })();
@@ -5691,7 +5693,7 @@ function sumGet(){
   else sumAuto().forEach(vk=>{if(!sumSeen.has(vk)){sumSeen.add(vk);sumSel.add(vk);}});   // jenis trek yang baru masuk Scan otomatis ikut rekap (yang sudah kamu cabut centangnya tetap dicabut)
   return sumSel;
 }   // ganti tab / kelompok -> centang otomatis ulang sesuai kebutuhan
-const DIG_EXEMPT=vk=>/^off/.test(vk)||['jlke','jlck','jlac','jl','jlt','jld','sh','sht','shd'].includes(vk);   // off, jarak lemah, jalur, shio: tidak ikut disaring Digit (inti pangkas LN)
+const DIG_EXEMPT=vk=>/^off/.test(vk)||/^bbfs/.test(vk)||['jlke','jlck','jlac','jl','jlt','jld','sh','sht','shd'].includes(vk);   // off, jarak lemah, jalur, shio: tidak ikut disaring Digit (inti pangkas LN)
 function bkDigX(x,g){   // Digit per kelompok + trek yang dikeluarkan manual: hanya trek tersisa yang ikut rekap kelompok itu
   const nmP=R4G[g],EX=nmP?R4EX[nmP]:null,el=nmP?$('r4d'+nmP):null,t=el?el.value.trim():'',DG=t?r4parse(t):null;
   const useDG=!!(DG&&DG.size),useEX=!!(EX&&EX.size);if(!useDG&&!useEX)return x;const pos={};
