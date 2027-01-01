@@ -13354,15 +13354,10 @@
     ]
   },
   "mac1": {
-    "result": "7890",
+    "result": "----",
     "tgl": "01/01",
-    "fetch_date": [
-      2026,
-      12,
-      31
-    ],
-    "status": "sudah",
-    "updated": "12:53 WIB",
+    "status": "belum",
+    "updated": "21:41 WIB",
     "name": "Toto Macau 13",
     "history": [
       {
@@ -77696,7 +77691,7 @@
     ]
   },
   "_meta": {
-    "updated": "2027-01-01 12:53 WIB",
+    "updated": "2027-01-01 21:41 WIB",
     "date": "01/01",
     "today_str": "2027-01-01",
     "total": 64,
